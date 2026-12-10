@@ -2,17 +2,21 @@ import { describe, expect, it } from 'vitest'
 import {
   addExercises,
   addSet,
+  cleanEditedWorkout,
   adjustRest,
   countUndoneSets,
   finishSession,
   formatDuration,
+  formatWorkoutTime,
   lastPerformance,
   parseBoundedNumber,
   previousLabel,
   reorderSessionExercises,
   replaceSessionExercise,
+  restFraction,
   restRemainingSec,
   startRest,
+  sessionStats,
   startSession,
   updateSet,
 } from '../sessionLogic'
@@ -133,6 +137,16 @@ describe('rest timer', () => {
     expect(restRemainingSec(adjustRest(rest, 15, 30_000), 30_000)).toBe(75)
     expect(restRemainingSec(adjustRest(rest, -120, 30_000), 30_000)).toBe(0)
   })
+
+  it('progress fraction follows adjustments', () => {
+    const rest = startRest('Bench', 90, 0)
+    expect(restFraction(rest, 45_000)).toBe(0.5)
+    const longer = adjustRest(rest, 30, 45_000) // 75s left of 120s
+    expect(longer.totalSec).toBe(120)
+    expect(restFraction(longer, 45_000)).toBeCloseTo(75 / 120)
+    // Clamped at now: only the 45s that were left come off the total.
+    expect(adjustRest(rest, -120, 45_000).totalSec).toBe(45)
+  })
 })
 
 describe('parseBoundedNumber', () => {
@@ -173,5 +187,41 @@ describe('reorderSessionExercises', () => {
     const s = addExercises(startSession(null), picks, counterId())
     const [first, second] = s.exercises.map((e) => e.id)
     expect(reorderSessionExercises(s, second, first).exercises.map((e) => e.name)).toEqual(['B', 'A'])
+  })
+})
+
+describe('sessionStats', () => {
+  it('counts only ticked sets toward volume and set count', () => {
+    const s = addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], counterId())
+    const ex = s.exercises[0]
+    const withTwo = addSet(s, ex.id, () => 'extra')
+    const [first, second] = withTwo.exercises[0].sets
+    let next = updateSet(withTwo, ex.id, first.id, { weightKg: 50, reps: 5, isDone: true })
+    next = updateSet(next, ex.id, second.id, { weightKg: 100, reps: 5, isDone: false })
+    expect(sessionStats(next)).toEqual({ volumeKg: 250, doneSets: 1 })
+  })
+})
+
+describe('formatWorkoutTime', () => {
+  it('shows seconds, minutes, then hours + minutes', () => {
+    expect(formatWorkoutTime(45)).toBe('45s')
+    expect(formatWorkoutTime(31 * 60 + 20)).toBe('31min')
+    expect(formatWorkoutTime(3900)).toBe('1h 5min')
+  })
+})
+
+describe('cleanEditedWorkout', () => {
+  it('drops blank sets and empty exercises, marks the rest done', () => {
+    const blank = { id: 'b', weightKg: null, reps: null, durationSec: null, distanceM: null, isDone: false }
+    const filled = { ...blank, id: 'f', weightKg: 60, reps: 5 }
+    const w = {
+      exercises: [
+        { id: 'e1', name: 'A', restSec: 90, sets: [blank, filled] },
+        { id: 'e2', name: 'B', restSec: 90, sets: [blank] },
+      ],
+    } as unknown as Workout
+    const out = cleanEditedWorkout(w)
+    expect(out.exercises.map((e) => e.id)).toEqual(['e1'])
+    expect(out.exercises[0]?.sets).toEqual([{ ...filled, isDone: true }])
   })
 })

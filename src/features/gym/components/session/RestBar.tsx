@@ -1,7 +1,6 @@
-import { SkipForward, Timer } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
-import { formatDuration, restRemainingSec, type Rest } from '../../session/sessionLogic'
+import { formatDuration, restFraction, restRemainingSec, type Rest } from '../../session/sessionLogic'
 import { REST_STEP_SEC } from '../../types'
 import { useTick } from '@/core/useTick'
 
@@ -11,9 +10,9 @@ type Props = {
   readonly onSkip: () => void
 }
 
-const BTN = 'h-11 rounded-lg bg-surface-2 px-3 text-sm tabular-nums'
+const STEP = 'h-11 w-16 rounded-lg bg-surface-2 text-sm font-medium tabular-nums'
 
-/** Sticky top bar. Deadline-based, so it stays correct after the app is backgrounded. */
+/** Docked at the bottom of the workout screen. Deadline-based, so it stays correct after backgrounding. */
 export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
   const now = useTick()
   const remaining = restRemainingSec(rest, now)
@@ -25,32 +24,36 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
 
   return (
     <motion.div
-      initial={{ y: '-100%', opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: '-100%', opacity: 0 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-      className="sticky top-0 z-10 -mx-2 flex items-center gap-2 border-b border-line bg-surface px-3 py-2"
+      initial={{ y: '100%' }}
+      animate={{ y: 0 }}
+      exit={{ y: '100%' }}
+      transition={{ type: 'spring', stiffness: 400, damping: 36 }}
+      className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface"
     >
-      <Timer className={`size-5 shrink-0 ${done ? 'text-accent' : 'text-muted'}`} aria-hidden />
-      <div role="timer" aria-live="polite" className="min-w-0 flex-1">
-        <span className="block font-mono text-lg leading-tight tabular-nums">
-          {done ? 'Rest over' : formatDuration(remaining)}
-        </span>
-        <span className="block truncate text-xs text-muted">{rest.exerciseName}</span>
+      {/* Ticks once a second; the 1s linear transition makes it glide between ticks. */}
+      <div className="h-1 bg-surface-2" aria-hidden>
+        <div
+          className="h-full origin-left bg-accent transition-transform duration-1000 ease-linear"
+          style={{ transform: `scaleX(${restFraction(rest, now)})` }}
+        />
       </div>
-      <button type="button" onClick={() => onAdjust(-REST_STEP_SEC)} aria-label={`Rest ${REST_STEP_SEC} seconds less`} className={BTN}>
-        −{REST_STEP_SEC}
-      </button>
-      <button type="button" onClick={() => onAdjust(REST_STEP_SEC)} aria-label={`Rest ${REST_STEP_SEC} seconds more`} className={BTN}>
-        +{REST_STEP_SEC}
-      </button>
-      <button
-        type="button"
-        onClick={onSkip}
-        className="flex h-11 items-center gap-1 rounded-lg bg-accent px-3 text-sm font-medium text-white"
-      >
-        <SkipForward className="size-4" aria-hidden /> {done ? 'Close' : 'Skip'}
-      </button>
+      <div className="flex items-center gap-3 px-4 py-3">
+        <button type="button" onClick={() => onAdjust(-REST_STEP_SEC)} aria-label={`Rest ${REST_STEP_SEC} seconds less`} className={STEP}>
+          −{REST_STEP_SEC}
+        </button>
+        <div role="timer" aria-live="polite" className="min-w-0 flex-1 text-center">
+          <span className="block text-3xl leading-none font-semibold tabular-nums">
+            {done ? 'Rest over' : formatDuration(remaining)}
+          </span>
+          <span className="block truncate text-xs text-muted">{rest.exerciseName}</span>
+        </div>
+        <button type="button" onClick={() => onAdjust(REST_STEP_SEC)} aria-label={`Rest ${REST_STEP_SEC} seconds more`} className={STEP}>
+          +{REST_STEP_SEC}
+        </button>
+        <button type="button" onClick={onSkip} className="h-11 rounded-lg bg-accent px-5 font-semibold text-white">
+          {done ? 'Close' : 'Skip'}
+        </button>
+      </div>
     </motion.div>
   )
 }

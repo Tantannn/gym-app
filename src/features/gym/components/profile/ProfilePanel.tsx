@@ -1,0 +1,74 @@
+import { Settings } from 'lucide-react'
+import { useAuthState } from '@/features/auth'
+import { useWorkouts } from '../../data/useGymData'
+import { WorkoutFeed } from '../history/WorkoutFeed'
+import { ProgressSection } from '../progress/ProgressSection'
+import { HEADER_ACTION, PageHeader } from '../shell/PageHeader'
+import { WeightSettings } from './WeightSettings'
+
+type Props = { readonly onSettings: () => void }
+
+/** Who you are, how much you've trained, and the charts. */
+export const ProfilePanel = ({ onSettings }: Props) => {
+  const auth = useAuthState()
+  const workouts = useWorkouts()
+  const user = auth.status === 'signedIn' ? auth.user : null
+  const name = user?.displayName || user?.email?.split('@')[0] || 'You'
+
+  return (
+    <>
+      <PageHeader
+        title={name}
+        actions={
+          <button type="button" onClick={onSettings} aria-label="Settings" className={HEADER_ACTION}>
+            <Settings className="size-6" aria-hidden />
+          </button>
+        }
+      />
+      <div className="flex items-center gap-5 py-3">
+        {user?.photoURL ? (
+          <img src={user.photoURL} alt="" className="size-20 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span
+            aria-hidden
+            className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent/15 text-3xl font-bold text-accent"
+          >
+            {name.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold">{name}</p>
+          <dl>
+            <dt className="text-sm text-muted">Workouts</dt>
+            <dd className="text-lg tabular-nums">{workouts.data?.length ?? '–'}</dd>
+          </dl>
+        </div>
+      </div>
+
+      {workouts.isPending && <p className="text-muted">Loading…</p>}
+      {workouts.isError && (
+        <p role="alert" className="text-danger">
+          Couldn't load stats: {workouts.error.message}
+        </p>
+      )}
+      {workouts.data?.length === 0 && <p className="py-6 text-center text-muted">Finish a workout to see your stats.</p>}
+      {workouts.data && <ProgressSection workouts={workouts.data} />}
+
+      <section aria-labelledby="units-heading" className="mt-6 space-y-3">
+        <h2 id="units-heading" className="text-xl font-semibold">
+          Units
+        </h2>
+        <div className="rounded-xl bg-surface p-4">
+          <WeightSettings />
+        </div>
+      </section>
+
+      <section aria-labelledby="workouts-heading" className="mt-6">
+        <h2 id="workouts-heading" className="text-xl font-semibold">
+          Workouts
+        </h2>
+        <WorkoutFeed />
+      </section>
+    </>
+  )
+}

@@ -9,7 +9,7 @@ import { SetFields } from '../exercise-card/SetFields'
 import { ExerciseHeader } from '../exercise-card/ExerciseHeader'
 import type { ExerciseMenuActions } from '../exercise-card/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
-import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, SET_BADGE, TABLE_HEAD } from '../exercise-card/styles'
+import { ADD_SET_BTN, CARD, PER_SIDE_ROW_PAD, ROW_MOTION, ROW_REMOVE, SET_BADGE, TABLE_HEAD } from '../exercise-card/styles'
 import { SwipeToDelete } from '../exercise-card/SwipeToDelete'
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 }
 
 const GRID =
-  'grid grid-cols-[2rem_4.5rem_4.5rem_minmax(0,1fr)_1.75rem] items-center gap-2 sm:grid-cols-[2rem_5rem_5rem_minmax(0,1fr)_1.75rem]'
+  'grid grid-cols-[2.25rem_5rem_5rem_minmax(0,1fr)_1.75rem] items-center gap-2 sm:grid-cols-[2.25rem_5.5rem_5.5rem_minmax(0,1fr)_1.75rem]'
 
 export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Props) => {
   const prefs = useWeightPrefs()
@@ -55,7 +55,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
         {ex.sets.map((s, i) => (
           <motion.li key={i} {...ROW_MOTION} className="group">
             <SwipeToDelete onDelete={() => onChange(removeRoutineSet(ex, i))}>
-              <div className={`${GRID} py-0.5`}>
+              <div className={`${GRID} py-1 ${entry === 'perSide' && s.kg !== null ? PER_SIDE_ROW_PAD : ''}`}>
                 <span className={SET_BADGE}>{i + 1}</span>
                 <SetFields
                   track={track}
@@ -88,7 +88,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       onClick={() => onChange(addRoutineSet(ex))}
       className={ADD_SET_BTN}
     >
-      <Plus className="size-4" aria-hidden /> Add set
+      <Plus className="size-5" aria-hidden /> Add Set
     </button>
   </section>
   )

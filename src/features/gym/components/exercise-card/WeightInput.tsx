@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MAX_WEIGHT_KG } from '../../types'
-import { displayWeight, storedWeight, type WeightEntry } from '../../weight/weightLogic'
+import { displayWeight, formatTotal, storedWeight, type WeightEntry } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { NUM_INPUT } from './styles'
 
@@ -25,7 +25,7 @@ export const WeightInput = ({ totalKg, entry, label, onChange }: Props) => {
     onChange(Math.min(MAX_WEIGHT_KG, Math.max(0, storedWeight(Math.max(0, n), entry, prefs))))
   }
 
-  return (
+  const input = (
     <input
       type="number"
       inputMode="decimal"
@@ -38,5 +38,16 @@ export const WeightInput = ({ totalKg, entry, label, onChange }: Props) => {
       placeholder="—"
       className={NUM_INPUT}
     />
+  )
+  if (entry !== 'perSide' || totalKg === null) return input
+  // Per side alone is easy to misread: show the bar total under the box. Absolute, so the box keeps
+  // the same height as its neighbours; rows with it add bottom padding (PER_SIDE_ROW_PAD).
+  return (
+    <span className="relative block">
+      {input}
+      <span className="absolute inset-x-0 top-full mt-0.5 text-center text-[11px] leading-none whitespace-nowrap text-muted tabular-nums">
+        {formatTotal(totalKg, prefs.unit)} {prefs.unit} total
+      </span>
+    </span>
   )
 }

@@ -1,12 +1,12 @@
-import { ListPlus, Pencil, Trash2 } from 'lucide-react'
+import { ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
-import { MENU_ICON, MenuItem, MenuSection, PopupMenu } from '@/ui'
+import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu } from '@/ui'
 import { deleteRoutine, updateRoutine } from '../../data/gymRepo'
 import { newDay, nextDayName, reorderById } from '../../routines/routineLogic'
 import type { Routine, RoutineDay } from '../../types'
 import { SortableList } from '../exercise-card/SortableList'
-import { DayRow } from './DayRow'
+import { DayCard } from './DayCard'
 import { NameQuickAdd } from './NameQuickAdd'
 import { RoutineHeader } from './RoutineHeader'
 
@@ -37,11 +37,13 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
     onCollapse(false)
     setAddingDay(true)
   }
-  const removeRoutine = () => {
-    if (confirm(`Delete routine "${routine.name}"?`)) deleteRoutine(uid, routine.id)
+  const removeRoutine = async () => {
+    const ok = await askConfirm({ title: `Delete routine "${routine.name}"?`, message: 'All its days are deleted too.', confirmLabel: 'Delete Routine', tone: 'danger' })
+    if (ok) deleteRoutine(uid, routine.id)
   }
-  const removeDay = (day: RoutineDay) => {
-    if (confirm(`Delete day "${day.name}"?`)) saveDays(routine.days.filter((d) => d.id !== day.id))
+  const removeDay = async (day: RoutineDay) => {
+    const ok = await askConfirm({ title: `Delete day "${day.name}"?`, confirmLabel: 'Delete Day', tone: 'danger' })
+    if (ok) saveDays(routine.days.filter((d) => d.id !== day.id))
   }
   const run = (action: () => void) => () => {
     setMenu(null)
@@ -57,7 +59,6 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
         collapsed={collapsed}
         controlsId={listId}
         onToggle={() => onCollapse(!collapsed)}
-        onAddDay={openAddDay}
         onMenu={(x, y) => setMenu({ kind: 'routine', x, y })}
         menuOpen={menu?.kind === 'routine'}
         rename={
@@ -66,25 +67,15 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
             : null
         }
       />
-      {addingDay && (
-        <NameQuickAdd
-          label={`New day in ${routine.name}`}
-          placeholder={`Add day, e.g. ${nextDayName(routine.days)}`}
-          onAdd={(name) => saveDays([...routine.days, newDay(name)])}
-          onClose={() => setAddingDay(false)}
-        />
-      )}
       {!collapsed && (
-        <div id={listId}>
-          {routine.days.length === 0 && !addingDay && <p className="px-2 py-2 text-sm text-muted">No days yet.</p>}
+        <div id={listId} className="mt-1 space-y-3">
           <SortableList
             items={routine.days}
             label={`${routine.name} days`}
-            className=""
             animation="none"
             onReorder={(activeId, overId) => saveDays(reorderById(routine.days, activeId, overId))}
             renderItem={(day, _i, handle) => (
-              <DayRow
+              <DayCard
                 day={day}
                 handle={handle}
                 selected={day.id === selectedDayId}
@@ -94,6 +85,22 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
               />
             )}
           />
+          {addingDay ? (
+            <NameQuickAdd
+              label={`New day in ${routine.name}`}
+              placeholder={`Add day, e.g. ${nextDayName(routine.days)}`}
+              onAdd={(name) => saveDays([...routine.days, newDay(name)])}
+              onClose={() => setAddingDay(false)}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={openAddDay}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50 focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <Plus className="size-5" aria-hidden /> Add day
+            </button>
+          )}
         </div>
       )}
 
@@ -106,7 +113,7 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
             <MenuItem icon={<ListPlus className={MENU_ICON} aria-hidden />} onSelect={run(openAddDay)}>
               Add Day
             </MenuItem>
-            <MenuItem icon={<Trash2 className="size-4 shrink-0" aria-hidden />} danger onSelect={run(removeRoutine)}>
+            <MenuItem icon={<Trash2 className="size-4 shrink-0" aria-hidden />} danger onSelect={run(() => void removeRoutine())}>
               Delete
             </MenuItem>
           </MenuSection>
@@ -124,7 +131,7 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
             <MenuItem
               icon={<Trash2 className="size-4 shrink-0" aria-hidden />}
               danger
-              onSelect={run(() => removeDay(menu.day))}
+              onSelect={run(() => void removeDay(menu.day))}
             >
               Delete
             </MenuItem>

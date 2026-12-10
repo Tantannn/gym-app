@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, MoreHorizontal, Replace, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, MoreVertical, Replace, Trash2 } from 'lucide-react'
+import { askConfirm } from '@/ui'
 import { AnchoredPopover } from './AnchoredPopover'
 
 export type ExerciseMenuActions = {
@@ -16,8 +17,8 @@ const ITEM = 'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text
 export const ExerciseMenu = ({ name, actions }: Props) => (
   <AnchoredPopover
     label={`${name} options`}
-    trigger={<MoreHorizontal className="size-5" aria-hidden />}
-    triggerClassName="flex size-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2"
+    trigger={<MoreVertical className="size-5" aria-hidden />}
+    triggerClassName="flex size-10 items-center justify-center rounded-full hover:bg-surface-2"
   >
     {(close) => (
       <div className="flex flex-col">
@@ -33,8 +34,8 @@ export const ExerciseMenu = ({ name, actions }: Props) => (
         <button
           type="button"
           {...close}
-          onClick={() => {
-            if (confirm(`Remove ${name}?`)) actions.onRemove()
+          onClick={async () => {
+            if (await askConfirm({ title: `Remove ${name}?`, confirmLabel: 'Remove', tone: 'danger' })) actions.onRemove()
           }}
           className={`${ITEM} text-danger`}
         >

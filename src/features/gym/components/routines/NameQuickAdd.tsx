@@ -21,7 +21,7 @@ export const NameQuickAdd = ({ label, placeholder, onAdd, onClose }: Props) => {
   }
 
   return (
-    <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border border-accent pl-3">
+    <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl border border-accent bg-surface pl-4">
       <Plus className="size-4 text-muted" aria-hidden />
       <input
         autoFocus
@@ -36,7 +36,7 @@ export const NameQuickAdd = ({ label, placeholder, onAdd, onClose }: Props) => {
         placeholder={placeholder}
         aria-label={label}
         enterKeyHint="done"
-        className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
+        className="h-14 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
       />
     </form>
   )

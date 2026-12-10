@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { EQUIPMENT, MUSCLES } from './exercises/exerciseLibrary'
 import { MAX_DURATION_SEC } from './progress/trackLogic'
 
-export const gymTabSchema = z.enum(['workout', 'history'])
+export const gymTabSchema = z.enum(['home', 'workout', 'profile'])
 export type GymTab = z.infer<typeof gymTabSchema>
 
 /** Day being edited, kept in the URL so reload returns to it. */

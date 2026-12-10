@@ -6,7 +6,7 @@ type Props<T extends string> = {
 }
 
 export const MetricToggle = <T extends string,>({ label, options, value, onChange }: Props<T>) => (
-  <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1 text-sm">
+  <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
     {options.map((o) => (
       <button
         key={o.value}
@@ -14,8 +14,8 @@ export const MetricToggle = <T extends string,>({ label, options, value, onChang
         role="radio"
         aria-checked={value === o.value}
         onClick={() => onChange(o.value)}
-        className={`rounded-lg px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-          value === o.value ? 'bg-accent text-white' : 'bg-surface-2 text-muted'
+        className={`h-9 rounded-full px-4 outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          value === o.value ? 'bg-accent text-white' : 'bg-surface-2 text-fg'
         }`}
       >
         {o.label}

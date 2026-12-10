@@ -1,4 +1,6 @@
+import { newId } from '@/core/newId'
 import { matchesExercise } from '../exercises/exerciseLogic'
+import { workoutVolume } from '../progress/progressLogic'
 import { reorderById, type ExercisePick } from '../routines/routineLogic'
 import {
   DEFAULT_REST_SEC,
@@ -13,7 +15,7 @@ import {
 } from '../types'
 
 type NewId = () => string
-const defaultId: NewId = () => crypto.randomUUID()
+const defaultId: NewId = newId
 
 const emptySet = (newId: NewId): WorkoutSet => ({
   id: newId(),
@@ -42,12 +44,12 @@ export const startSession = (source: SessionSource | null, now = new Date(), new
   })),
 })
 
-const mapExercise = (s: ActiveSession, exId: string, fn: (e: WorkoutExercise) => WorkoutExercise): ActiveSession => ({
+const mapExercise = <S extends ActiveSession>(s: S, exId: string, fn: (e: WorkoutExercise) => WorkoutExercise): S => ({
   ...s,
   exercises: s.exercises.map((e) => (e.id === exId ? fn(e) : e)),
 })
 
-export const addExercises = (s: ActiveSession, picks: readonly ExercisePick[], newId = defaultId): ActiveSession => ({
+export const addExercises = <S extends ActiveSession>(s: S, picks: readonly ExercisePick[], newId = defaultId): S => ({
   ...s,
   exercises: [
     ...s.exercises,
@@ -61,26 +63,26 @@ export const addExercises = (s: ActiveSession, picks: readonly ExercisePick[], n
   ],
 })
 
-export const removeExercise = (s: ActiveSession, exId: string): ActiveSession => ({
+export const removeExercise = <S extends ActiveSession>(s: S, exId: string): S => ({
   ...s,
   exercises: s.exercises.filter((e) => e.id !== exId),
 })
 
 /** Swap the exercise but keep its sets (ticked ones included). PREVIOUS follows the new exerciseId. */
-export const replaceSessionExercise = (s: ActiveSession, exId: string, pick: ExercisePick): ActiveSession =>
+export const replaceSessionExercise = <S extends ActiveSession>(s: S, exId: string, pick: ExercisePick): S =>
   mapExercise(s, exId, (e) => ({ ...e, exerciseId: pick.exerciseId, name: pick.name }))
 
 /** Drag-and-drop drop: move exercise `activeId` to where `overId` sits. */
-export const reorderSessionExercises = (s: ActiveSession, activeId: string, overId: string): ActiveSession => ({
+export const reorderSessionExercises = <S extends ActiveSession>(s: S, activeId: string, overId: string): S => ({
   ...s,
   exercises: reorderById(s.exercises, activeId, overId),
 })
 
-export const setRestSec = (s: ActiveSession, exId: string, restSec: number): ActiveSession =>
+export const setRestSec = <S extends ActiveSession>(s: S, exId: string, restSec: number): S =>
   mapExercise(s, exId, (e) => ({ ...e, restSec: Math.min(MAX_REST_SEC, Math.max(0, Math.round(restSec))) }))
 
 /** New set copies the previous set's weight/reps — the common case is repeating it. */
-export const addSet = (s: ActiveSession, exId: string, newId = defaultId): ActiveSession =>
+export const addSet = <S extends ActiveSession>(s: S, exId: string, newId = defaultId): S =>
   mapExercise(s, exId, (e) => {
     const prev = e.sets.at(-1)
     return { ...e, sets: [...e.sets, {
@@ -92,19 +94,35 @@ export const addSet = (s: ActiveSession, exId: string, newId = defaultId): Activ
           }] }
   })
 
-export const updateSet = (
-  s: ActiveSession,
+export const updateSet = <S extends ActiveSession>(
+  s: S,
   exId: string,
   setId: string,
   patch: Partial<Omit<WorkoutSet, 'id'>>,
-): ActiveSession =>
+): S =>
   mapExercise(s, exId, (e) => ({ ...e, sets: e.sets.map((set) => (set.id === setId ? { ...set, ...patch } : set)) }))
 
-export const removeSet = (s: ActiveSession, exId: string, setId: string): ActiveSession =>
+export const removeSet = <S extends ActiveSession>(s: S, exId: string, setId: string): S =>
   mapExercise(s, exId, (e) => ({ ...e, sets: e.sets.filter((set) => set.id !== setId) }))
 
 export const countUndoneSets = (s: ActiveSession): number =>
   s.exercises.reduce((n, e) => n + e.sets.filter((set) => !set.isDone).length, 0)
+
+/**
+ * Editing a finished workout: sets with no values at all and exercises left empty are dropped;
+ * everything kept counts as done (a saved workout only holds done sets).
+ */
+export const cleanEditedWorkout = (w: Workout): Workout => ({
+  ...w,
+  exercises: w.exercises
+    .map((e) => ({
+      ...e,
+      sets: e.sets
+        .filter((set) => [set.weightKg, set.reps, set.durationSec, set.distanceM].some((v) => v !== null))
+        .map((set) => ({ ...set, isDone: true })),
+    }))
+    .filter((e) => e.sets.length > 0),
+})
 
 /** Keeps only done sets; exercises with none are dropped. */
 export const finishSession = (s: ActiveSession, now = new Date()): Workout => ({
@@ -138,20 +156,26 @@ export const previousLabel = (
 
 // --- Rest timer: deadline-based so it survives backgrounding ---
 
-export type Rest = { readonly exerciseName: string; readonly endsAt: number }
+/** totalSec is the full length (incl. adjustments), for the progress bar. */
+export type Rest = { readonly exerciseName: string; readonly endsAt: number; readonly totalSec: number }
 
 export const startRest = (exerciseName: string, seconds: number, now = Date.now()): Rest => ({
   exerciseName,
   endsAt: now + seconds * 1000,
+  totalSec: seconds,
 })
 
-/** Shift the deadline; never earlier than now. */
-export const adjustRest = (rest: Rest, deltaSec: number, now = Date.now()): Rest => ({
-  ...rest,
-  endsAt: Math.max(now, rest.endsAt + deltaSec * 1000),
-})
+/** Shift the deadline; never earlier than now. The total moves by the same amount actually applied. */
+export const adjustRest = (rest: Rest, deltaSec: number, now = Date.now()): Rest => {
+  const endsAt = Math.max(now, rest.endsAt + deltaSec * 1000)
+  return { ...rest, endsAt, totalSec: Math.max(0, rest.totalSec + (endsAt - rest.endsAt) / 1000) }
+}
 
 export const restRemainingSec = (rest: Rest, now: number): number => Math.max(0, Math.ceil((rest.endsAt - now) / 1000))
+
+/** 1 → 0 as the rest runs out. */
+export const restFraction = (rest: Rest, now: number): number =>
+  rest.totalSec <= 0 ? 0 : Math.min(1, Math.max(0, (rest.endsAt - now) / 1000 / rest.totalSec))
 
 export const formatSet = (set: WorkoutSet): string => `${set.weightKg ?? 0}kg × ${set.reps ?? 0}`
 
@@ -162,6 +186,23 @@ export const formatDuration = (sec: number): string => {
   const mm = String(m).padStart(2, '0')
   const ss = String(s).padStart(2, '0')
   return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`
+}
+
+/** Live header numbers: only ticked sets count, matching what Finish saves. */
+export const sessionStats = (s: Pick<ActiveSession, 'exercises'>): { volumeKg: number; doneSets: number } => {
+  const done = s.exercises.map((e) => ({ ...e, sets: e.sets.filter((set) => set.isDone) }))
+  return {
+    volumeKg: Math.round(workoutVolume({ exercises: done })),
+    doneSets: done.reduce((n, e) => n + e.sets.length, 0),
+  }
+}
+
+/** "45s", "31min", "1h 5min" — coarse, for summaries (the live timer uses formatDuration). */
+export const formatWorkoutTime = (sec: number): string => {
+  if (sec < 60) return `${sec}s`
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  return h > 0 ? `${h}h ${m}min` : `${m}min`
 }
 
 /** Number input text -> clamped value; empty or invalid -> null. */

@@ -1,3 +1,4 @@
+import { newId } from '@/core/newId'
 import { findLibraryExercise, legacyExerciseId, matchesExercise } from '../exercises/exerciseLogic'
 import {
   DEFAULT_REST_SEC,
@@ -11,7 +12,7 @@ import {
 } from '../types'
 
 type NewId = () => string
-const defaultId: NewId = () => crypto.randomUUID()
+const defaultId: NewId = newId
 
 export type ExercisePick = { readonly exerciseId: string; readonly name: string }
 

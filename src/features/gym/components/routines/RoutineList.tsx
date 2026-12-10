@@ -11,7 +11,7 @@ import { useCollapsedRoutines } from './useCollapsedRoutines'
 type Props = {
   readonly routines: readonly Routine[]
   readonly selected: GymLocation
-  /** Page header "+" opened the new-routine input. */
+  /** "New Routine" opened the name input. */
   readonly adding: boolean
   readonly onCloseAdd: () => void
   readonly onOpenDay: (routineId: string, dayId: string) => void
@@ -24,7 +24,7 @@ export const RoutineList = ({ routines, selected, adding, onCloseAdd, onOpenDay,
   const collapse = useCollapsedRoutines()
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {adding && (
         <NameQuickAdd
           label="New routine name"
@@ -34,11 +34,12 @@ export const RoutineList = ({ routines, selected, adding, onCloseAdd, onOpenDay,
         />
       )}
       {routines.length === 0 && !adding && (
-        <p className="p-6 text-center text-muted">No routines yet. Tap + above to create one.</p>
+        <p className="p-6 text-center text-muted">No routines yet. Tap New Routine to create one.</p>
       )}
       <SortableList
         items={routines}
         label="Routines"
+        className="space-y-4"
         animation="none"
         onReorder={(activeId, overId) =>
           writeRoutineOrder(uid, reorderById(routines, activeId, overId).map((r) => r.id))

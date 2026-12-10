@@ -4,12 +4,14 @@ import type { Track } from '../../progress/trackLogic'
 import type { WorkoutSet } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
 import { SetFields } from '../exercise-card/SetFields'
-import { ROW_MOTION, ROW_REMOVE, SET_BADGE } from '../exercise-card/styles'
+import { PER_SIDE_ROW_PAD, ROW_MOTION, ROW_REMOVE, SET_BADGE } from '../exercise-card/styles'
 import { SwipeToDelete } from '../exercise-card/SwipeToDelete'
+import { PrMedal } from './PrMedal'
 
 type Props = {
   readonly index: number
   readonly set: WorkoutSet
+  readonly isPr: boolean
   readonly previous: string | null
   readonly entry: WeightEntry
   readonly track: Track
@@ -18,16 +20,19 @@ type Props = {
   readonly onRemove: () => void
 }
 
-/** Shared with ExerciseCard's header row so columns line up. */
+/**
+ * Shared with ExerciseCard's header row so columns line up. Last column: the PR medal, else the
+ * hover-only remove button (touch screens swipe the row instead).
+ */
 export const SET_GRID =
-  'grid grid-cols-[2rem_minmax(0,1fr)_4rem_4rem_2.25rem_1.75rem] items-center gap-1.5 sm:grid-cols-[2rem_minmax(0,1fr)_5rem_5rem_2.25rem_1.75rem] sm:gap-2'
+  'grid grid-cols-[2.25rem_minmax(0,1fr)_4.5rem_4.5rem_2.5rem_2rem] items-center gap-1.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem_2.5rem_2rem] sm:gap-2'
 
-export const SetRow = ({ index, set, previous, entry, track, unit, onChange, onRemove }: Props) => (
+export const SetRow = ({ index, set, isPr, previous, entry, track, unit, onChange, onRemove }: Props) => (
   <motion.li {...ROW_MOTION} className="group">
     <SwipeToDelete onDelete={onRemove}>
-      <div className={`${SET_GRID} py-0.5 transition-colors duration-300 ${set.isDone ? 'bg-accent/10' : ''}`}>
+      <div className={`${SET_GRID} rounded-lg py-1 transition-colors duration-300 ${entry === 'perSide' && set.weightKg !== null ? PER_SIDE_ROW_PAD : ''} ${set.isDone ? 'bg-success/15 [&_input]:border-transparent [&_input]:font-semibold' : ''}`}>
         <span className={SET_BADGE}>{index + 1}</span>
-        <span className="truncate text-center text-xs text-muted tabular-nums" aria-label={`Set ${index + 1} previous`}>
+        <span className="truncate text-center text-sm text-muted tabular-nums" aria-label={`Set ${index + 1} previous`}>
           {previous ?? '—'}
         </span>
         <SetFields
@@ -44,7 +49,7 @@ export const SetRow = ({ index, set, previous, entry, track, unit, onChange, onR
           aria-checked={set.isDone}
           aria-label={`Set ${index + 1} done`}
           onClick={() => onChange({ isDone: !set.isDone })}
-          className={`flex size-9 items-center justify-center rounded-md border-2 transition-colors ${set.isDone ? 'border-accent bg-accent text-white' : 'border-line text-transparent'}`}
+          className={`flex h-10 w-full items-center justify-center rounded-lg transition-colors ${set.isDone ? 'bg-success text-white' : 'bg-surface-2 text-muted'}`}
         >
           <motion.span
             key={String(set.isDone)}
@@ -53,12 +58,16 @@ export const SetRow = ({ index, set, previous, entry, track, unit, onChange, onR
             transition={{ type: 'spring', stiffness: 500, damping: 20 }}
             className="flex"
           >
-            <Check className="size-4" strokeWidth={3} aria-hidden />
+            <Check className="size-5" strokeWidth={3} aria-hidden />
           </motion.span>
         </button>
-        <button type="button" onClick={onRemove} aria-label={`Remove set ${index + 1}`} className={ROW_REMOVE}>
-          <X className="size-4" aria-hidden />
-        </button>
+        {isPr ? (
+          <PrMedal label={`Set ${index + 1}, personal record`} />
+        ) : (
+          <button type="button" onClick={onRemove} aria-label={`Remove set ${index + 1}`} className={ROW_REMOVE}>
+            <X className="size-4" aria-hidden />
+          </button>
+        )}
       </div>
     </SwipeToDelete>
   </motion.li>

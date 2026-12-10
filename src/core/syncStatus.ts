@@ -2,7 +2,8 @@ import { disableNetwork, enableNetwork, waitForPendingWrites } from 'firebase/fi
 import { useSyncExternalStore } from 'react'
 import { db } from './firebase'
 
-export type SyncState = 'synced' | 'syncing' | 'offline'
+/** offlinePending: offline with changes saved on this device that the server hasn't got yet. */
+export type SyncState = 'synced' | 'syncing' | 'offline' | 'offlinePending'
 export type ForceSyncResult = 'synced' | 'offline' | 'timeout'
 
 const FORCE_TIMEOUT_MS = 15_000
@@ -14,8 +15,9 @@ let online = navigator.onLine
 let forcing = false
 
 const compute = (): SyncState => {
-  if (!online) return 'offline'
-  if (forcing || [...pendingByKey.values()].some(Boolean)) return 'syncing'
+  const pending = [...pendingByKey.values()].some(Boolean)
+  if (!online) return pending ? 'offlinePending' : 'offline'
+  if (forcing || pending) return 'syncing'
   return 'synced'
 }
 

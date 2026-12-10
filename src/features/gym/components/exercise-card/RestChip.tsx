@@ -2,6 +2,7 @@ import { Minus, Plus, Timer } from 'lucide-react'
 import { formatDuration } from '../../session/sessionLogic'
 import { MAX_REST_SEC, REST_STEP_SEC } from '../../types'
 import { AnchoredPopover } from './AnchoredPopover'
+import { CHIP } from './styles'
 
 const PRESETS = [30, 60, 90, 120, 180, 300] as const
 const STEP = 'flex size-9 items-center justify-center rounded-lg bg-surface-2 disabled:opacity-40'
@@ -19,11 +20,11 @@ export const RestChip = ({ name, restSec, onChange }: Props) => (
     label={`${name} rest ${restSec === 0 ? 'off' : formatDuration(restSec)}, change`}
     trigger={
       <>
-        <Timer className="size-3.5" aria-hidden />
-        {restSec === 0 ? 'Off' : formatDuration(restSec)}
+        <Timer className="size-4" aria-hidden />
+        Rest: {restSec === 0 ? 'Off' : formatDuration(restSec)}
       </>
     }
-    triggerClassName="flex h-7 items-center gap-1 rounded-full bg-surface-2 px-2.5 text-xs font-medium text-muted tabular-nums hover:text-fg"
+    triggerClassName={CHIP}
   >
     {() => (
       <div className="w-56 space-y-2 p-2">

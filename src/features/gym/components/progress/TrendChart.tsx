@@ -42,11 +42,11 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
   const tooltip = <ChartTooltip format={format} prefix={kind === 'bar' ? 'Week of ' : ''} />
   const axes = (
     <>
-      <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+      <CartesianGrid stroke="var(--border)" vertical={false} />
       <YAxis
         tick={AXIS_TICK}
         stroke="var(--border)"
-        width={48}
+        width={60}
         tickFormatter={format}
         domain={kind === 'line' ? ['auto', 'auto'] : [0, 'auto']}
         allowDecimals={false}
@@ -56,7 +56,7 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
 
   return (
     <div className="space-y-2">
-      <div className="h-44 w-full" aria-hidden="true">
+      <div className="h-56 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           {kind === 'line' ? (
             <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
@@ -87,7 +87,7 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
               {axes}
               <XAxis dataKey="time" tickFormatter={formatShortDate} tick={AXIS_TICK} stroke="var(--border)" />
               <Tooltip content={tooltip} cursor={{ fill: 'var(--surface-2)' }} />
-              <Bar dataKey="value" fill="var(--accent)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="value" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
             </BarChart>
           )}
         </ResponsiveContainer>

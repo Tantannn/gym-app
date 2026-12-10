@@ -9,9 +9,11 @@ const prefsSchema = z.object({
   unit: z.enum(['kg', 'lb']).catch('kg'),
   barKg: z.number().min(0).max(100).catch(DEFAULT_BAR_KG),
   perSide: z.record(z.string(), z.boolean()).catch({}),
+  // Added later: default so older saved prefs still parse.
+  platesOff: z.object({ kg: z.array(z.number()), lb: z.array(z.number()) }).catch({ kg: [], lb: [] }),
 })
 
-const DEFAULTS: WeightPrefs = { unit: 'kg', barKg: DEFAULT_BAR_KG, perSide: {} }
+const DEFAULTS: WeightPrefs = { unit: 'kg', barKg: DEFAULT_BAR_KG, perSide: {}, platesOff: { kg: [], lb: [] } }
 
 const load = (): WeightPrefs => {
   try {
@@ -37,6 +39,13 @@ export const setWeightPrefs = (patch: Partial<WeightPrefs>): void => {
 
 export const togglePerSide = (exerciseId: string, isPerSide: boolean): void =>
   setWeightPrefs({ perSide: { ...current.perSide, [exerciseId]: !isPerSide } })
+
+/** Switch one plate denomination on/off for the current unit. */
+export const togglePlate = (plate: number): void => {
+  const off = current.platesOff[current.unit]
+  const next = off.includes(plate) ? off.filter((p) => p !== plate) : [...off, plate]
+  setWeightPrefs({ platesOff: { ...current.platesOff, [current.unit]: next } })
+}
 
 const subscribe = (l: () => void) => {
   listeners.add(l)

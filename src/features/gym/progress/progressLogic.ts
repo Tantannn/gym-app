@@ -31,6 +31,7 @@ export type ExerciseMetric =
   | 'topKg'
   | 'e1rmKg'
   | 'volumeKg'
+  | 'setVolumeKg'
   | 'maxReps'
   | 'totalReps'
   | 'longestSec'
@@ -44,6 +45,7 @@ export const METRIC_INFO = {
   topKg: { label: 'Top set', kind: 'weight' },
   e1rmKg: { label: 'Est. 1RM', kind: 'weight' },
   volumeKg: { label: 'Volume', kind: 'weight' },
+  setVolumeKg: { label: 'Best set', kind: 'weight' },
   maxReps: { label: 'Max reps', kind: 'count' },
   totalReps: { label: 'Total reps', kind: 'count' },
   longestSec: { label: 'Longest', kind: 'time' },
@@ -69,6 +71,8 @@ const metricValue = (metric: ExerciseMetric, sets: readonly SetValues[]): number
       return max(sets.map((s) => estimate1rm(s.weightKg ?? 0, s.reps ?? 0)))
     case 'volumeKg':
       return Math.round(sum(sets.map((s) => (s.weightKg ?? 0) * (s.reps ?? 0))))
+    case 'setVolumeKg':
+      return max(sets.map((s) => (s.weightKg ?? 0) * (s.reps ?? 0)))
     case 'maxReps':
       return max(sets.map((s) => s.reps ?? 0))
     case 'totalReps':
@@ -113,7 +117,8 @@ export const weekStart = (d: Date): Date => {
   return s
 }
 
-const workoutVolume = (w: Workout) =>
+/** Sum of kg × reps over every set given (callers decide whether undone sets count). */
+export const workoutVolume = (w: Pick<Workout, 'exercises'>) =>
   sum(w.exercises.flatMap((e) => e.sets.map((s) => (s.weightKg ?? 0) * (s.reps ?? 0))))
 
 /** The last `weeks` weeks ending with the current one, oldest first; empty weeks included. */

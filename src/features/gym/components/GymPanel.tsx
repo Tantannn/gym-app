@@ -7,20 +7,23 @@ import { ActiveSessionView } from './session/ActiveSessionView'
 
 type Props = {
   readonly location: GymLocation
+  /** False while the running workout is minimized to the bar above the nav. */
+  readonly sessionOpen: boolean
+  readonly onMinimize: () => void
   /** Clears the location (closes the day editor). */
   readonly onCloseDay: () => void
-  readonly onFinished: () => void
+  readonly onFinished: (workoutId: string) => void
 }
 
 // Full-screen panel over the gym page.
 const ASIDE =
-  'pt-safe pb-safe fixed inset-0 z-20 overflow-y-auto bg-surface px-3 outline-none print:hidden'
+  'pt-safe pb-safe fixed inset-0 z-20 overflow-y-auto bg-bg px-4 outline-none print:hidden'
 
 /**
  * Right panel: an opened day wins (you can edit a routine mid-workout), else the running workout.
- * Renders nothing when neither is open.
+ * Renders nothing when neither is open (or the workout is minimized).
  */
-export const GymPanel = ({ location, onCloseDay, onFinished }: Props) => {
+export const GymPanel = ({ location, sessionOpen, onMinimize, onCloseDay, onFinished }: Props) => {
   const uid = useUid()
   const session = useActiveSession(uid)
   const routines = useRoutines()
@@ -46,10 +49,15 @@ export const GymPanel = ({ location, onCloseDay, onFinished }: Props) => {
     )
   }
 
-  if (!session) return null
+  if (!session || !sessionOpen) return null
   return (
     <aside aria-label="Workout in progress" className={ASIDE}>
-      <ActiveSessionView session={session} history={workouts.data ?? []} onFinished={onFinished} />
+      <ActiveSessionView
+        session={session}
+        history={workouts.data ?? []}
+        onMinimize={onMinimize}
+        onFinished={onFinished}
+      />
     </aside>
   )
 }
