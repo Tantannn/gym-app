@@ -1,0 +1,96 @@
+import { useState } from 'react'
+import { DayPicker, type ClassNames } from 'react-day-picker'
+import { dayKey, workoutsByDay } from '../../../progress/calendarLogic'
+import type { Workout } from '../../../types'
+import { WorkoutDetail } from '../../history/WorkoutDetail'
+
+const NAV =
+  'flex size-10 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent aria-disabled:opacity-30'
+
+/** Tailwind look for react-day-picker (its own stylesheet is not loaded). */
+const CALENDAR_CLASSES: Partial<ClassNames> = {
+  root: 'w-full',
+  months: 'relative',
+  nav: 'absolute inset-x-0 top-0 flex justify-between',
+  button_previous: NAV,
+  button_next: NAV,
+  chevron: 'size-5 fill-fg',
+  month_caption: 'flex h-10 items-center justify-center font-semibold',
+  month_grid: 'mt-2 w-full border-collapse',
+  weekday: 'pb-1 text-xs font-normal text-muted',
+  day: 'p-0.5 text-center',
+  day_button:
+    'mx-auto flex size-10 items-center justify-center rounded-full text-muted tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-fg',
+  today: '[&>button]:ring-2 [&>button]:ring-accent/60',
+}
+const TRAINED_CLASS = '[&>button]:bg-accent [&>button]:font-semibold [&>button]:text-white'
+
+const dayLabel = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** A month of training days; tapping a day opens its workout. */
+export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
+  const now = new Date()
+  const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
+  const [pickedDay, setPickedDay] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  const byDay = workoutsByDay(workouts)
+  const trainedDates = [...byDay.values()].map((list) => new Date(list[0].startedAt))
+  const monthPrefix = dayKey(month).slice(0, 7)
+  const trainedThisMonth = [...byDay.keys()].filter((k) => k.startsWith(monthPrefix)).length
+  const picked = pickedDay ? (byDay.get(pickedDay) ?? []) : []
+
+  const pick = (date: Date) => {
+    const list = byDay.get(dayKey(date)) ?? []
+    if (list.length === 1) setOpenId(list[0].id)
+    else setPickedDay(list.length ? dayKey(date) : null)
+  }
+
+  return (
+    <div>
+      <div className="rounded-xl bg-surface p-3">
+        <DayPicker
+          month={month}
+          onMonthChange={(m) => {
+            setMonth(m)
+            setPickedDay(null)
+          }}
+          endMonth={now}
+          weekStartsOn={1}
+          modifiers={{ trained: trainedDates }}
+          modifiersClassNames={{ trained: TRAINED_CLASS }}
+          onDayClick={(date, mods) => mods.trained && pick(date)}
+          labels={{
+            labelDayButton: (date) => {
+              const n = byDay.get(dayKey(date))?.length ?? 0
+              return n ? `${dayLabel(date)}: ${plural(n, 'workout')}` : dayLabel(date)
+            },
+          }}
+          classNames={CALENDAR_CLASSES}
+        />
+        <p className="mt-2 text-center text-sm text-muted">{plural(trainedThisMonth, 'day')} trained this month</p>
+
+        {picked.length > 1 && (
+          <ul className="mt-3 space-y-2 border-t border-line pt-3" aria-label="Workouts that day">
+            {picked.map((w) => (
+              <li key={w.id}>
+                <button
+                  type="button"
+                  onClick={() => setOpenId(w.id)}
+                  className="flex h-11 w-full items-center justify-between rounded-lg bg-surface-2 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span className="truncate font-medium">{w.name}</span>
+                  <span className="text-sm text-muted tabular-nums">{timeLabel(w.startedAt)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {openId && <WorkoutDetail workoutId={openId} onClose={() => setOpenId(null)} />}
+    </div>
+  )
+}

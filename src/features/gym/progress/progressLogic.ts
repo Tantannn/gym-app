@@ -139,17 +139,3 @@ export const weeklyTotals = (workouts: readonly Workout[], now: Date, weeks = 12
   }
   return totals
 }
-
-export type OverallStats = {
-  readonly totalWorkouts: number
-  readonly thisWeek: number
-  readonly avgPerWeek: number
-  readonly totalVolumeKg: number
-}
-
-export const overallStats = (workouts: readonly Workout[], weeks: readonly WeekTotals[]): OverallStats => ({
-  totalWorkouts: workouts.length,
-  thisWeek: weeks.at(-1)?.workouts ?? 0,
-  avgPerWeek: weeks.length ? Math.round((sum(weeks.map((w) => w.workouts)) / weeks.length) * 10) / 10 : 0,
-  totalVolumeKg: Math.round(sum(workouts.map(workoutVolume))),
-})

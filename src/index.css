@@ -13,6 +13,7 @@
   --accent: #0a7cff;
   --success: #1fa855;
   --gold: #d99a00;
+  --fire: #f2600c;
   --danger: #e5484d;
 }
 .dark {
@@ -26,6 +27,7 @@
   --accent: #1a8cff;
   --success: #30d158;
   --gold: #ffc21a;
+  --fire: #ff6a1a;
   --danger: #ff453a;
 }
 
@@ -39,6 +41,7 @@
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-gold: var(--gold);
+  --color-fire: var(--fire);
   --color-danger: var(--danger);
 }
 

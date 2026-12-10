@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { combinedMedia, muscleDistribution } from '../muscleLogic'
+import { combinedMedia, groupSets, muscleDistribution } from '../muscleLogic'
 import type { WorkoutSet } from '../../types'
 
 const sets = (n: number): WorkoutSet[] =>
@@ -34,5 +34,15 @@ describe('muscleDistribution', () => {
 
   it('is empty with no sets', () => {
     expect(muscleDistribution([{ ...bench, sets: [] }], [])).toEqual([])
+  })
+})
+
+describe('groupSets', () => {
+  it('sums regions into fixed groups, untrained groups stay 0', () => {
+    const g = groupSets(muscleDistribution([{ ...bench, sets: sets(4) }], []))
+    expect(g.map((x) => x.group)).toEqual(['chest', 'back', 'shoulders', 'arms', 'legs', 'core'])
+    expect(g.find((x) => x.group === 'chest')?.sets).toBe(4)
+    expect(g.find((x) => x.group === 'legs')?.sets).toBe(0)
+    expect(g.find((x) => x.group === 'arms')?.sets).toBeGreaterThan(0)
   })
 })

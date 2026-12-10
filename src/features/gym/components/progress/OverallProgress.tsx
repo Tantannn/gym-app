@@ -1,21 +1,23 @@
 import { useState } from 'react'
-import { overallStats, weeklyTotals, type MetricKind, type WeekTotals } from '../../progress/progressLogic'
+import { weeklyTotals, type MetricKind } from '../../progress/progressLogic'
+import { rangeStats, rangeTotals, TIME_RANGES, type Bucket, type TimeRange } from '../../progress/rangeLogic'
 import { formatWorkoutTime } from '../../session/sessionLogic'
 import type { Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from './formatMetric'
 import { MetricToggle } from './MetricToggle'
+import { RangeToggle } from './RangeToggle'
 import { TrendChart } from './TrendChart'
 
-type WeekMetric = 'workouts' | 'volumeKg' | 'durationSec'
+type BarMetric = 'workouts' | 'volumeKg' | 'durationSec'
 
-const WEEK_METRICS = {
+const BAR_METRICS = {
   durationSec: { label: 'Duration', kind: 'time' },
   volumeKg: { label: 'Volume', kind: 'weight' },
   workouts: { label: 'Workouts', kind: 'count' },
-} as const satisfies Record<WeekMetric, { label: string; kind: MetricKind }>
+} as const satisfies Record<BarMetric, { label: string; kind: MetricKind }>
 
-const WEEKS = 12
+const PER = { day: 'day', week: 'week', month: 'month' } as const satisfies Record<Bucket, string>
 
 const Stat = ({ label, value }: { readonly label: string; readonly value: string }) => (
   <div className="rounded-xl bg-surface px-3 py-2">
@@ -26,34 +28,39 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 
 export const OverallProgress = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const { unit } = useWeightPrefs()
-  const [metric, setMetric] = useState<WeekMetric>('durationSec')
-  const weeks: WeekTotals[] = weeklyTotals(workouts, new Date(), WEEKS)
-  const stats = overallStats(workouts, weeks)
-  const { label, kind } = WEEK_METRICS[metric]
+  const [metric, setMetric] = useState<BarMetric>('durationSec')
+  const [range, setRange] = useState<TimeRange>('3m')
+  const now = new Date()
+  const thisWeek = weeklyTotals(workouts, now, 1)[0]
+  const totals = rangeTotals(workouts, now, range)
+  const stats = rangeStats(totals)
+  const { bucket } = TIME_RANGES[range]
+  const { label, kind } = BAR_METRICS[metric]
 
   return (
     <section aria-labelledby="overall-progress-heading" className="space-y-4 py-2">
       <h2 id="overall-progress-heading" className="text-lg">
-        <span className="font-semibold">{formatWorkoutTime(weeks.at(-1)?.durationSec ?? 0)}</span>{' '}
+        <span className="font-semibold">{formatWorkoutTime(thisWeek.durationSec)}</span>{' '}
         <span className="text-muted">this week</span>
       </h2>
+      <RangeToggle value={range} onChange={setRange} />
       <TrendChart
-        points={weeks.map((w) => ({ time: w.time, value: w[metric] }))}
-        kind="bar"
+        points={totals.map((t) => ({ time: t.time, value: t[metric] }))}
+        kind={bucket}
         format={(v) => formatMetric(kind, v, unit)}
-        title={`${label} per week`}
+        title={`${label} per ${PER[bucket]}`}
       />
       <MetricToggle
-        label="Weekly metric"
-        options={(Object.keys(WEEK_METRICS) as WeekMetric[]).map((m) => ({ value: m, label: WEEK_METRICS[m].label }))}
+        label="Chart metric"
+        options={(Object.keys(BAR_METRICS) as BarMetric[]).map((m) => ({ value: m, label: BAR_METRICS[m].label }))}
         value={metric}
         onChange={setMetric}
       />
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Workouts" value={String(stats.totalWorkouts)} />
-        <Stat label="This week" value={String(stats.thisWeek)} />
-        <Stat label={`Avg / week (${WEEKS}w)`} value={String(stats.avgPerWeek)} />
-        <Stat label="Total volume" value={formatMetric('weight', stats.totalVolumeKg, unit)} />
+      <dl aria-label={`Totals for ${TIME_RANGES[range].label}`} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Stat label="Workouts" value={String(stats.workouts)} />
+        <Stat label={`Avg / ${PER[bucket]}`} value={String(stats.avgPerBucket)} />
+        <Stat label="Volume" value={formatMetric('weight', stats.volumeKg, unit)} />
+        <Stat label="This week" value={`${thisWeek.workouts} workout${thisWeek.workouts === 1 ? '' : 's'}`} />
       </dl>
     </section>
   )

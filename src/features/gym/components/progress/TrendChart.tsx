@@ -1,15 +1,25 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { SeriesPoint } from '../../progress/progressLogic'
+import type { Bucket } from '../../progress/rangeLogic'
 
 const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 }
 
 const formatShortDate = (time: number) =>
   new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+const formatMonth = (time: number) => new Date(time).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+
+/** Per bar size: axis tick, tooltip prefix and table header. */
+const BAR_LABELS = {
+  day: { tick: formatShortDate, prefix: '', header: 'Day' },
+  week: { tick: formatShortDate, prefix: 'Week of ', header: 'Week of' },
+  month: { tick: formatMonth, prefix: '', header: 'Month' },
+} as const satisfies Record<Bucket, { tick: (t: number) => string; prefix: string; header: string }>
+const LINE_LABELS = { tick: formatShortDate, prefix: '', header: 'Date' }
 
 type Props = {
   readonly points: readonly SeriesPoint[]
-  /** 'line' for per-session values (time-scaled), 'bar' for fixed buckets like weeks. */
-  readonly kind: 'line' | 'bar'
+  /** 'line' for per-session values (time-scaled); a bucket draws one bar per day / week / month. */
+  readonly kind: 'line' | Bucket
   readonly format: (value: number) => string
   /** Used for the screen-reader table caption and column header. */
   readonly title: string
@@ -20,16 +30,17 @@ type TooltipProps = {
   readonly payload?: readonly { readonly payload: SeriesPoint }[]
   readonly format: (value: number) => string
   readonly prefix: string
+  readonly label: (time: number) => string
 }
 
-const ChartTooltip = ({ active, payload, format, prefix }: TooltipProps) => {
+const ChartTooltip = ({ active, payload, format, prefix, label }: TooltipProps) => {
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
     <div className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-fg shadow">
       <div className="text-muted">
         {prefix}
-        {formatShortDate(p.time)}
+        {label(p.time)}
       </div>
       <div className="tabular-nums">{format(p.value)}</div>
     </div>
@@ -39,7 +50,8 @@ const ChartTooltip = ({ active, payload, format, prefix }: TooltipProps) => {
 /** Recharts SVG is aria-hidden; the <details> table is the accessible version of the data. */
 export const TrendChart = ({ points, kind, format, title }: Props) => {
   const data = [...points]
-  const tooltip = <ChartTooltip format={format} prefix={kind === 'bar' ? 'Week of ' : ''} />
+  const labels = kind === 'line' ? LINE_LABELS : BAR_LABELS[kind]
+  const tooltip = <ChartTooltip format={format} prefix={labels.prefix} label={labels.tick} />
   const axes = (
     <>
       <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -85,7 +97,7 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
           ) : (
             <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
               {axes}
-              <XAxis dataKey="time" tickFormatter={formatShortDate} tick={AXIS_TICK} stroke="var(--border)" />
+              <XAxis dataKey="time" tickFormatter={labels.tick} tick={AXIS_TICK} stroke="var(--border)" minTickGap={12} />
               <Tooltip content={tooltip} cursor={{ fill: 'var(--surface-2)' }} />
               <Bar dataKey="value" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
             </BarChart>
@@ -99,7 +111,7 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
           <thead>
             <tr className="text-muted">
               <th scope="col" className="font-normal">
-                {kind === 'bar' ? 'Week of' : 'Date'}
+                {labels.header}
               </th>
               <th scope="col" className="text-right font-normal">
                 {title}
@@ -109,7 +121,7 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
           <tbody>
             {points.map((p) => (
               <tr key={p.time}>
-                <td>{formatShortDate(p.time)}</td>
+                <td>{labels.tick(p.time)}</td>
                 <td className="text-right">{format(p.value)}</td>
               </tr>
             ))}

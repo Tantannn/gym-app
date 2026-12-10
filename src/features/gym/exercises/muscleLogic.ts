@@ -1,5 +1,5 @@
 import type { CustomExercise, ExerciseRef, WorkoutSet } from '../types'
-import type { BodyRegion } from './bodyRegions'
+import { MUSCLE_GROUPS, REGION_GROUP, type BodyRegion, type MuscleGroup } from './bodyRegions'
 import { resolveExerciseMedia, type ExerciseMedia } from './exerciseMedia'
 
 type ExerciseWithSets = ExerciseRef & { readonly sets: readonly WorkoutSet[] }
@@ -39,3 +39,12 @@ export const muscleDistribution = (exercises: readonly ExerciseWithSets[], custo
     .map(([region, n]) => ({ region, sets: n, share: total ? n / total : 0 }))
     .sort((a, b) => b.share - a.share)
 }
+
+export type GroupSets = { readonly group: MuscleGroup; readonly sets: number }
+
+/** Every muscle group in fixed order with its (weighted) set count; 0 = not trained. */
+export const groupSets = (shares: readonly MuscleShare[]): GroupSets[] =>
+  MUSCLE_GROUPS.map((group) => ({
+    group,
+    sets: shares.filter((s) => REGION_GROUP[s.region] === group).reduce((a, s) => a + s.sets, 0),
+  }))

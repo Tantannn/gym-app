@@ -68,7 +68,7 @@ export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
   return (
     <MotionConfig reducedMotion="user">
       <section className="pt-safe flex min-w-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-4">
+        <div className="relative flex-1 overflow-y-auto px-4">
           <div className={minimized ? 'pb-28' : 'pb-8'}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div

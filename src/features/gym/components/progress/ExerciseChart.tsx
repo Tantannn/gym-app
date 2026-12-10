@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { exerciseSeries, METRIC_INFO, METRICS_FOR, type ExerciseMetric } from '../../progress/progressLogic'
+import { rangeStartMs, type TimeRange } from '../../progress/rangeLogic'
 import { trackFor } from '../../progress/trackLogic'
 import type { ExerciseRef, Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from './formatMetric'
 import { MetricToggle } from './MetricToggle'
+import { RangeToggle } from './RangeToggle'
 import { TrendChart } from './TrendChart'
 
 type Props = { readonly workouts: readonly Workout[]; readonly exercise: ExerciseRef }
@@ -13,18 +15,21 @@ type Props = { readonly workouts: readonly Workout[]; readonly exercise: Exercis
 export const ExerciseChart = ({ workouts, exercise }: Props) => {
   const { unit } = useWeightPrefs()
   const [picked, setPicked] = useState<ExerciseMetric | null>(null)
+  const [range, setRange] = useState<TimeRange>('all')
 
   const metrics: readonly ExerciseMetric[] = METRICS_FOR[trackFor(exercise.exerciseId)]
   // A metric picked for another exercise type falls back to this type's first metric.
   const metric = picked && metrics.includes(picked) ? picked : metrics[0]
   const { label, kind } = METRIC_INFO[metric]
-  const points = exerciseSeries(workouts, exercise, metric)
+  const from = rangeStartMs(new Date(), range)
+  const points = exerciseSeries(workouts, exercise, metric).filter((p) => p.time >= from)
   const format = (v: number) => formatMetric(kind, v, unit)
   const first = points[0]
   const last = points.at(-1)
 
   return (
     <div className="space-y-3">
+      <RangeToggle value={range} onChange={setRange} />
       {first && last ? (
         <>
           <TrendChart points={points} kind="line" format={format} title={`${exercise.name} ${label}`} />
@@ -35,7 +40,7 @@ export const ExerciseChart = ({ workouts, exercise }: Props) => {
         </>
       ) : (
         <p className="text-sm text-muted">
-          No {label.toLowerCase()} logged for {exercise.name} yet.
+          No {label.toLowerCase()} logged for {exercise.name} {range === 'all' ? 'yet' : 'in this range'}.
         </p>
       )}
       <MetricToggle

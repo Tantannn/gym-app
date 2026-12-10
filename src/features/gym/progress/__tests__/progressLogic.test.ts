@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estimate1rm, exerciseOptions, exerciseSeries, overallStats, weeklyTotals } from '../progressLogic'
+import { estimate1rm, exerciseOptions, exerciseSeries, weeklyTotals } from '../progressLogic'
 import type { Workout, WorkoutSet } from '../../types'
 
 const set = (weightKg: number | null, reps = 5): WorkoutSet => ({
@@ -89,8 +89,4 @@ describe('weekly totals', () => {
     expect(new Date(weeks[2].time).getDay()).toBe(1)
   })
 
-  it('summarises', () => {
-    const weeks = weeklyTotals(h, now, 3)
-    expect(overallStats(h, weeks)).toEqual({ totalWorkouts: 4, thisWeek: 2, avgPerWeek: 1, totalVolumeKg: 1850 })
-  })
 })

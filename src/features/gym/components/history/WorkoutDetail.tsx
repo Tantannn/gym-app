@@ -13,7 +13,7 @@ import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { formatMetric } from '../progress/formatMetric'
 import { FullScreenLayer } from '../shell/FullScreenLayer'
-import { MuscleSplit } from './MuscleSplit'
+import { MuscleSplit } from '../media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
 
 const formatDate = (iso: string) =>
@@ -110,7 +110,12 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
           })}
         </ul>
 
-        <MuscleSplit workout={w} />
+        <section aria-labelledby="muscle-split-heading" className="space-y-4 border-t border-line pt-5">
+          <h3 id="muscle-split-heading" className="text-lg font-semibold">
+            Muscle Split
+          </h3>
+          <MuscleSplit exercises={w.exercises} />
+        </section>
 
         <button type="button" onClick={() => void remove()} className="h-12 w-full rounded-xl bg-surface-2 font-semibold text-danger">
           Delete Workout

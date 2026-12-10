@@ -1,21 +1,20 @@
 import { REGION_LABEL } from '../../exercises/bodyRegions'
-import type { Workout } from '../../types'
-import { BodyMap } from '../media/BodyMap'
-import { useCombinedMedia, useMuscleDistribution } from '../media/useWorkoutMuscles'
+import type { ExerciseRef, WorkoutSet } from '../../types'
+import { BodyMap } from './BodyMap'
+import { useCombinedMedia, useMuscleDistribution } from './useWorkoutMuscles'
 
 const percent = (share: number) => `${Math.round(share * 100)}%`
 
-/** Body map of the day plus how the sets split across muscles. */
-export const MuscleSplit = ({ workout }: { readonly workout: Workout }) => {
-  const media = useCombinedMedia(workout.exercises)
-  const split = useMuscleDistribution(workout.exercises)
+type Props = { readonly exercises: readonly (ExerciseRef & { readonly sets: readonly WorkoutSet[] })[] }
+
+/** Body map of the given exercises plus how their sets split across muscles. Null when nothing maps. */
+export const MuscleSplit = ({ exercises }: Props) => {
+  const media = useCombinedMedia(exercises)
+  const split = useMuscleDistribution(exercises)
   if (split.length === 0) return null
 
   return (
-    <section aria-labelledby="muscle-split-heading" className="space-y-4 border-t border-line pt-5">
-      <h3 id="muscle-split-heading" className="text-lg font-semibold">
-        Muscle Split
-      </h3>
+    <div className="space-y-4">
       <BodyMap media={media} />
       <ul className="space-y-2.5">
         {split.map((m) => (
@@ -29,6 +28,6 @@ export const MuscleSplit = ({ workout }: { readonly workout: Workout }) => {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }
