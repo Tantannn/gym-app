@@ -1,0 +1,13 @@
+# Gym
+
+Phone-only gym tracker (routines, live sessions, rest timer, history, progress). Copied from the
+gym feature of `todo-list`; the two apps share one Firebase project, so workouts logged in either show in both.
+
+```bash
+npm install
+cp .env.example .env    # same Firebase web config as todo-list
+npm run dev             # --host: open it from your phone on the same Wi-Fi
+npm run android         # build + cap sync, then: npx cap open android
+```
+
+> The gym code is a copy. A fix made here is not in `todo-list` (and vice versa) until you port it.
