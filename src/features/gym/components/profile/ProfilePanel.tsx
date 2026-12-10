@@ -6,12 +6,13 @@ import { ProgressSection } from '../progress/ProgressSection'
 import { HEADER_ACTION, PageHeader } from '../shell/PageHeader'
 import { AlertSettings } from './AlertSettings'
 import { DataSettings } from './DataSettings'
+import { MonthReportLink } from './report/MonthReportLink'
 import { WeightSettings } from './WeightSettings'
 
-type Props = { readonly onSettings: () => void }
+type Props = { readonly onSettings: () => void; readonly onOpenReport: (month: string) => void }
 
 /** Who you are, how much you've trained, and the charts. */
-export const ProfilePanel = ({ onSettings }: Props) => {
+export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
   const auth = useAuthState()
   const workouts = useWorkouts()
   const user = auth.status === 'signedIn' ? auth.user : null
@@ -45,6 +46,10 @@ export const ProfilePanel = ({ onSettings }: Props) => {
             <dd className="text-lg tabular-nums">{workouts.data?.length ?? '–'}</dd>
           </dl>
         </div>
+      </div>
+
+      <div className="mb-4">
+        <MonthReportLink onOpen={onOpenReport} />
       </div>
 
       {workouts.isPending && <p className="text-muted">Loading…</p>}

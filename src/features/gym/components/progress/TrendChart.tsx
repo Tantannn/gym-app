@@ -30,17 +30,18 @@ type TooltipProps = {
   readonly payload?: readonly { readonly payload: SeriesPoint }[]
   readonly format: (value: number) => string
   readonly prefix: string
-  readonly label: (time: number) => string
+  /** Not `label`: Recharts injects its own `label` (the x value) into `content` and would overwrite it. */
+  readonly formatTime: (time: number) => string
 }
 
-const ChartTooltip = ({ active, payload, format, prefix, label }: TooltipProps) => {
+const ChartTooltip = ({ active, payload, format, prefix, formatTime }: TooltipProps) => {
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
     <div className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-fg shadow">
       <div className="text-muted">
         {prefix}
-        {label(p.time)}
+        {formatTime(p.time)}
       </div>
       <div className="tabular-nums">{format(p.value)}</div>
     </div>
@@ -51,7 +52,7 @@ const ChartTooltip = ({ active, payload, format, prefix, label }: TooltipProps) 
 export const TrendChart = ({ points, kind, format, title }: Props) => {
   const data = [...points]
   const labels = kind === 'line' ? LINE_LABELS : BAR_LABELS[kind]
-  const tooltip = <ChartTooltip format={format} prefix={labels.prefix} label={labels.tick} />
+  const tooltip = <ChartTooltip format={format} prefix={labels.prefix} formatTime={labels.tick} />
   const axes = (
     <>
       <CartesianGrid stroke="var(--border)" vertical={false} />

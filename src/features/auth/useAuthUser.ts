@@ -1,6 +1,6 @@
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import { useSyncExternalStore } from 'react'
-import { auth } from '@/core/firebase'
+import { auth } from '@/core/firestore/firebase'
 
 export type AuthState =
   | { status: 'loading' }

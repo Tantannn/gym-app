@@ -4,13 +4,13 @@ import { AnimatePresence } from 'motion/react'
 import { prSetFor } from '../../progress/prLogic'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useBackHandler } from '@/core/backButton'
 import { askConfirm } from '@/ui'
 import { setActiveSession } from '../../session/activeSessionStore'
-import { saveWorkout } from '../../data/gymRepo'
+import { saveWorkout, updateRoutine } from '../../data/gymRepo'
 import {
   addExercises,
   addSet,
-  adjustRest,
   countUndoneSets,
   finishSession,
   formatDuration,
@@ -21,12 +21,11 @@ import {
   reorderSessionExercises,
   replaceSessionExercise,
   setRestSec,
-  startRest,
   updateSet,
-  type Rest,
 } from '../../session/sessionLogic'
+import { adjustRestBy, focusExercise, resetRestTimer, skipRest, startRestAfterTick, useRestTimer } from '../../session/restTimer'
 import type { ActiveSession, Workout, WorkoutExercise, WorkoutSet } from '../../types'
-import { moveItem } from '../../routines/routineLogic'
+import { daysWithRest, moveItem } from '../../routines/routineLogic'
 import { useRoutines } from '../../data/useGymData'
 import { useTick } from '@/core/useTick'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -37,8 +36,6 @@ import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
 import { RestBar } from './RestBar'
-import { getAlertPrefs } from '../../alerts/alertPrefs'
-import { clearRestEnd, scheduleRestEnd } from '../../alerts/notifications'
 import { BodyMap } from '../media/BodyMap'
 import { useCombinedMedia } from '../media/useWorkoutMuscles'
 
@@ -57,7 +54,8 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const now = useTick()
   const routines = useRoutines()
   const { unit } = useWeightPrefs()
-  const [rest, setRest] = useState<Rest | null>(null)
+  const { rest } = useRestTimer()
+  useBackHandler(onMinimize)
   const [picking, setPicking] = useState<Picking | null>(null)
   const [pr, setPr] = useState<PrNotice | null>(null)
 
@@ -68,21 +66,15 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
   const prFor = (ex: WorkoutExercise) => prSetFor(history, ex)
 
-  // The Android alarm follows the bar: start/adjust reschedule it, skip/close removes it.
-  const changeRest = (next: Rest | null) => {
-    setRest(next)
-    if (next) scheduleRestEnd(next, getAlertPrefs())
-    else clearRestEnd()
-  }
-
   const changeSet = (ex: WorkoutExercise, setId: string, patch: Partial<Omit<WorkoutSet, 'id'>>) => {
     const next = updateSet(session, ex.id, setId, patch)
     update(next)
-    if (!patch.isDone) return
-    if (ex.restSec > 0) changeRest(startRest(ex.name, ex.restSec))
-    // Celebrate only when this tick is what made the set the record.
+    focusExercise(ex.id)
     const after = next.exercises.find((e) => e.id === ex.id)
-    const record = after && prFor(after)
+    if (!patch.isDone || !after) return
+    startRestAfterTick(next, after)
+    // Celebrate only when this tick is what made the set the record.
+    const record = prFor(after)
     if (record?.setId === setId && prFor(ex)?.setId !== setId)
       setPr({ key: newId(), exerciseId: ex.exerciseId, name: ex.name, value: record.value })
   }
@@ -109,7 +101,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: 'Not Now' })))
         offer.apply()
     }
-    clearRestEnd()
+    resetRestTimer()
     setActiveSession(uid, null)
     if (workout.exercises.length === 0) return
     saveWorkout(uid, workout)
@@ -118,9 +110,17 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
   const discard = async () => {
     if (await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' })) {
-      clearRestEnd()
+      resetRestTimer()
       setActiveSession(uid, null)
     }
+  }
+
+  // A rest picked mid-workout sticks to the routine day, so next time starts with it.
+  const changeRestSec = (ex: WorkoutExercise, sec: number) => {
+    update(setRestSec(session, ex.id, sec))
+    const routine = routines.data?.find((r) => r.id === session.routineId)
+    const days = routine && session.dayId && daysWithRest(routine.days, session.dayId, ex, sec)
+    if (routine && days) updateRoutine(uid, routine.id, { days })
   }
 
   return (
@@ -192,7 +192,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
                 onRemove: () => update(removeExercise(session, ex.id)),
               }}
               onSetChange={(setId, patch) => changeSet(ex, setId, patch)}
-              onRestChange={(sec) => update(setRestSec(session, ex.id, sec))}
+              onRestChange={(sec) => changeRestSec(ex, sec)}
               onAddSet={() => update(addSet(session, ex.id))}
               onRemoveSet={(setId) => update(removeSet(session, ex.id, setId))}
             />
@@ -214,7 +214,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
       <AnimatePresence>
         {rest && (
-          <RestBar rest={rest} onAdjust={(delta) => changeRest(adjustRest(rest, delta))} onSkip={() => changeRest(null)} />
+          <RestBar rest={rest} onAdjust={adjustRestBy} onSkip={skipRest} />
         )}
       </AnimatePresence>
 

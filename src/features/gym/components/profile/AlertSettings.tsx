@@ -1,6 +1,13 @@
-import { FINISH_REMINDER_HOURS } from '../../alerts/alertLogic'
+import { FINISH_REMINDER_HOURS, formatReminderDelay } from '../../alerts/alertLogic'
 import { setAlertPrefs, useAlertPrefs } from '../../alerts/alertPrefs'
-import { ensureNotificationPermission, nativeAlerts, scheduleRestEnd } from '../../alerts/notifications'
+import { useEffect, useState } from 'react'
+import {
+  ensureNotificationPermission,
+  nativeAlerts,
+  notificationAccess,
+  scheduleRestEnd,
+  type NotificationAccess,
+} from '../../alerts/notifications'
 
 const TEST_DELAY_MS = 5_000
 
@@ -21,6 +28,41 @@ const Switch = ({ label, checked, onChange }: SwitchProps) => (
   </button>
 )
 
+/** Re-checked when the app comes back to the front: the user may have changed it in Android settings. */
+const useNotificationAccess = () => {
+  const [access, setAccess] = useState<NotificationAccess | null>(null)
+  useEffect(() => {
+    const check = () => void notificationAccess().then(setAccess)
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [])
+  return [access, setAccess] as const
+}
+
+/** Without permission nothing alerts and the workout notification never shows: say so instead of failing silently. */
+const AccessNotice = () => {
+  const [access, setAccess] = useNotificationAccess()
+  if (access === 'ask')
+    return (
+      <button
+        type="button"
+        onClick={() => void ensureNotificationPermission().then(() => notificationAccess().then(setAccess))}
+        className="mb-2 h-11 w-full rounded-lg bg-accent text-sm font-semibold text-white"
+      >
+        Allow notifications for rest alerts
+      </button>
+    )
+  if (access === 'denied')
+    return (
+      <p role="alert" className="mb-2 rounded-lg bg-danger/15 p-3 text-sm text-danger">
+        Notifications are blocked, so there are no rest alerts, vibration or workout notification. Turn them on in Android
+        Settings → Apps → Lift Log → Notifications.
+      </p>
+    )
+  return null
+}
+
 /** Rest-end sound/vibration and the "forgot to finish" reminder. Device-local. */
 export const AlertSettings = () => {
   const prefs = useAlertPrefs()
@@ -32,11 +74,12 @@ export const AlertSettings = () => {
 
   return (
     <div className="space-y-1">
+      <AccessNotice />
       <Switch label="Rest timer sound" checked={prefs.restSound} onChange={(v) => setAlertPrefs({ restSound: v })} />
       <Switch label="Rest timer vibration" checked={prefs.restVibrate} onChange={(v) => setAlertPrefs({ restVibrate: v })} />
 
       <div className="flex min-h-11 items-center justify-between gap-3 pt-2">
-        <span id="finish-reminder-label">Remind me to finish a workout after</span>
+        <span id="finish-reminder-label">Forgot to press Finish? Remind me after no changes for</span>
         <div role="group" aria-labelledby="finish-reminder-label" className="inline-flex shrink-0 rounded-md bg-surface-2 p-0.5">
           {FINISH_REMINDER_HOURS.map((h) => (
             <button
@@ -46,7 +89,7 @@ export const AlertSettings = () => {
               onClick={() => setAlertPrefs({ finishReminderHours: h })}
               className={`h-7 rounded px-2.5 text-xs font-medium ${prefs.finishReminderHours === h ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
             >
-              {h === 0 ? 'Off' : `${h}h`}
+              {formatReminderDelay(h)}
             </button>
           ))}
         </div>

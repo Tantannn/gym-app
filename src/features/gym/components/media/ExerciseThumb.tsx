@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { photoUrls, type ExerciseMedia } from '../../exercises/exerciseMedia'
+import { photoUrls, thumbPath, type ExerciseMedia } from '../../exercises/exerciseMedia'
 
 const initials = (name: string) =>
   name
@@ -11,11 +11,12 @@ const initials = (name: string) =>
 
 type Props = { readonly name: string; readonly media: ExerciseMedia }
 
-/** Start-position photo; initials when there is no photo or it fails to load (offline, never cached). */
+/** Bundled thumbnail, else the CDN photo (dataset newer than the bundle), else initials. */
 export const ExerciseThumb = ({ name, media }: Props) => {
-  const [failed, setFailed] = useState(false)
+  // 0 = bundled thumbnail, 1 = CDN photo, 2 = both failed.
+  const [attempt, setAttempt] = useState(0)
 
-  if (!media.photo || failed) {
+  if (!media.photo || attempt > 1) {
     return (
       <span aria-hidden className="flex size-full items-center justify-center bg-accent/15 text-xs font-bold text-accent">
         {initials(name)}
@@ -24,11 +25,11 @@ export const ExerciseThumb = ({ name, media }: Props) => {
   }
   return (
     <img
-      src={photoUrls(media.photo)[0]}
+      src={attempt === 0 ? `/${thumbPath(media.photo)}` : photoUrls(media.photo)[0]}
       alt=""
       loading="lazy"
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => setAttempt((a) => a + 1)}
       className="size-full bg-white object-cover"
     />
   )

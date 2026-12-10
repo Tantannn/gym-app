@@ -9,7 +9,7 @@ import { PageHeader } from './shell/PageHeader'
 type Props = {
   /** Day open in the editor panel (ringed in the list). */
   readonly location: GymLocation
-  /** Opens a day in the editor panel. */
+  /** Opens a day's details page (or its editor) in the panel. */
   readonly onOpen: (location: GymLocation) => void
   readonly onStart: (source: SessionSource | null) => void
 }
@@ -52,7 +52,7 @@ export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
               selected={location}
               adding={addingRoutine}
               onCloseAdd={() => setAddingRoutine(false)}
-              onOpenDay={(routineId, dayId) => onOpen({ routineId, dayId })}
+              onOpenDay={(routineId, dayId, editing) => onOpen({ routineId, dayId, editing })}
               onStart={onStart}
             />
           )}

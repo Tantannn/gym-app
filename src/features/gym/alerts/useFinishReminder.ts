@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ActiveSession } from '../types'
-import { finishReminderAt, needsReschedule } from './alertLogic'
+import { finishReminderAt, formatReminderDelay, needsReschedule } from './alertLogic'
 import { useAlertPrefs } from './alertPrefs'
 import { scheduleFinishReminder } from './notifications'
 
@@ -16,6 +16,6 @@ export const useFinishReminder = (session: ActiveSession | null): void => {
     const next = session ? finishReminderAt(Date.now(), finishReminderHours) : null
     if (!needsReschedule(scheduledAt.current, next)) return
     scheduledAt.current = next
-    scheduleFinishReminder(next)
+    scheduleFinishReminder(next, session?.name, formatReminderDelay(finishReminderHours))
   }, [session, finishReminderHours])
 }

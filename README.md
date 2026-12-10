@@ -30,7 +30,7 @@ npm run apk   # -> android\app\build\outputs\apk\release\app-release.apk
 
 The first build downloads a JDK 21 into `~/.gradle/jdks` (the notifications plugin pins it; see `android/settings.gradle`).
 
-Signing: `android/keystore.properties` (git-ignored) points at `C:\Users\ADMIN\.gym-signing\gym-release.p12`.
+Signing: `android/keystore.properties` (git-ignored) points at the key in `~/.gym-signing/gym-release.p12` (outside the repo).
 Every APK signed with that key installs as an **update** (data kept). Lose the key or password and the next
 APK can only be installed after uninstalling. **Back up the `.gym-signing` folder** (key + password copy) somewhere
 safe; to build on another PC, copy both files and fix `storeFile` in `keystore.properties`.

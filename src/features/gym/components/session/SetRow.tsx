@@ -3,8 +3,9 @@ import { motion } from 'motion/react'
 import type { Track } from '../../progress/trackLogic'
 import type { WorkoutSet } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
-import { SetFields } from '../exercise-card/SetFields'
-import { PER_SIDE_ROW_PAD, ROW_MOTION, ROW_REMOVE, SET_BADGE } from '../exercise-card/styles'
+import { SetFields } from '../exercise-card/set-inputs/SetFields'
+import { PerSideTotal } from '../exercise-card/set-inputs/PerSideTotal'
+import { ROW_MOTION, ROW_REMOVE, SET_BADGE } from '../exercise-card/styles'
 import { SwipeToDelete } from '../exercise-card/SwipeToDelete'
 import { PrMedal } from './PrMedal'
 
@@ -30,7 +31,8 @@ export const SET_GRID =
 export const SetRow = ({ index, set, isPr, previous, entry, track, unit, onChange, onRemove }: Props) => (
   <motion.li {...ROW_MOTION} className="group">
     <SwipeToDelete onDelete={onRemove}>
-      <div className={`${SET_GRID} rounded-lg py-1 transition-colors duration-300 ${entry === 'perSide' && set.weightKg !== null ? PER_SIDE_ROW_PAD : ''} ${set.isDone ? 'bg-success/15 [&_input]:border-transparent [&_input]:font-semibold' : ''}`}>
+      {/* Highlight on the inputs line only; the per-side total sits below it, outside the green. */}
+      <div className={`${SET_GRID} rounded-lg py-1 transition-colors duration-300 ${set.isDone ? 'bg-success/15 [&_input]:border-transparent [&_input]:font-semibold' : ''}`}>
         <span className={SET_BADGE}>{index + 1}</span>
         <span className="truncate text-center text-sm text-muted tabular-nums" aria-label={`Set ${index + 1} previous`}>
           {previous ?? '—'}
@@ -69,6 +71,11 @@ export const SetRow = ({ index, set, isPr, previous, entry, track, unit, onChang
           </button>
         )}
       </div>
+      {track === 'weightReps' && entry === 'perSide' && (
+        <div className={`${SET_GRID} pb-1.5`}>
+          <PerSideTotal totalKg={set.weightKg} column="col-start-3" />
+        </div>
+      )}
     </SwipeToDelete>
   </motion.li>
 )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inRange, rangeStartMs, rangeStats, rangeTotals } from '../rangeLogic'
+import { inPreviousRange, inRange, rangeStartMs, rangeStats, rangeTotals } from '../rangeLogic'
 import type { Workout } from '../../types'
 
 const w = (startedAt: string, durationSec = 600): Workout => ({
@@ -59,5 +59,13 @@ describe('rangeTotals', () => {
 describe('rangeStats', () => {
   it('sums and averages per bucket', () => {
     expect(rangeStats(rangeTotals(h, now, '7d'))).toEqual({ workouts: 2, volumeKg: 1000, durationSec: 1200, avgPerBucket: 0.3 })
+  })
+})
+
+describe('inPreviousRange', () => {
+  it('takes the same number of days right before the range', () => {
+    // 7d = Dec 3..9; previous = Nov 26..Dec 2 (Dec 2 23:00 is in it, Dec 3 00:30 is not).
+    expect(inPreviousRange(h, now, '7d')?.map((x) => x.startedAt)).toEqual(['2026-12-02T23:00:00'])
+    expect(inPreviousRange(h, now, 'all')).toBeNull()
   })
 })

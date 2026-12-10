@@ -1,5 +1,5 @@
 import { EXERCISE_LIBRARY } from '../exercises/exerciseLibrary'
-import { formatTotal, type WeightEntry, type WeightUnit } from '../weight/weightLogic'
+import { displayWeight, formatTotal, type WeightEntry, type WeightPrefs, type WeightUnit } from '../weight/weightLogic'
 
 /** Which fields a set records. Storage units: kg, seconds, metres. */
 export type Track = 'weightReps' | 'reps' | 'duration' | 'distanceDuration'
@@ -88,5 +88,20 @@ export const trackHeaders = (track: Track, entry: WeightEntry, unit: WeightUnit)
       return ['', 'Time']
     case 'distanceDuration':
       return [distanceUnit(unit), 'Time']
+  }
+}
+
+/** The two value cells of a target set as text, matching trackHeaders; "—" when not set. */
+export const setCells = (s: SetValues, track: Track, entry: WeightEntry, prefs: WeightPrefs): readonly [string, string] => {
+  const time = s.durationSec === null ? '—' : formatDuration(s.durationSec)
+  switch (track) {
+    case 'weightReps':
+      return [s.weightKg === null ? '—' : String(displayWeight(s.weightKg, entry, prefs)), s.reps === null ? '—' : String(s.reps)]
+    case 'reps':
+      return ['', s.reps === null ? '—' : String(s.reps)]
+    case 'duration':
+      return ['', time]
+    case 'distanceDuration':
+      return [s.distanceM === null ? '—' : String(metresToDisplay(s.distanceM, prefs.unit)), time]
   }
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { weeklyTotals, type MetricKind } from '../../progress/progressLogic'
 import { rangeStats, rangeTotals, TIME_RANGES, type Bucket, type TimeRange } from '../../progress/rangeLogic'
-import { formatWorkoutTime } from '../../session/sessionLogic'
 import type { Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from './formatMetric'
@@ -9,10 +8,10 @@ import { MetricToggle } from './MetricToggle'
 import { RangeToggle } from './RangeToggle'
 import { TrendChart } from './TrendChart'
 
-type BarMetric = 'workouts' | 'volumeKg' | 'durationSec'
+// No duration: a workout left running (Finish not pressed) records hours, so totals mislead.
+type BarMetric = 'workouts' | 'volumeKg'
 
 const BAR_METRICS = {
-  durationSec: { label: 'Duration', kind: 'time' },
   volumeKg: { label: 'Volume', kind: 'weight' },
   workouts: { label: 'Workouts', kind: 'count' },
 } as const satisfies Record<BarMetric, { label: string; kind: MetricKind }>
@@ -28,7 +27,7 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 
 export const OverallProgress = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const { unit } = useWeightPrefs()
-  const [metric, setMetric] = useState<BarMetric>('durationSec')
+  const [metric, setMetric] = useState<BarMetric>('volumeKg')
   const [range, setRange] = useState<TimeRange>('3m')
   const now = new Date()
   const thisWeek = weeklyTotals(workouts, now, 1)[0]
@@ -40,7 +39,7 @@ export const OverallProgress = ({ workouts }: { readonly workouts: readonly Work
   return (
     <section aria-labelledby="overall-progress-heading" className="space-y-4 py-2">
       <h2 id="overall-progress-heading" className="text-lg">
-        <span className="font-semibold">{formatWorkoutTime(thisWeek.durationSec)}</span>{' '}
+        <span className="font-semibold">{formatMetric('weight', thisWeek.volumeKg, unit)}</span>{' '}
         <span className="text-muted">this week</span>
       </h2>
       <RangeToggle value={range} onChange={setRange} />

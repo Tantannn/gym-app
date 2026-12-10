@@ -22,7 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
+.vitest/
 .env
 .env.local
 
@@ -32,3 +32,6 @@ android/keystore.properties
 *.jks
 *.keystore
 *.p12
+
+# Personal Claude Code instructions (imports private ~/.claude files)
+CLAUDE.local.md

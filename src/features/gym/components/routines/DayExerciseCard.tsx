@@ -5,11 +5,12 @@ import { trackFor, trackHeaders } from '../../progress/trackLogic'
 import { MAX_SETS, type RoutineExercise } from '../../types'
 import { entryFor } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
-import { SetFields } from '../exercise-card/SetFields'
-import { ExerciseHeader } from '../exercise-card/ExerciseHeader'
-import type { ExerciseMenuActions } from '../exercise-card/ExerciseMenu'
+import { SetFields } from '../exercise-card/set-inputs/SetFields'
+import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
+import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
-import { ADD_SET_BTN, CARD, PER_SIDE_ROW_PAD, ROW_MOTION, ROW_REMOVE, SET_BADGE, TABLE_HEAD } from '../exercise-card/styles'
+import { PerSideTotal } from '../exercise-card/set-inputs/PerSideTotal'
+import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, SET_BADGE, TABLE_HEAD } from '../exercise-card/styles'
 import { SwipeToDelete } from '../exercise-card/SwipeToDelete'
 
 type Props = {
@@ -55,7 +56,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
         {ex.sets.map((s, i) => (
           <motion.li key={i} {...ROW_MOTION} className="group">
             <SwipeToDelete onDelete={() => onChange(removeRoutineSet(ex, i))}>
-              <div className={`${GRID} py-1 ${entry === 'perSide' && s.kg !== null ? PER_SIDE_ROW_PAD : ''}`}>
+              <div className={`${GRID} py-1`}>
                 <span className={SET_BADGE}>{i + 1}</span>
                 <SetFields
                   track={track}
@@ -77,6 +78,11 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                   <X className="size-4" aria-hidden />
                 </button>
               </div>
+              {track === 'weightReps' && entry === 'perSide' && (
+                <div className={`${GRID} pb-1.5`}>
+                  <PerSideTotal totalKg={s.kg} column="col-start-2" />
+                </div>
+              )}
             </SwipeToDelete>
           </motion.li>
         ))}

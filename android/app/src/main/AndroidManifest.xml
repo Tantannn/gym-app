@@ -38,6 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Rest-over buzz: in-app (navigator.vibrate) needs it, and some phones (e.g. HyperOS) mute notification vibration without it. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Rest-timer alerts must fire on time with the screen off. Auto-granted on Android 13+.
          Play Store only allows this for alarm/timer apps: switch to SCHEDULE_EXACT_ALARM if this app is ever published there. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />

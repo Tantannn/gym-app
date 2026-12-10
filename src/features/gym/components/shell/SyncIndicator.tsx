@@ -1,6 +1,6 @@
 import { CloudCheck, CloudOff, LoaderCircle, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { forceSync, useSyncState, type ForceSyncResult, type SyncState } from '@/core/syncStatus'
+import { forceSync, useSyncState, type ForceSyncResult, type SyncState } from '@/core/firestore/syncStatus'
 
 const STATE = {
   synced: { Icon: CloudCheck, text: null, label: 'All changes saved online', tone: 'text-muted' },

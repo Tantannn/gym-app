@@ -4,7 +4,6 @@ import { formatDuration, restFraction, restRemainingSec, type Rest } from '../..
 import { REST_STEP_SEC } from '../../types'
 import { useTick } from '@/core/useTick'
 import { useAlertPrefs } from '../../alerts/alertPrefs'
-import { nativeAlerts } from '../../alerts/notifications'
 
 type Props = {
   readonly rest: Rest
@@ -21,9 +20,10 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
   const done = remaining === 0
   const { restVibrate } = useAlertPrefs()
 
-  // In the APK the scheduled notification sounds/vibrates (also when the app is open); this is the web fallback.
+  // Buzz here while the screen is in use: some phones keep the open app's own notifications quiet.
+  // In the background the scheduled rest-over notification does it.
   useEffect(() => {
-    if (done && restVibrate && !nativeAlerts) navigator.vibrate?.(300)
+    if (done && restVibrate && document.visibilityState === 'visible') navigator.vibrate?.([250, 120, 250])
   }, [done, restVibrate])
 
   return (

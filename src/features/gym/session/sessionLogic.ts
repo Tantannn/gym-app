@@ -165,10 +165,15 @@ export const startRest = (exerciseName: string, seconds: number, now = Date.now(
   totalSec: seconds,
 })
 
-/** Shift the deadline; never earlier than now. The total moves by the same amount actually applied. */
+/**
+ * Shift the deadline; never earlier than now. Once the rest is over it counts from now: +15s is 15s more,
+ * not 15s minus the time since it ended. Running: the total moves by the amount applied. Over: a fresh total.
+ */
 export const adjustRest = (rest: Rest, deltaSec: number, now = Date.now()): Rest => {
-  const endsAt = Math.max(now, rest.endsAt + deltaSec * 1000)
-  return { ...rest, endsAt, totalSec: Math.max(0, rest.totalSec + (endsAt - rest.endsAt) / 1000) }
+  const over = rest.endsAt <= now
+  const endsAt = Math.max(now, (over ? now : rest.endsAt) + deltaSec * 1000)
+  const totalSec = over ? (endsAt - now) / 1000 : Math.max(0, rest.totalSec + (endsAt - rest.endsAt) / 1000)
+  return { ...rest, endsAt, totalSec }
 }
 
 export const restRemainingSec = (rest: Rest, now: number): number => Math.max(0, Math.ceil((rest.endsAt - now) / 1000))
@@ -213,3 +218,28 @@ export const parseBoundedNumber = (value: string, max: number, integer: boolean)
   const clamped = Math.min(max, Math.max(0, n))
   return integer ? Math.round(clamped) : clamped
 }
+
+// --- What to do next (rest alert text, workout notification) ---
+
+export type UpNext = { readonly exercise: WorkoutExercise; readonly set: WorkoutSet; readonly setIndex: number }
+
+const firstUndone = (exercise: WorkoutExercise): UpNext | null => {
+  const setIndex = exercise.sets.findIndex((s) => !s.isDone)
+  const set = exercise.sets[setIndex]
+  return set ? { exercise, set, setIndex } : null
+}
+
+/** First unticked set of the exercise being worked on, else of the first exercise (in order) that has one. */
+export const upNext = (s: ActiveSession, focusExerciseId: string | null): UpNext | null => {
+  const focused = s.exercises.find((e) => e.id === focusExerciseId)
+  const inFocus = focused && firstUndone(focused)
+  if (inFocus) return inFocus
+  for (const e of s.exercises) {
+    const next = firstUndone(e)
+    if (next) return next
+  }
+  return null
+}
+
+/** "Set 2/3" */
+export const setPosition = (next: UpNext): string => `Set ${next.setIndex + 1}/${next.exercise.sets.length}`

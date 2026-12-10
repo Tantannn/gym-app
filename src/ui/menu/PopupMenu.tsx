@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useBackHandler } from '@/core/backButton'
 import {
   useEffect,
   useLayoutEffect,
@@ -45,6 +46,7 @@ type Props = {
 /** Portal menu at (x, y): backdrop closes it, focus goes in and comes back to the opener. */
 export const PopupMenu = ({ x, y, direction = 'down', label, onClose, children }: Props) => {
   const menuRef = useRef<HTMLDivElement>(null)
+  useBackHandler(onClose)
 
   useLayoutEffect(() => {
     if (menuRef.current) place(menuRef.current, x, y, direction)

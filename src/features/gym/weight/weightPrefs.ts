@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { z } from 'zod'
-import { DEFAULT_BAR_KG, type WeightPrefs } from './weightLogic'
+import { DEFAULT_BAR_KG, perSideAfterAdding, type WeightPrefs } from './weightLogic'
 
 // Device-local preference (like theme), shared by the gym header and every set row.
 const KEY = 'gymWeightPrefs'
@@ -9,11 +9,18 @@ const prefsSchema = z.object({
   unit: z.enum(['kg', 'lb']).catch('kg'),
   barKg: z.number().min(0).max(100).catch(DEFAULT_BAR_KG),
   perSide: z.record(z.string(), z.boolean()).catch({}),
+  perSideForNew: z.boolean().catch(false),
   // Added later: default so older saved prefs still parse.
   platesOff: z.object({ kg: z.array(z.number()), lb: z.array(z.number()) }).catch({ kg: [], lb: [] }),
 })
 
-const DEFAULTS: WeightPrefs = { unit: 'kg', barKg: DEFAULT_BAR_KG, perSide: {}, platesOff: { kg: [], lb: [] } }
+const DEFAULTS: WeightPrefs = {
+  unit: 'kg',
+  barKg: DEFAULT_BAR_KG,
+  perSide: {},
+  perSideForNew: false,
+  platesOff: { kg: [], lb: [] },
+}
 
 const load = (): WeightPrefs => {
   try {
@@ -37,8 +44,15 @@ export const setWeightPrefs = (patch: Partial<WeightPrefs>): void => {
   listeners.forEach((l) => l())
 }
 
+/** Also remembered as the choice for exercises added later. */
 export const togglePerSide = (exerciseId: string, isPerSide: boolean): void =>
-  setWeightPrefs({ perSide: { ...current.perSide, [exerciseId]: !isPerSide } })
+  setWeightPrefs({ perSide: { ...current.perSide, [exerciseId]: !isPerSide }, perSideForNew: !isPerSide })
+
+/** Call when exercises are added to a workout or day. */
+export const applyPerSideToNew = (exerciseIds: readonly string[]): void => {
+  const perSide = perSideAfterAdding(current, exerciseIds)
+  if (perSide) setWeightPrefs({ perSide })
+}
 
 /** Switch one plate denomination on/off for the current unit. */
 export const togglePlate = (plate: number): void => {

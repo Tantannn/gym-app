@@ -18,7 +18,8 @@ type Props = {
   readonly selectedDayId: string | undefined
   readonly collapsed: boolean
   readonly onCollapse: (collapsed: boolean) => void
-  readonly onOpenDay: (dayId: string) => void
+  /** Details page; `editing` opens its editor directly (the day menu's Edit). */
+  readonly onOpenDay: (dayId: string, editing?: boolean) => void
   readonly onStart: (day: RoutineDay) => void
 }
 
@@ -125,7 +126,7 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
           <MenuSection>
             <MenuItem
               icon={<Pencil className={MENU_ICON} aria-hidden />}
-              onSelect={run(() => onOpenDay(menu.day.id))}
+              onSelect={run(() => onOpenDay(menu.day.id, true))}
             >
               Edit
             </MenuItem>

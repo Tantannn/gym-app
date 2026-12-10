@@ -1,4 +1,4 @@
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { GymPage } from '@/features/gym'
 import { ConfirmHost } from '@/ui'
@@ -7,16 +7,24 @@ import { AccountSheet } from './AccountSheet'
 const route = getRouteApi('/')
 
 export const GymRoute = () => {
-  const { tab, routine, day } = route.useSearch()
+  const { tab, routine, day, edit, month } = route.useSearch()
   const navigate = route.useNavigate()
+  const { history } = useRouter()
   const [accountOpen, setAccountOpen] = useState(false)
 
   return (
     <>
       <GymPage
         tab={tab}
-        location={{ routineId: routine, dayId: day }}
-        onNavigate={(nextTab, loc) => navigate({ search: { tab: nextTab, routine: loc?.routineId, day: loc?.dayId } })}
+        location={{ routineId: routine, dayId: day, editing: edit, reportMonth: month }}
+        onNavigate={(nextTab, loc, opts) =>
+          navigate({
+            search: { tab: nextTab, routine: loc?.routineId, day: loc?.dayId, edit: loc?.editing || undefined, month: loc?.reportMonth },
+            replace: opts?.replace,
+          })
+        }
+        // Like the system back: return to the page that opened this one; after a reload there is none, so go up.
+        onBack={(fallback) => (history.canGoBack() ? history.back() : fallback())}
         onMenu={() => setAccountOpen(true)}
       />
       {accountOpen && <AccountSheet onClose={() => setAccountOpen(false)} />}

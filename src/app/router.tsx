@@ -1,6 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { z } from 'zod'
-import { gymTabSchema } from '@/features/gym'
+import { gymTabSchema, MONTH_KEY_PATTERN } from '@/features/gym'
 import { GymRoute } from './GymRoute'
 import { RootGate } from './RootGate'
 
@@ -20,6 +20,8 @@ const gymRoute = createRoute({
     tab: gymTabSchema.catch('workout'),
     routine: z.string().optional().catch(undefined),
     day: z.string().optional().catch(undefined),
+    edit: z.boolean().optional().catch(undefined),
+    month: z.string().regex(MONTH_KEY_PATTERN).optional().catch(undefined),
   }),
   component: GymRoute,
 })

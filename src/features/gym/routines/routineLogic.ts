@@ -3,6 +3,7 @@ import { findLibraryExercise, legacyExerciseId, matchesExercise } from '../exerc
 import {
   DEFAULT_REST_SEC,
   MAX_SETS,
+  type ExerciseRef,
   type LegacyTemplate,
   type Routine,
   type RoutineDay,
@@ -91,6 +92,22 @@ export const fromWorkoutExercises = (exercises: readonly WorkoutExercise[], newI
           },
         ],
   )
+
+/**
+ * Days with one exercise's rest changed on the given day (rest picked mid-workout sticks to the day).
+ * Null when the day is gone or doesn't have that exercise, or the rest is already that value.
+ */
+export const daysWithRest = (
+  days: readonly RoutineDay[],
+  dayId: string,
+  ref: ExerciseRef,
+  restSec: number,
+): RoutineDay[] | null => {
+  const day = days.find((d) => d.id === dayId)
+  const target = day?.exercises.find((e) => matchesExercise(e, ref))
+  if (!day || !target || target.restSec === restSec) return null
+  return patchDay(days, dayId, patchExercise(day, target.id, (e) => ({ ...e, restSec })))
+}
 
 /** Session exercises the day doesn't have yet (added or swapped in during the workout). */
 export const exercisesNotInDay = (day: RoutineDay, exercises: readonly WorkoutExercise[]): WorkoutExercise[] =>

@@ -5,14 +5,14 @@ import type { DragHandle } from '../exercise-card/SortableList'
 type Props = {
   readonly day: RoutineDay
   readonly handle: DragHandle
-  /** Open in the editor panel: ringed so it's findable after closing it. */
+  /** Open in the panel: ringed so it's findable after closing it. */
   readonly selected: boolean
   readonly onOpen: () => void
   readonly onStart: () => void
   readonly onMenu: (x: number, y: number) => void
 }
 
-/** Card: name (opens editor), "⋯", exercise summary, full-width Start. */
+/** Card: name (opens the day's details page), "⋯", exercise summary, full-width Start. */
 export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Props) => {
   const summary = day.exercises.map((e) => e.name).join(', ')
   return (

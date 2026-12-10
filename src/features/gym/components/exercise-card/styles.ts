@@ -9,8 +9,6 @@ export const ROW_REMOVE =
   'flex size-7 items-center justify-center rounded text-muted opacity-0 group-hover:opacity-100 hover:text-danger focus-visible:opacity-100 pointer-coarse:hidden'
 export const ADD_SET_BTN =
   'flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 font-medium hover:brightness-110 disabled:opacity-50'
-/** Room under a row for WeightInput's per-side total caption. */
-export const PER_SIDE_ROW_PAD = 'pb-4'
 /** Flat on the page background, like a feed: separation comes from spacing, not a card box. */
 export const CARD = 'space-y-3 py-2'
 /** Pill buttons under the exercise name (rest, per side). */

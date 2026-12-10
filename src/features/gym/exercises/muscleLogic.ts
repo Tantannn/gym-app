@@ -40,6 +40,18 @@ export const muscleDistribution = (exercises: readonly ExerciseWithSets[], custo
     .sort((a, b) => b.share - a.share)
 }
 
+export const HEAT_LEVELS = 4
+
+/**
+ * Body-map shade per trained muscle, 1 (least) to HEAT_LEVELS (most), relative to the busiest muscle,
+ * so the map reads the same for a light week and a heavy month. Untrained muscles are absent.
+ */
+export const heatLevels = (shares: readonly MuscleShare[]): ReadonlyMap<BodyRegion, number> => {
+  const max = Math.max(0, ...shares.map((s) => s.sets))
+  if (max === 0) return new Map()
+  return new Map(shares.filter((s) => s.sets > 0).map((s) => [s.region, Math.max(1, Math.ceil((s.sets / max) * HEAT_LEVELS))]))
+}
+
 export type GroupSets = { readonly group: MuscleGroup; readonly sets: number }
 
 /** Every muscle group in fixed order with its (weighted) set count; 0 = not trained. */

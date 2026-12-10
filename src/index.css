@@ -50,14 +50,57 @@ body,
 #root {
   height: 100%;
 }
+/* No overscroll stretch: Android 12+ stretches the scroller as one GPU texture; on tall pages (Profile)
+   some GPUs (Redmi Note 13) draw it black. Also stops scroll chaining into the page behind a drawer. */
+*,
+html,
+body {
+  overscroll-behavior: none;
+}
 body {
   background: var(--bg);
   color: var(--fg);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
-.pt-safe { padding-top: env(safe-area-inset-top); }
-.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+/* Android WebView can report env() as 0 under the nav bar; Capacitor's SystemBars ("css" mode) injects the real values. */
+:root {
+  --safe-top: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+}
+.pt-safe { padding-top: var(--safe-top); }
+.pb-safe { padding-bottom: var(--safe-bottom); }
+/* Opaque status-bar strip: full-screen layers scroll their content through their top padding otherwise. */
+body::before {
+  content: '';
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: var(--safe-top);
+  background: var(--bg);
+  z-index: 45;
+  pointer-events: none;
+}
+
+/* AppLoader: the log comes down to the shoulders and back up; arms shorten from the shoulders (y=58). */
+@media (prefers-reduced-motion: no-preference) {
+  .loader-press {
+    animation: loader-press 1.4s ease-in-out infinite;
+  }
+  .loader-arms {
+    transform-box: view-box;
+    transform-origin: 0 58px;
+    animation: loader-arms 1.4s ease-in-out infinite;
+  }
+}
+@keyframes loader-press {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+@keyframes loader-arms {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.625); }
+}
 
 /* Thin, theme-aware scrollbars everywhere. */
 * {

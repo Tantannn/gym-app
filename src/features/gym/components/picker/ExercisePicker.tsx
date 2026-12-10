@@ -1,9 +1,11 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
+import { useBackHandler } from '@/core/backButton'
 import { EQUIPMENT, EXERCISE_LIBRARY, MUSCLES, type Equipment, type Muscle } from '../../exercises/exerciseLibrary'
 import { EQUIPMENT_LABEL, MUSCLE_LABEL, filterExercises } from '../../exercises/exerciseLogic'
 import type { ExercisePick } from '../../routines/routineLogic'
 import { useCustomExercises } from '../../data/useGymData'
+import { applyPerSideToNew } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { CustomExerciseForm } from './CustomExerciseForm'
 
@@ -17,6 +19,7 @@ const SELECT = 'h-11 min-w-0 flex-1 rounded-lg bg-surface-2 px-2 text-fg outline
 /** Mount to open. Native modal dialog: focus trap, Escape and focus return come from the platform. */
 export const ExercisePicker = (props: Props) => {
   const { onClose } = props
+  useBackHandler(onClose)
   const custom = useCustomExercises()
   const [queryText, setQueryText] = useState('')
   const [muscle, setMuscle] = useState<Muscle | null>(null)
@@ -34,7 +37,17 @@ export const ExercisePicker = (props: Props) => {
         : [...prev, pick],
     )
 
-  const choose = (pick: ExercisePick) => (props.mode === 'replace' ? props.onReplace(pick) : toggle(pick))
+  // Every add/replace goes through here, so this is where new exercises pick up the per-side default.
+  const confirmAdd = () => {
+    if (props.mode !== 'add') return
+    applyPerSideToNew(picked.map((p) => p.exerciseId))
+    props.onAdd([...picked])
+  }
+  const choose = (pick: ExercisePick) => {
+    if (props.mode === 'add') return toggle(pick)
+    applyPerSideToNew([pick.exerciseId])
+    props.onReplace(pick)
+  }
 
   return (
     <dialog
@@ -136,7 +149,7 @@ export const ExercisePicker = (props: Props) => {
           <button
             type="button"
             disabled={picked.length === 0}
-            onClick={() => props.onAdd([...picked])}
+            onClick={confirmAdd}
             className="h-12 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-50"
           >
             Add {picked.length > 0 ? `${picked.length} ` : ''}exercise{picked.length === 1 ? '' : 's'}

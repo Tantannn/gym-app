@@ -1,7 +1,8 @@
 import { signOut } from 'firebase/auth'
 import { LogOut, Moon, Sun } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { auth } from '@/core/firebase'
+import { useBackHandler } from '@/core/backButton'
+import { auth } from '@/core/firestore/firebase'
 import { useTheme } from '@/core/useTheme'
 
 const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent'
@@ -10,6 +11,7 @@ const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left h
 export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
   const { theme, toggle } = useTheme()
   const firstRef = useRef<HTMLButtonElement>(null)
+  useBackHandler(onClose)
 
   useEffect(() => {
     const opener = document.activeElement

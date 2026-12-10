@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useBackHandler } from '@/core/backButton'
 import { place } from './placement'
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
 /** Non-menu floating panel (form fields): backdrop/Escape close it; focus goes in and back. */
 export const Popover = ({ x, y, label, onClose, children }: Props) => {
   const ref = useRef<HTMLDivElement>(null)
+  useBackHandler(onClose)
 
   useLayoutEffect(() => {
     if (ref.current) place(ref.current, x, y)

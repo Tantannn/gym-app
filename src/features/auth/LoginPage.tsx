@@ -1,7 +1,7 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
 import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { auth } from '@/core/firebase'
+import { auth } from '@/core/firestore/firebase'
 import { authErrorMessage } from './authErrors'
 
 type Mode = 'signIn' | 'signUp'

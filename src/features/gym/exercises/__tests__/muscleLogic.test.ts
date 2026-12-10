@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { combinedMedia, groupSets, muscleDistribution } from '../muscleLogic'
+import { combinedMedia, groupSets, heatLevels, muscleDistribution } from '../muscleLogic'
 import type { WorkoutSet } from '../../types'
 
 const sets = (n: number): WorkoutSet[] =>
@@ -44,5 +44,23 @@ describe('groupSets', () => {
     expect(g.find((x) => x.group === 'chest')?.sets).toBe(4)
     expect(g.find((x) => x.group === 'legs')?.sets).toBe(0)
     expect(g.find((x) => x.group === 'arms')?.sets).toBeGreaterThan(0)
+  })
+})
+
+describe('heatLevels', () => {
+  it('shades relative to the busiest muscle, least trained still visible', () => {
+    const levels = heatLevels([
+      { region: 'chest', sets: 12, share: 0.6 },
+      { region: 'triceps', sets: 6, share: 0.3 },
+      { region: 'abs', sets: 0.5, share: 0.1 },
+    ])
+    expect(levels.get('chest')).toBe(4)
+    expect(levels.get('triceps')).toBe(2)
+    expect(levels.get('abs')).toBe(1)
+    expect(levels.has('biceps')).toBe(false)
+  })
+
+  it('is empty with no work', () => {
+    expect(heatLevels([]).size).toBe(0)
   })
 })

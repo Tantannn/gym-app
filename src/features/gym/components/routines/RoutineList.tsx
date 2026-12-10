@@ -14,7 +14,7 @@ type Props = {
   /** "New Routine" opened the name input. */
   readonly adding: boolean
   readonly onCloseAdd: () => void
-  readonly onOpenDay: (routineId: string, dayId: string) => void
+  readonly onOpenDay: (routineId: string, dayId: string, editing?: boolean) => void
   readonly onStart: (source: SessionSource) => void
 }
 
@@ -51,7 +51,7 @@ export const RoutineList = ({ routines, selected, adding, onCloseAdd, onOpenDay,
             selectedDayId={selected.routineId === r.id ? selected.dayId : undefined}
             collapsed={collapse.isCollapsed(r.id)}
             onCollapse={(value) => collapse.setCollapsed(r.id, value)}
-            onOpenDay={(dayId) => onOpenDay(r.id, dayId)}
+            onOpenDay={(dayId, editing) => onOpenDay(r.id, dayId, editing)}
             onStart={(day) => onStart({ routine: r, day })}
           />
         )}

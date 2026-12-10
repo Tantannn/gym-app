@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useBackHandler } from '@/core/backButton'
 
 type Props = {
   readonly label: string
@@ -14,6 +15,8 @@ type Props = {
  */
 export const FullScreenLayer = ({ label, onEscape, children }: Props) => {
   const ref = useRef<HTMLDivElement>(null)
+  // Android back does what Escape does; without onEscape the content handles back itself.
+  useBackHandler(() => onEscape?.(), onEscape !== undefined)
 
   useEffect(() => {
     const opener = document.activeElement

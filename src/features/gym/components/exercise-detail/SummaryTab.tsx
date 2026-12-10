@@ -1,6 +1,7 @@
 import { Trophy } from 'lucide-react'
 import { REGION_LABEL } from '../../exercises/bodyRegions'
 import { photoUrls, type ExerciseMedia } from '../../exercises/exerciseMedia'
+import { useOfflinePhoto } from './useOfflinePhoto'
 import { personalRecords } from '../../progress/recordsLogic'
 import { trackFor } from '../../progress/trackLogic'
 import type { ExerciseRef, Workout } from '../../types'
@@ -12,6 +13,11 @@ type Props = { readonly exercise: ExerciseRef; readonly media: ExerciseMedia; re
 
 const formatDate = (time: number) => new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
+const SummaryPhoto = ({ url }: { readonly url: string }) => {
+  const src = useOfflinePhoto(url)
+  return <img src={src} alt="" className="aspect-[4/3] w-full rounded-2xl bg-white object-cover" />
+}
+
 /** Photo + muscles, progress chart, all-time records. */
 export const SummaryTab = ({ exercise, media, workouts }: Props) => {
   const { unit } = useWeightPrefs()
@@ -20,9 +26,7 @@ export const SummaryTab = ({ exercise, media, workouts }: Props) => {
 
   return (
     <div className="space-y-6">
-      {media.photo && (
-        <img src={photoUrls(media.photo)[0]} alt="" className="aspect-[4/3] w-full rounded-2xl bg-white object-cover" />
-      )}
+      {media.photo && <SummaryPhoto url={photoUrls(media.photo)[0]} />}
       {muscles && (
         <p className="text-muted">
           Primary: <span className="text-fg">{muscles}</span>

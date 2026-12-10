@@ -1,5 +1,6 @@
 export { MENU_ICON, MENU_ITEM, MenuItem, MenuSection, MenuSubmenu, PopupMenu } from './menu/PopupMenu'
 export { Popover } from './menu/Popover'
+export { place } from './menu/placement'
 export { InlineTitle } from './InlineTitle'
 export { ConfirmHost } from './confirm/ConfirmHost'
 export { askConfirm, type ConfirmOptions } from './confirm/confirmStore'

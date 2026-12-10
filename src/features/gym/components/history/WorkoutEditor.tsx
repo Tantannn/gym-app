@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useBackHandler } from '@/core/backButton'
 import { askConfirm } from '@/ui'
 import { deleteWorkout, saveWorkout } from '../../data/gymRepo'
 import { prSetFor } from '../../progress/prLogic'
@@ -63,6 +64,8 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
       return
     onDone()
   }
+
+  useBackHandler(() => void cancel())
 
   return (
     <div className="flex min-h-full flex-col">

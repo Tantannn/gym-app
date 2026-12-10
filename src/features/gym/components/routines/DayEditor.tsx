@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useBackHandler } from '@/core/backButton'
 import { askConfirm } from '@/ui'
 import { updateRoutine } from '../../data/gymRepo'
 import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise } from '../../routines/routineLogic'
@@ -58,6 +59,8 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
     )
       onClose()
   }
+
+  useBackHandler(() => void cancel())
 
   return (
     <div className="space-y-3 pb-4">

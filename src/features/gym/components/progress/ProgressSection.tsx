@@ -2,7 +2,7 @@ import type { Workout } from '../../types'
 import { ConsistencySection } from './consistency/ConsistencySection'
 import { ExerciseProgress } from './ExerciseProgress'
 import { OverallProgress } from './OverallProgress'
-import { RecentMuscleSplit } from './RecentMuscleSplit'
+import { MuscleDistribution } from './muscles/MuscleDistribution'
 
 export const ProgressSection = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   if (workouts.length === 0) return null
@@ -10,7 +10,7 @@ export const ProgressSection = ({ workouts }: { readonly workouts: readonly Work
     <div className="space-y-6">
       <OverallProgress workouts={workouts} />
       <ConsistencySection workouts={workouts} />
-      <RecentMuscleSplit workouts={workouts} />
+      <MuscleDistribution workouts={workouts} />
       <ExerciseProgress workouts={workouts} />
     </div>
   )

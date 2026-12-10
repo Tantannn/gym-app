@@ -139,3 +139,41 @@ export const weeklyTotals = (workouts: readonly Workout[], now: Date, weeks = 12
   }
   return totals
 }
+
+// --- One routine day: a point per workout started from it ---
+
+export type DayMetric = 'volume' | 'reps' | 'duration'
+
+export const DAY_METRIC_INFO = {
+  volume: { label: 'Volume', kind: 'weight' },
+  reps: { label: 'Reps', kind: 'count' },
+  duration: { label: 'Duration', kind: 'time' },
+} as const satisfies Record<DayMetric, { readonly label: string; readonly kind: MetricKind }>
+
+export const DAY_METRICS = Object.keys(DAY_METRIC_INFO) as DayMetric[]
+
+const dayMetricValue = (metric: DayMetric, w: Workout): number => {
+  switch (metric) {
+    case 'volume':
+      return workoutVolume(w)
+    case 'reps':
+      return sum(w.exercises.flatMap((e) => e.sets.map((s) => s.reps ?? 0)))
+    case 'duration':
+      return w.durationSec
+  }
+}
+
+/** Workouts started from this routine day, oldest first; zero values are skipped. */
+export const daySeries = (
+  workouts: readonly Workout[],
+  routineId: string,
+  dayId: string,
+  metric: DayMetric,
+): SeriesPoint[] =>
+  workouts
+    .filter((w) => w.routineId === routineId && w.dayId === dayId)
+    .flatMap((w) => {
+      const value = dayMetricValue(metric, w)
+      return value > 0 ? [{ time: Date.parse(w.startedAt), value }] : []
+    })
+    .sort((a, b) => a.time - b.time)

@@ -39,6 +39,18 @@ export const inRange = (workouts: readonly Workout[], now: Date, range: TimeRang
   return workouts.filter((w) => Date.parse(w.startedAt) >= from)
 }
 
+/** The same number of days just before the range (last 30 days → the 30 before them); null for all time. */
+export const inPreviousRange = (workouts: readonly Workout[], now: Date, range: TimeRange): Workout[] | null => {
+  const { days } = TIME_RANGES[range]
+  if (days === null) return null
+  const to = rangeStartMs(now, range)
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (2 * days - 1)).getTime()
+  return workouts.filter((w) => {
+    const t = Date.parse(w.startedAt)
+    return t >= from && t < to
+  })
+}
+
 /**
  * Totals per bucket from the range start to now, oldest first, empty buckets included.
  * The first bucket is whole, so it may hold a few days from just before the range.

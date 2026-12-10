@@ -5,8 +5,16 @@ import { MAX_DURATION_SEC } from './progress/trackLogic'
 export const gymTabSchema = z.enum(['home', 'workout', 'profile'])
 export type GymTab = z.infer<typeof gymTabSchema>
 
-/** Day being edited, kept in the URL so reload returns to it. */
-export type GymLocation = { readonly routineId?: string; readonly dayId?: string }
+/**
+ * Open page, kept in the URL so reload returns to it: a day (details, or its editor when `editing`),
+ * or on the profile tab the monthly report of `reportMonth` ("YYYY-MM").
+ */
+export type GymLocation = {
+  readonly routineId?: string
+  readonly dayId?: string
+  readonly editing?: boolean
+  readonly reportMonth?: string
+}
 
 /** Shared by inputs, schema and clamping. */
 export const MAX_WEIGHT_KG = 1000

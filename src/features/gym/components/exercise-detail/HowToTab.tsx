@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { REGION_LABEL, type BodyRegion } from '../../exercises/bodyRegions'
 import { photoUrls, type ExerciseMedia } from '../../exercises/exerciseMedia'
 import { BodyMap } from '../media/BodyMap'
+import { useOfflinePhoto } from './useOfflinePhoto'
 
 type Props = { readonly media: ExerciseMedia }
 
@@ -17,13 +18,14 @@ const Chips = ({ label, regions, tone }: { readonly label: string; readonly regi
     </div>
   )
 
-const Frame = ({ src, label }: { readonly src: string; readonly label: string }) => {
+const Frame = ({ url, label }: { readonly url: string; readonly label: string }) => {
+  const src = useOfflinePhoto(url)
   const [failed, setFailed] = useState(false)
   return (
     <figure className="flex flex-1 flex-col gap-1">
       {failed ? (
         <div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-surface-2 text-center text-xs text-muted">
-          Photo unavailable offline
+          Photo not downloaded yet (connect to Wi-Fi)
         </div>
       ) : (
         <img src={src} alt={label} onError={() => setFailed(true)} className="aspect-[4/3] rounded-lg bg-white object-cover" />
@@ -41,8 +43,8 @@ export const HowToTab = ({ media }: Props) => {
     <div className="space-y-4">
       {frames && (
         <div className="flex gap-2">
-          <Frame src={frames[0]} label="Start" />
-          <Frame src={frames[1]} label="End" />
+          <Frame url={frames[0]} label="Start" />
+          <Frame url={frames[1]} label="End" />
         </div>
       )}
       <BodyMap media={media} />

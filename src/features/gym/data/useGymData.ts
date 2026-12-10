@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useFirestoreCollection } from '@/core/useFirestoreCollection'
+import { useFirestoreCollection } from '@/core/firestore/useFirestoreCollection'
 import { useUid } from '@/features/auth'
 import {
   customExercisesCol,

@@ -1,4 +1,4 @@
-import { forgetSyncMarkers } from '@/core/deltaSync'
+import { forgetSyncMarkers } from '@/core/firestore/deltaSync'
 import { askConfirm } from '@/ui'
 
 /** Escape hatch for delta sync: re-download everything once, e.g. if something deleted elsewhere still shows. */

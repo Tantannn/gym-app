@@ -1,9 +1,11 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
 import { useFinishReminder } from '../alerts/useFinishReminder'
+import { useWorkoutNotification } from '../alerts/useWorkoutNotification'
 import { ensureNotificationPermission } from '../alerts/notifications'
+import { keepPhotosDownloaded } from '../exercises/photoCache'
 import { getActiveSession, setActiveSession, useActiveSession } from '../session/activeSessionStore'
 import { startSession, type SessionSource } from '../session/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
@@ -11,6 +13,7 @@ import { GymPanel } from './GymPanel'
 import { WorkoutDetail } from './history/WorkoutDetail'
 import { HomePanel } from './HomePanel'
 import { ProfilePanel } from './profile/ProfilePanel'
+import { MonthReport } from './profile/report/MonthReport'
 import { MiniWorkoutBar } from './session/MiniWorkoutBar'
 import { BottomNav } from './shell/BottomNav'
 import { WorkoutPanel } from './WorkoutPanel'
@@ -18,15 +21,21 @@ import { WorkoutPanel } from './WorkoutPanel'
 type Props = {
   readonly tab: GymTab
   readonly location: GymLocation
-  readonly onNavigate: (tab: GymTab, location?: GymLocation) => void
+  /** `replace` for in-page changes (report month) that shouldn't add a back step. */
+  readonly onNavigate: (tab: GymTab, location?: GymLocation, opts?: { readonly replace?: boolean }) => void
+  /** History back; `fallback` when there is nothing to go back to (e.g. after a reload). */
+  readonly onBack: (fallback: () => void) => void
   /** Opens the account sheet (theme, sign out). */
   readonly onMenu: () => void
 }
 
-export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
+export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) => {
   const uid = useUid()
   const session = useActiveSession(uid)
   useFinishReminder(session)
+  useWorkoutNotification(uid, session)
+  // Full-size exercise photos for offline use: once, on Wi-Fi, in the background.
+  useEffect(() => keepPhotosDownloaded(), [])
   // Not in the URL on purpose: after a reload the running workout opens full screen again.
   const [sessionOpen, setSessionOpen] = useState(true)
   const minimized = session !== null && !sessionOpen
@@ -61,7 +70,15 @@ export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
       case 'home':
         return <HomePanel />
       case 'profile':
-        return <ProfilePanel onSettings={onMenu} />
+        return location.reportMonth ? (
+          <MonthReport
+            month={location.reportMonth}
+            onMonth={(m) => onNavigate('profile', { reportMonth: m }, { replace: true })}
+            onBack={() => onBack(() => onNavigate('profile'))}
+          />
+        ) : (
+          <ProfilePanel onSettings={onMenu} onOpenReport={(m) => onNavigate('profile', { reportMonth: m })} />
+        )
     }
   })()
 
@@ -96,7 +113,10 @@ export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
         location={location}
         sessionOpen={sessionOpen}
         onMinimize={() => setSessionOpen(false)}
-        onCloseDay={() => onNavigate(tab)}
+        onBackFromDay={() => onBack(() => onNavigate(tab))}
+        onEditDay={(loc) => onNavigate(tab, { ...loc, editing: true })}
+        onCloseEditor={(loc) => onBack(() => onNavigate(tab, { ...loc, editing: false }))}
+        onStartDay={(source) => void start(source)}
         onFinished={(id) => {
           onNavigate('home')
           setFinishedId(id)

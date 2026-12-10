@@ -1,7 +1,9 @@
 import { useUid } from '@/features/auth'
 import { useActiveSession } from '../session/activeSessionStore'
+import type { SessionSource } from '../session/sessionLogic'
 import type { GymLocation } from '../types'
 import { useRoutines, useWorkouts } from '../data/useGymData'
+import { DayDetail } from './routines/day-detail/DayDetail'
 import { DayEditor } from './routines/DayEditor'
 import { ActiveSessionView } from './session/ActiveSessionView'
 
@@ -10,8 +12,12 @@ type Props = {
   /** False while the running workout is minimized to the bar above the nav. */
   readonly sessionOpen: boolean
   readonly onMinimize: () => void
-  /** Clears the location (closes the day editor). */
-  readonly onCloseDay: () => void
+  /** Leaves the day's details page. */
+  readonly onBackFromDay: () => void
+  readonly onEditDay: (location: GymLocation) => void
+  /** Editor saved or cancelled: back to the day's details page. */
+  readonly onCloseEditor: (location: GymLocation) => void
+  readonly onStartDay: (source: SessionSource) => void
   readonly onFinished: (workoutId: string) => void
 }
 
@@ -23,7 +29,16 @@ const ASIDE =
  * Right panel: an opened day wins (you can edit a routine mid-workout), else the running workout.
  * Renders nothing when neither is open (or the workout is minimized).
  */
-export const GymPanel = ({ location, sessionOpen, onMinimize, onCloseDay, onFinished }: Props) => {
+export const GymPanel = ({
+  location,
+  sessionOpen,
+  onMinimize,
+  onBackFromDay,
+  onEditDay,
+  onCloseEditor,
+  onStartDay,
+  onFinished,
+}: Props) => {
   const uid = useUid()
   const session = useActiveSession(uid)
   const routines = useRoutines()
@@ -33,10 +48,21 @@ export const GymPanel = ({ location, sessionOpen, onMinimize, onCloseDay, onFini
   const day = routine?.days.find((d) => d.id === location.dayId)
 
   if (routine && day) {
-    return (
-      // key remounts per day so autoFocus moves focus in again. No Escape: closing goes through Cancel's unsaved check.
-      <aside key={day.id} role="dialog" aria-label={`Edit ${day.name}`} tabIndex={-1} autoFocus className={ASIDE}>
-        <DayEditor key={day.id} routine={routine} day={day} isNew={false} onClose={onCloseDay} />
+    const here = { routineId: routine.id, dayId: day.id }
+    // key remounts per day/mode so autoFocus moves focus in again. No Escape in the editor: Cancel checks unsaved edits.
+    return location.editing ? (
+      <aside key={`${day.id}-edit`} role="dialog" aria-label={`Edit ${day.name}`} tabIndex={-1} autoFocus className={ASIDE}>
+        <DayEditor routine={routine} day={day} isNew={false} onClose={() => onCloseEditor(here)} />
+      </aside>
+    ) : (
+      <aside key={day.id} role="dialog" aria-label={day.name} tabIndex={-1} autoFocus className={ASIDE}>
+        <DayDetail
+          routine={routine}
+          day={day}
+          onBack={onBackFromDay}
+          onEdit={() => onEditDay(here)}
+          onStart={() => onStartDay({ routine, day })}
+        />
       </aside>
     )
   }

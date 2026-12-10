@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { finishReminderAt, needsReschedule, RESCHEDULE_MIN_MS, restChannelFor } from '../alertLogic'
+import { finishReminderAt, formatReminderDelay, needsReschedule, RESCHEDULE_MIN_MS, restChannelFor } from '../alertLogic'
 
 describe('restChannelFor', () => {
   it('picks the channel matching sound and vibration', () => {
@@ -38,5 +38,15 @@ describe('needsReschedule', () => {
   it('ignores moves under a minute so set edits do not spam the native side', () => {
     expect(needsReschedule(0, RESCHEDULE_MIN_MS - 1)).toBe(false)
     expect(needsReschedule(0, RESCHEDULE_MIN_MS)).toBe(true)
+  })
+})
+
+describe('finish reminder delay', () => {
+  it('supports half an hour', () => {
+    expect(finishReminderAt(0, 0.5)).toBe(30 * 60_000)
+  })
+
+  it('labels minutes under an hour, else hours', () => {
+    expect([0, 0.5, 1, 2].map(formatReminderDelay)).toEqual(['Off', '30m', '1h', '2h'])
   })
 })

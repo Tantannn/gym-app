@@ -12,6 +12,8 @@ export type WeightPrefs = {
   readonly barKg: number
   /** Per-exercise override of the per-side default; key = exerciseId. */
   readonly perSide: Readonly<Record<string, boolean>>
+  /** The last per-side choice; when on, exercises added later start per side. */
+  readonly perSideForNew: boolean
   /** Plates the user doesn't have, per unit (in that unit); everything else in PLATES is available. */
   readonly platesOff: Readonly<Record<WeightUnit, readonly number[]>>
 }
@@ -28,6 +30,20 @@ export const isBarbell = (exerciseId: string | undefined): boolean =>
 export const entryFor = (exerciseId: string | undefined, prefs: WeightPrefs): WeightEntry => {
   if (!exerciseId) return 'total'
   return (prefs.perSide[exerciseId] ?? isBarbell(exerciseId)) ? 'perSide' : 'total'
+}
+
+/**
+ * Overrides after adding exercises: with `perSideForNew` on, each added exercise that has no choice
+ * of its own yet is pinned per side. Off: nothing pinned, built-in defaults apply. Null = no change.
+ */
+export const perSideAfterAdding = (
+  prefs: Pick<WeightPrefs, 'perSide' | 'perSideForNew'>,
+  exerciseIds: readonly string[],
+): Record<string, boolean> | null => {
+  if (!prefs.perSideForNew) return null
+  const fresh = exerciseIds.filter((id) => prefs.perSide[id] === undefined)
+  if (fresh.length === 0) return null
+  return { ...prefs.perSide, ...Object.fromEntries(fresh.map((id) => [id, true])) }
 }
 
 /** Stored total kg -> the number shown in the field (plates on one side when per-side). */

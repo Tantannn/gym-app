@@ -15,6 +15,12 @@ const NO_MEDIA: ExerciseMedia = { photo: null, primary: [], secondary: [] }
 // Pinned commit: jsDelivr serves it as immutable, so the WebView cache keeps photos for offline gym use.
 const PHOTO_BASE = `https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@${DATASET_SHA}/exercises`
 
+/**
+ * Small start-position photo bundled in the app (public/, made by scripts/gen-exercise-thumbs.mjs):
+ * works offline. A relative path: the web app serves it from its root, the Android side from assets/public.
+ */
+export const thumbPath = (photo: string): string => `exercise-thumbs/${photo}.webp`
+
 /** Start and end position of the movement. */
 export const photoUrls = (photo: string): readonly [string, string] => [
   `${PHOTO_BASE}/${photo}/0.jpg`,

@@ -3,9 +3,11 @@ import { RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { router } from './app/router'
+import { initBackButton } from './core/backButton'
 import './index.css'
 
 const queryClient = new QueryClient()
+initBackButton()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

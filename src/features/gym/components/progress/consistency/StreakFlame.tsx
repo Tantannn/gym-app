@@ -16,6 +16,12 @@ export const StreakFlame = ({ status, tier }: Props) => {
   const look = TIER_LOOK[tier]
   const lit = status === 'lit'
   const burning = lit && !reduceMotion
+  // Phones with "Remove animations" on still get a living flame: a glow that only fades, nothing moves.
+  const glow = burning
+    ? { opacity: [0.5, 0.95, 0.5], scale: [0.85, 1.15, 0.85] }
+    : lit
+      ? { opacity: [0.45, 0.9, 0.45] }
+      : undefined
 
   return (
     <motion.span
@@ -28,7 +34,7 @@ export const StreakFlame = ({ status, tier }: Props) => {
       {lit && (
         <motion.span
           className={`absolute inset-1 rounded-full blur-xl ${look.glow}`}
-          animate={burning ? { opacity: [0.5, 0.95, 0.5], scale: [0.85, 1.15, 0.85] } : undefined}
+          animate={glow}
           transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
         />
       )}

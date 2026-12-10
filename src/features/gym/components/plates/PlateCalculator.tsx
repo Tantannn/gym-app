@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Drawer } from 'vaul'
+import { useBackHandler } from '@/core/backButton'
 import type { WorkoutSet } from '../../types'
 import { BARS, loadBar, PLATES } from '../../weight/plateLogic'
 import { formatTotal, unitToKg } from '../../weight/weightLogic'
@@ -22,6 +23,7 @@ const defaultSetId = (sets: readonly WorkoutSet[]) =>
 
 /** Bottom sheet: which plates go on each side for a set's weight, with the user's plates and bar. */
 export const PlateCalculator = ({ exerciseName, sets, open, onOpenChange }: Props) => {
+  useBackHandler(() => onOpenChange(false), open)
   const prefs = useWeightPrefs()
   const [pickedId, setPickedId] = useState<string | null>(null)
   const weighted = sets.filter((s) => s.weightKg !== null)

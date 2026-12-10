@@ -13,8 +13,8 @@ import {
   type QuerySnapshot,
 } from 'firebase/firestore'
 import type { z } from 'zod'
-import { isTombstone, syncStamp, tombstone } from '@/core/deltaSync'
-import { db } from '@/core/firebase'
+import { isTombstone, syncStamp, tombstone } from '@/core/firestore/deltaSync'
+import { db } from '@/core/firestore/firebase'
 import type { Equipment, Muscle } from '../exercises/exerciseLibrary'
 import { newDay, sortRoutines, templateToRoutine } from '../routines/routineLogic'
 import {
