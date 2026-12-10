@@ -3,6 +3,8 @@ import { useEffect } from 'react'
 import { formatDuration, restFraction, restRemainingSec, type Rest } from '../../session/sessionLogic'
 import { REST_STEP_SEC } from '../../types'
 import { useTick } from '@/core/useTick'
+import { useAlertPrefs } from '../../alerts/alertPrefs'
+import { nativeAlerts } from '../../alerts/notifications'
 
 type Props = {
   readonly rest: Rest
@@ -17,10 +19,12 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
   const now = useTick()
   const remaining = restRemainingSec(rest, now)
   const done = remaining === 0
+  const { restVibrate } = useAlertPrefs()
 
+  // In the APK the scheduled notification sounds/vibrates (also when the app is open); this is the web fallback.
   useEffect(() => {
-    if (done) navigator.vibrate?.(300)
-  }, [done])
+    if (done && restVibrate && !nativeAlerts) navigator.vibrate?.(300)
+  }, [done, restVibrate])
 
   return (
     <motion.div

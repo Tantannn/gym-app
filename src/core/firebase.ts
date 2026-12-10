@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import {
+  CACHE_SIZE_UNLIMITED,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -20,6 +21,7 @@ export const app = initializeApp({
 export const auth = getAuth(app)
 
 // Offline persistence: reads come from IndexedDB, writes queue until online.
+// Unlimited: the cache is the source of truth for delta sync (core/deltaSync.ts), so it must never evict docs.
 export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager(), cacheSizeBytes: CACHE_SIZE_UNLIMITED }),
 })

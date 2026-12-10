@@ -2,12 +2,15 @@ import { useEffect } from 'react'
 import { useFirestoreCollection } from '@/core/useFirestoreCollection'
 import { useUid } from '@/features/auth'
 import {
+  customExercisesCol,
   customExercisesQuery,
   mapCustomExercises,
   mapRoutines,
   mapWorkouts,
   migrateLegacyTemplates,
+  routinesCol,
   routinesQuery,
+  workoutsCol,
   workoutsQuery,
 } from './gymRepo'
 
@@ -30,16 +33,16 @@ export const useRoutines = () => {
       console.error('[gym] template migration failed', err)
     })
   }, [uid])
-  return useFirestoreCollection(gymKeys.routines(uid), routinesQuery(uid), mapRoutines)
+  return useFirestoreCollection(gymKeys.routines(uid), routinesCol(uid), routinesQuery(uid), mapRoutines)
 }
 
 export const useCustomExercises = () => {
   const uid = useUid()
-  return useFirestoreCollection(gymKeys.customExercises(uid), customExercisesQuery(uid), mapCustomExercises)
+  return useFirestoreCollection(gymKeys.customExercises(uid), customExercisesCol(uid), customExercisesQuery(uid), mapCustomExercises)
 }
 
 /** Newest first. */
 export const useWorkouts = () => {
   const uid = useUid()
-  return useFirestoreCollection(gymKeys.workouts(uid), workoutsQuery(uid), mapWorkouts)
+  return useFirestoreCollection(gymKeys.workouts(uid), workoutsCol(uid), workoutsQuery(uid), mapWorkouts)
 }

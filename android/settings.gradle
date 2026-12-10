@@ -1,3 +1,9 @@
+plugins {
+    // Some Capacitor plugins pin a Kotlin JVM toolchain (21); this lets Gradle download a matching JDK once
+    // (into ~/.gradle/jdks) instead of failing when only Android Studio's newer JBR is installed.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 include ':app'
 
 apply from: 'capacitor.settings.gradle'

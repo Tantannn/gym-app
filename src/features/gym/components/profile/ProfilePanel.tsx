@@ -4,6 +4,8 @@ import { useWorkouts } from '../../data/useGymData'
 import { WorkoutFeed } from '../history/WorkoutFeed'
 import { ProgressSection } from '../progress/ProgressSection'
 import { HEADER_ACTION, PageHeader } from '../shell/PageHeader'
+import { AlertSettings } from './AlertSettings'
+import { DataSettings } from './DataSettings'
 import { WeightSettings } from './WeightSettings'
 
 type Props = { readonly onSettings: () => void }
@@ -60,6 +62,24 @@ export const ProfilePanel = ({ onSettings }: Props) => {
         </h2>
         <div className="rounded-xl bg-surface p-4">
           <WeightSettings />
+        </div>
+      </section>
+
+      <section aria-labelledby="alerts-heading" className="mt-6 space-y-3">
+        <h2 id="alerts-heading" className="text-xl font-semibold">
+          Alerts
+        </h2>
+        <div className="rounded-xl bg-surface p-4">
+          <AlertSettings />
+        </div>
+      </section>
+
+      <section aria-labelledby="data-heading" className="mt-6 space-y-3">
+        <h2 id="data-heading" className="text-xl font-semibold">
+          Data
+        </h2>
+        <div className="rounded-xl bg-surface p-4">
+          <DataSettings />
         </div>
       </section>
 

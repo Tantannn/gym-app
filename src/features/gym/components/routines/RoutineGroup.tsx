@@ -6,8 +6,9 @@ import { deleteRoutine, updateRoutine } from '../../data/gymRepo'
 import { newDay, nextDayName, reorderById } from '../../routines/routineLogic'
 import type { Routine, RoutineDay } from '../../types'
 import { SortableList } from '../exercise-card/SortableList'
+import { FullScreenLayer } from '../shell/FullScreenLayer'
 import { DayCard } from './DayCard'
-import { NameQuickAdd } from './NameQuickAdd'
+import { DayEditor } from './DayEditor'
 import { RoutineHeader } from './RoutineHeader'
 
 type Props = {
@@ -28,14 +29,15 @@ type Menu =
 export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onCollapse, onOpenDay, onStart }: Props) => {
   const uid = useUid()
   const listId = useId()
-  const [addingDay, setAddingDay] = useState(false)
+  // A new day lives only in its editor until Save.
+  const [draftDay, setDraftDay] = useState<RoutineDay | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [menu, setMenu] = useState<Menu | null>(null)
 
   const saveDays = (days: RoutineDay[]) => updateRoutine(uid, routine.id, { days })
   const openAddDay = () => {
     onCollapse(false)
-    setAddingDay(true)
+    setDraftDay(newDay(nextDayName(routine.days)))
   }
   const removeRoutine = async () => {
     const ok = await askConfirm({ title: `Delete routine "${routine.name}"?`, message: 'All its days are deleted too.', confirmLabel: 'Delete Routine', tone: 'danger' })
@@ -85,23 +87,22 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
               />
             )}
           />
-          {addingDay ? (
-            <NameQuickAdd
-              label={`New day in ${routine.name}`}
-              placeholder={`Add day, e.g. ${nextDayName(routine.days)}`}
-              onAdd={(name) => saveDays([...routine.days, newDay(name)])}
-              onClose={() => setAddingDay(false)}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={openAddDay}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50 focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <Plus className="size-5" aria-hidden /> Add day
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={openAddDay}
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Plus className="size-5" aria-hidden /> Add day
+          </button>
         </div>
+      )}
+
+      {draftDay && (
+        <FullScreenLayer label={`New day in ${routine.name}`}>
+          <div className="px-4">
+            <DayEditor key={draftDay.id} routine={routine} day={draftDay} isNew onClose={() => setDraftDay(null)} />
+          </div>
+        </FullScreenLayer>
       )}
 
       {menu?.kind === 'routine' && (

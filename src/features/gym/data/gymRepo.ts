@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -14,6 +13,7 @@ import {
   type QuerySnapshot,
 } from 'firebase/firestore'
 import type { z } from 'zod'
+import { isTombstone, syncStamp, tombstone } from '@/core/deltaSync'
 import { db } from '@/core/firebase'
 import type { Equipment, Muscle } from '../exercises/exerciseLibrary'
 import { newDay, sortRoutines, templateToRoutine } from '../routines/routineLogic'
@@ -28,9 +28,9 @@ import {
   type Workout,
 } from '../types'
 
-const routinesCol = (uid: string) => collection(db, 'users', uid, 'routines')
-const customExercisesCol = (uid: string) => collection(db, 'users', uid, 'customExercises')
-const workoutsCol = (uid: string) => collection(db, 'users', uid, 'workouts')
+export const routinesCol = (uid: string) => collection(db, 'users', uid, 'routines')
+export const customExercisesCol = (uid: string) => collection(db, 'users', uid, 'customExercises')
+export const workoutsCol = (uid: string) => collection(db, 'users', uid, 'workouts')
 const legacyTemplatesCol = (uid: string) => collection(db, 'users', uid, 'workoutTemplates')
 const migrationDoc = (uid: string) => doc(db, 'users', uid, 'gymSettings', 'migration')
 
@@ -42,6 +42,7 @@ const parseDocs =
   <S extends z.ZodType>(schema: S, label: string) =>
   (docs: readonly QueryDocumentSnapshot[]): z.infer<S>[] =>
     docs.flatMap((d) => {
+      if (isTombstone(d.data())) return []
       const parsed = schema.safeParse({ ...d.data(), id: d.id })
       if (!parsed.success) console.warn(`[${label}] skipping malformed doc`, d.id, parsed.error)
       return parsed.success ? [parsed.data] : []
@@ -63,38 +64,38 @@ export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [n
   const ref = doc(routinesCol(uid))
   const now = new Date()
   const routine: Routine = { id: ref.id, name, days, createdAt: now.toISOString(), sortOrder: now.getTime() }
-  setDoc(ref, routine).catch(logWriteError)
+  setDoc(ref, { ...routine, ...syncStamp() }).catch(logWriteError)
   return ref.id
 }
 
 export const updateRoutine = (uid: string, id: string, patch: Partial<Pick<Routine, 'name' | 'days'>>) => {
-  updateDoc(doc(routinesCol(uid), id), patch).catch(logWriteError)
+  updateDoc(doc(routinesCol(uid), id), { ...patch, ...syncStamp() }).catch(logWriteError)
 }
 
 /** One batch: sortOrder = position for every routine in `ids`. */
 export const writeRoutineOrder = (uid: string, ids: readonly string[]) => {
   const batch = writeBatch(db)
-  ids.forEach((id, i) => batch.update(doc(routinesCol(uid), id), { sortOrder: i }))
+  ids.forEach((id, i) => batch.update(doc(routinesCol(uid), id), { sortOrder: i, ...syncStamp() }))
   batch.commit().catch(logWriteError)
 }
 
 export const deleteRoutine = (uid: string, id: string) => {
-  deleteDoc(doc(routinesCol(uid), id)).catch(logWriteError)
+  updateDoc(doc(routinesCol(uid), id), tombstone()).catch(logWriteError)
 }
 
 export const createCustomExercise = (uid: string, name: string, muscle: Muscle, equipment: Equipment): CustomExercise => {
   const ref = doc(customExercisesCol(uid))
   const exercise: CustomExercise = { id: ref.id, name, muscle, equipment, createdAt: new Date().toISOString() }
-  setDoc(ref, exercise).catch(logWriteError)
+  setDoc(ref, { ...exercise, ...syncStamp() }).catch(logWriteError)
   return exercise
 }
 
 export const saveWorkout = (uid: string, workout: Workout) => {
-  setDoc(doc(workoutsCol(uid), workout.id), workout).catch(logWriteError)
+  setDoc(doc(workoutsCol(uid), workout.id), { ...workout, ...syncStamp() }).catch(logWriteError)
 }
 
 export const deleteWorkout = (uid: string, id: string) => {
-  deleteDoc(doc(workoutsCol(uid), id)).catch(logWriteError)
+  updateDoc(doc(workoutsCol(uid), id), tombstone()).catch(logWriteError)
 }
 
 /**
@@ -102,12 +103,19 @@ export const deleteWorkout = (uid: string, id: string) => {
  * Skipped once marked or when routines already exist. Routine ids reuse template ids, so a re-run overwrites.
  */
 export const migrateLegacyTemplates = async (uid: string): Promise<void> => {
-  if ((await getDoc(migrationDoc(uid))).exists()) return
+  // Remembered locally too, so a normal app start costs no read for this check.
+  const localKey = `gym.templatesMigrated.${uid}`
+  if (localStorage.getItem(localKey)) return
+  if ((await getDoc(migrationDoc(uid))).exists()) {
+    localStorage.setItem(localKey, '1')
+    return
+  }
   const marker = { templatesToRoutinesAt: new Date().toISOString() }
   const existing = await getDocs(query(routinesCol(uid), limit(1)))
   const templates = existing.empty ? parseLegacyTemplates((await getDocs(legacyTemplatesCol(uid))).docs) : []
   const batch = writeBatch(db)
-  for (const t of templates) batch.set(doc(routinesCol(uid), t.id), templateToRoutine(t))
+  for (const t of templates) batch.set(doc(routinesCol(uid), t.id), { ...templateToRoutine(t), ...syncStamp() })
   batch.set(migrationDoc(uid), marker)
   await batch.commit()
+  localStorage.setItem(localKey, '1')
 }

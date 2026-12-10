@@ -34,17 +34,9 @@ export const GymPanel = ({ location, sessionOpen, onMinimize, onCloseDay, onFini
 
   if (routine && day) {
     return (
-      // key remounts per day so autoFocus moves focus in again; Escape closes while focus is inside.
-      <aside
-        key={day.id}
-        role="dialog"
-        aria-label={`Edit ${day.name}`}
-        tabIndex={-1}
-        autoFocus
-        onKeyDown={(e) => e.key === 'Escape' && onCloseDay()}
-        className={ASIDE}
-      >
-        <DayEditor key={day.id} routine={routine} day={day} onClose={onCloseDay} />
+      // key remounts per day so autoFocus moves focus in again. No Escape: closing goes through Cancel's unsaved check.
+      <aside key={day.id} role="dialog" aria-label={`Edit ${day.name}`} tabIndex={-1} autoFocus className={ASIDE}>
+        <DayEditor key={day.id} routine={routine} day={day} isNew={false} onClose={onCloseDay} />
       </aside>
     )
   }

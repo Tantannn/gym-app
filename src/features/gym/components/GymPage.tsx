@@ -2,6 +2,8 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
+import { useFinishReminder } from '../alerts/useFinishReminder'
+import { ensureNotificationPermission } from '../alerts/notifications'
 import { getActiveSession, setActiveSession, useActiveSession } from '../session/activeSessionStore'
 import { startSession, type SessionSource } from '../session/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
@@ -24,6 +26,7 @@ type Props = {
 export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
   const uid = useUid()
   const session = useActiveSession(uid)
+  useFinishReminder(session)
   // Not in the URL on purpose: after a reload the running workout opens full screen again.
   const [sessionOpen, setSessionOpen] = useState(true)
   const minimized = session !== null && !sessionOpen
@@ -44,6 +47,8 @@ export const GymPage = ({ tab, location, onNavigate, onMenu }: Props) => {
       setSessionOpen(true)
       return
     }
+    // Ask now, before the first rest alert needs it (Android 13+ prompt, once).
+    void ensureNotificationPermission()
     setActiveSession(uid, startSession(source))
     setSessionOpen(true)
     onNavigate('workout')

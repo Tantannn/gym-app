@@ -37,6 +37,8 @@ import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
 import { RestBar } from './RestBar'
+import { getAlertPrefs } from '../../alerts/alertPrefs'
+import { clearRestEnd, scheduleRestEnd } from '../../alerts/notifications'
 import { BodyMap } from '../media/BodyMap'
 import { useCombinedMedia } from '../media/useWorkoutMuscles'
 
@@ -66,11 +68,18 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
   const prFor = (ex: WorkoutExercise) => prSetFor(history, ex)
 
+  // The Android alarm follows the bar: start/adjust reschedule it, skip/close removes it.
+  const changeRest = (next: Rest | null) => {
+    setRest(next)
+    if (next) scheduleRestEnd(next, getAlertPrefs())
+    else clearRestEnd()
+  }
+
   const changeSet = (ex: WorkoutExercise, setId: string, patch: Partial<Omit<WorkoutSet, 'id'>>) => {
     const next = updateSet(session, ex.id, setId, patch)
     update(next)
     if (!patch.isDone) return
-    if (ex.restSec > 0) setRest(startRest(ex.name, ex.restSec))
+    if (ex.restSec > 0) changeRest(startRest(ex.name, ex.restSec))
     // Celebrate only when this tick is what made the set the record.
     const after = next.exercises.find((e) => e.id === ex.id)
     const record = after && prFor(after)
@@ -100,6 +109,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: 'Not Now' })))
         offer.apply()
     }
+    clearRestEnd()
     setActiveSession(uid, null)
     if (workout.exercises.length === 0) return
     saveWorkout(uid, workout)
@@ -107,7 +117,10 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   }
 
   const discard = async () => {
-    if (await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' })) setActiveSession(uid, null)
+    if (await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' })) {
+      clearRestEnd()
+      setActiveSession(uid, null)
+    }
   }
 
   return (
@@ -201,7 +214,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
       <AnimatePresence>
         {rest && (
-          <RestBar rest={rest} onAdjust={(delta) => setRest(adjustRest(rest, delta))} onSkip={() => setRest(null)} />
+          <RestBar rest={rest} onAdjust={(delta) => changeRest(adjustRest(rest, delta))} onSkip={() => changeRest(null)} />
         )}
       </AnimatePresence>
 
