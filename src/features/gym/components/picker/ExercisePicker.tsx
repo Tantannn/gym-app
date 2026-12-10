@@ -4,6 +4,7 @@ import { EQUIPMENT, EXERCISE_LIBRARY, MUSCLES, type Equipment, type Muscle } fro
 import { EQUIPMENT_LABEL, MUSCLE_LABEL, filterExercises } from '../../exercises/exerciseLogic'
 import type { ExercisePick } from '../../routines/routineLogic'
 import { useCustomExercises } from '../../data/useGymData'
+import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { CustomExerciseForm } from './CustomExerciseForm'
 
 type Props = { readonly onClose: () => void } & (
@@ -99,13 +100,14 @@ export const ExercisePicker = (props: Props) => {
         {results.map((e) => {
           const on = isPicked(e.id)
           return (
-            <li key={e.id}>
+            <li key={e.id} className="flex items-center gap-1">
+              <ExerciseInfoButton exercise={{ exerciseId: e.id, name: e.name }} />
               <button
                 type="button"
                 role={props.mode === 'add' ? 'checkbox' : undefined}
                 aria-checked={props.mode === 'add' ? on : undefined}
                 onClick={() => choose({ exerciseId: e.id, name: e.name })}
-                className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-2"
+                className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-2"
               >
                 <span className="flex-1">
                   <span className="block">{e.name}</span>

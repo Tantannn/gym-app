@@ -1,9 +1,12 @@
+import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
 import { RestChip } from './RestChip'
 import type { DragHandle } from './SortableList'
 
 type Props = {
   readonly name: string
+  /** Missing on workouts logged before the exercise library existed. */
+  readonly exerciseId?: string
   readonly restSec: number
   readonly onRestChange: (sec: number) => void
   readonly handle: DragHandle
@@ -12,23 +15,10 @@ type Props = {
   readonly perSide?: { readonly on: boolean; readonly onToggle: () => void }
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('')
-
-export const ExerciseHeader = ({ name, restSec, onRestChange, handle, actions, perSide }: Props) => (
+export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide }: Props) => (
   <header className="flex items-center gap-2">
     {handle}
-    <span
-      aria-hidden
-      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent"
-    >
-      {initials(name)}
-    </span>
+    <ExerciseInfoButton exercise={{ exerciseId, name }} />
     <h3 className="min-w-0 flex-1 truncate font-semibold">{name}</h3>
     {perSide && (
       <button

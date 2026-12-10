@@ -213,3 +213,5 @@ export const EXERCISE_LIBRARY = [
   { id: 'sled-push', name: 'Sled Push', muscle: 'full_body', equipment: 'other' },
   { id: 'man-maker-dumbbell', name: 'Man Maker (Dumbbell)', muscle: 'full_body', equipment: 'dumbbell' },
 ] as const satisfies readonly LibraryExercise[]
+
+export type LibraryExerciseId = (typeof EXERCISE_LIBRARY)[number]['id']

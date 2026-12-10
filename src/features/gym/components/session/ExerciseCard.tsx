@@ -41,6 +41,7 @@ export const ExerciseCard = ({
   <section aria-label={exercise.name} className={CARD}>
     <ExerciseHeader
       name={exercise.name}
+      exerciseId={exercise.exerciseId}
       restSec={exercise.restSec}
       onRestChange={onRestChange}
       handle={handle}

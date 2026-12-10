@@ -31,6 +31,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
   <section aria-label={ex.name} className={CARD}>
     <ExerciseHeader
       name={ex.name}
+      exerciseId={ex.exerciseId}
       restSec={ex.restSec}
       onRestChange={(restSec) => onChange({ ...ex, restSec })}
       handle={handle}
