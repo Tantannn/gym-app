@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
@@ -20,8 +20,6 @@ type Props = {
 
 type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: RoutineExercise }
 
-const HEADER_BTN = 'h-11 rounded-lg px-3 font-medium focus-visible:outline-2 focus-visible:outline-accent'
-
 /**
  * Hevy-style: every change edits a local draft; Save writes it in one go, Cancel asks before throwing it away.
  * Parent renders with key={day.id} so the draft resets per day.
@@ -34,6 +32,8 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
   const exercises = draft.exercises
   const dirty = draft !== day
   const name = draft.name.trim()
+  // Red only after the user empties the name, not on a fresh day that has none yet.
+  const nameCleared = !name && draft.name !== day.name
 
   const setExercises = (next: RoutineExercise[]) => setDraft((d) => ({ ...d, exercises: next }))
 
@@ -64,31 +64,44 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
 
   return (
     <div className="space-y-3 pb-4">
-      <header className="sticky top-0 z-10 -mx-4 flex items-center gap-2 border-b border-line bg-bg px-2 py-2">
-        <button type="button" onClick={() => void cancel()} className={`${HEADER_BTN} text-muted`}>
-          Cancel
-        </button>
-        <h2 className="min-w-0 flex-1 truncate text-center font-semibold">
-          {isNew ? 'New Day' : 'Edit Day'} · {routine.name}
-        </h2>
-        <button
-          type="button"
-          onClick={save}
-          disabled={!name || (!isNew && !dirty)}
-          className={`${HEADER_BTN} bg-accent text-white disabled:opacity-40`}
-        >
-          Save
-        </button>
-      </header>
-
-      <input
-        value={draft.name}
-        onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-        aria-label="Day name"
-        placeholder="Day name"
-        enterKeyHint="done"
-        className="h-12 w-full rounded-xl bg-surface px-4 text-lg font-semibold outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent"
-      />
+      {/* Same bar as the active workout: icon left, editable name, accent action right. */}
+      <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-bg px-4">
+        <header className="flex items-center gap-2 py-2">
+          <button
+            type="button"
+            onClick={() => void cancel()}
+            aria-label="Cancel editing"
+            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <X className="size-6" aria-hidden />
+          </button>
+          <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 hover:bg-surface-2 focus-within:bg-surface-2">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs text-muted">
+                {isNew ? 'New day' : 'Editing'} · {routine.name}
+              </span>
+              <input
+                value={draft.name}
+                onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                aria-label="Day name"
+                aria-invalid={nameCleared}
+                placeholder="Name this day"
+                enterKeyHint="done"
+                className={`w-full bg-transparent text-lg font-semibold outline-none ${nameCleared ? 'placeholder:text-danger' : 'placeholder:text-muted'}`}
+              />
+            </span>
+            <Pencil className="size-4 shrink-0 text-muted group-focus-within:text-accent" aria-hidden />
+          </label>
+          <button
+            type="button"
+            onClick={save}
+            disabled={!name || (!isNew && !dirty)}
+            className="h-10 shrink-0 rounded-lg bg-accent px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
+          >
+            Save
+          </button>
+        </header>
+      </div>
 
       {exercises.length === 0 && (
         <p className="p-4 text-center text-muted">No exercises yet. Add some, then tap Save.</p>

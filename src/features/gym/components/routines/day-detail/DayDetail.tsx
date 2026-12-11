@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
-import type { Routine, RoutineDay } from '../../../types'
+import { workingSets, type Routine, type RoutineDay } from '../../../types'
 import { DayExerciseList } from './DayExerciseList'
 import { DayTrend } from './DayTrend'
 
@@ -15,7 +15,7 @@ type Props = {
 /** What tapping a day opens: start it, see how it went over time, and its exercises; editing is one tap away. */
 export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
   useBackHandler(onBack)
-  const setCount = day.exercises.reduce((n, e) => n + e.sets.length, 0)
+  const setCount = day.exercises.reduce((n, e) => n + workingSets(e.sets).length, 0)
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
   return (

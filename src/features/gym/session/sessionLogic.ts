@@ -5,6 +5,8 @@ import { reorderById, type ExercisePick } from '../routines/routineLogic'
 import {
   DEFAULT_REST_SEC,
   MAX_REST_SEC,
+  isWarmup,
+  workingSets,
   type ActiveSession,
   type ExerciseRef,
   type Routine,
@@ -23,6 +25,7 @@ const emptySet = (newId: NewId): WorkoutSet => ({
   reps: null,
   durationSec: null,
   distanceM: null,
+  kind: 'normal',
   isDone: false,
 })
 
@@ -40,7 +43,7 @@ export const startSession = (source: SessionSource | null, now = new Date(), new
     exerciseId: e.exerciseId,
     name: e.name,
     restSec: e.restSec,
-    sets: e.sets.map((s) => ({ ...emptySet(newId), weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM })),
+    sets: e.sets.map((s) => ({ ...emptySet(newId), weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM, kind: s.kind })),
   })),
 })
 
@@ -105,6 +108,12 @@ export const updateSet = <S extends ActiveSession>(
 export const removeSet = <S extends ActiveSession>(s: S, exId: string, setId: string): S =>
   mapExercise(s, exId, (e) => ({ ...e, sets: e.sets.filter((set) => set.id !== setId) }))
 
+/** Puts a removed set back at its old position (clamped if sets were removed since). */
+export const insertSet = <S extends ActiveSession>(s: S, exId: string, index: number, set: WorkoutSet): S =>
+  mapExercise(s, exId, (e) =>
+    e.sets.some((x) => x.id === set.id) ? e : { ...e, sets: e.sets.toSpliced(Math.min(index, e.sets.length), 0, set) },
+  )
+
 export const countUndoneSets = (s: ActiveSession): number =>
   s.exercises.reduce((n, e) => n + e.sets.filter((set) => !set.isDone).length, 0)
 
@@ -143,23 +152,36 @@ export const lastPerformance = (workouts: readonly Workout[], ref: ExerciseRef):
   return null
 }
 
-/** "60 × 10" for the set at the same position last time, else null. */
+/**
+ * "60 × 10" for the matching set last time, else null. Warm-ups match warm-ups and working sets
+ * (normal, failure, drop) match working sets, so adding a warm-up doesn't shift every PREVIOUS by one.
+ */
 export const previousLabel = (
   lastSets: readonly WorkoutSet[] | null,
+  sets: readonly WorkoutSet[],
   index: number,
   format: (set: WorkoutSet) => string = (s) => `${s.weightKg ?? 0} × ${s.reps ?? 0}`,
 ): string | null => {
-  const set = lastSets?.[index]
-  if (!set) return null
-  return format(set)
+  const target = sets[index]
+  if (!lastSets || !target) return null
+  const group = isWarmup(target)
+  const ordinal = sets.slice(0, index).filter((s) => isWarmup(s) === group).length
+  const set = lastSets.filter((s) => isWarmup(s) === group)[ordinal]
+  return set ? format(set) : null
 }
 
 // --- Rest timer: deadline-based so it survives backgrounding ---
 
 /** totalSec is the full length (incl. adjustments), for the progress bar. */
-export type Rest = { readonly exerciseName: string; readonly endsAt: number; readonly totalSec: number }
+export type Rest = {
+  readonly exerciseId: string
+  readonly exerciseName: string
+  readonly endsAt: number
+  readonly totalSec: number
+}
 
-export const startRest = (exerciseName: string, seconds: number, now = Date.now()): Rest => ({
+export const startRest = (exerciseId: string, exerciseName: string, seconds: number, now = Date.now()): Rest => ({
+  exerciseId,
   exerciseName,
   endsAt: now + seconds * 1000,
   totalSec: seconds,
@@ -176,7 +198,9 @@ export const adjustRest = (rest: Rest, deltaSec: number, now = Date.now()): Rest
   return { ...rest, endsAt, totalSec }
 }
 
-export const restRemainingSec = (rest: Rest, now: number): number => Math.max(0, Math.ceil((rest.endsAt - now) / 1000))
+/** Capped at the total: a clock read slightly before the rest started must not show 5:01 for a 5:00 rest. */
+export const restRemainingSec = (rest: Rest, now: number): number =>
+  Math.min(Math.ceil(rest.totalSec), Math.max(0, Math.ceil((rest.endsAt - now) / 1000)))
 
 /** 1 → 0 as the rest runs out. */
 export const restFraction = (rest: Rest, now: number): number =>
@@ -193,9 +217,9 @@ export const formatDuration = (sec: number): string => {
   return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`
 }
 
-/** Live header numbers: only ticked sets count, matching what Finish saves. */
+/** Live header numbers: only ticked working sets count (warm-ups never do). */
 export const sessionStats = (s: Pick<ActiveSession, 'exercises'>): { volumeKg: number; doneSets: number } => {
-  const done = s.exercises.map((e) => ({ ...e, sets: e.sets.filter((set) => set.isDone) }))
+  const done = s.exercises.map((e) => ({ ...e, sets: workingSets(e.sets).filter((set) => set.isDone) }))
   return {
     volumeKg: Math.round(workoutVolume({ exercises: done })),
     doneSets: done.reduce((n, e) => n + e.sets.length, 0),
@@ -241,5 +265,18 @@ export const upNext = (s: ActiveSession, focusExerciseId: string | null): UpNext
   return null
 }
 
-/** "Set 2/3" */
-export const setPosition = (next: UpNext): string => `Set ${next.setIndex + 1}/${next.exercise.sets.length}`
+export type SetPositionParts = { readonly label: 'Set' | 'Warm-up'; readonly n: number; readonly of: number }
+
+/** Warm-ups and working sets counted apart: the first working set after two warm-ups is "Set 1/3", not 3/5. */
+export const setPositionParts = ({ exercise, set, setIndex }: UpNext): SetPositionParts => {
+  const sameGroup = (s: WorkoutSet) => isWarmup(s) === isWarmup(set)
+  const same = exercise.sets.filter(sameGroup)
+  const n = exercise.sets.slice(0, setIndex).filter(sameGroup).length + 1
+  return { label: isWarmup(set) ? 'Warm-up' : 'Set', n, of: same.length }
+}
+
+/** "Set 2/3" or "Warm-up 1/2" */
+export const setPosition = (next: UpNext): string => {
+  const { label, n, of } = setPositionParts(next)
+  return `${label} ${n}/${of}`
+}

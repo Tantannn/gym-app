@@ -1,5 +1,5 @@
 import { matchesExercise } from '../exercises/exerciseLogic'
-import type { ExerciseRef, Workout, WorkoutSet } from '../types'
+import { isWarmup, workingSets, type ExerciseRef, type Workout, type WorkoutSet } from '../types'
 import { estimate1rm, type MetricKind } from './progressLogic'
 import { trackFor, type Track } from './trackLogic'
 
@@ -30,7 +30,7 @@ export const bestScore = (workouts: readonly Workout[], ref: ExerciseRef): numbe
   const track = trackFor(ref.exerciseId)
   let best = 0
   for (const w of workouts)
-    for (const e of w.exercises) if (matchesExercise(e, ref)) for (const s of e.sets) best = Math.max(best, setScore(s, track))
+    for (const e of w.exercises) if (matchesExercise(e, ref)) for (const s of workingSets(e.sets)) best = Math.max(best, setScore(s, track))
   return best > 0 ? best : null
 }
 
@@ -44,7 +44,7 @@ export const findPrSet = (sets: readonly WorkoutSet[], previousBest: number | nu
   if (previousBest === null) return null
   let top: PrSet | null = null
   for (const s of sets) {
-    if (!s.isDone) continue
+    if (!s.isDone || isWarmup(s)) continue
     const value = setScore(s, track)
     if (value > previousBest && (!top || value > top.value)) top = { setId: s.id, value }
   }
@@ -74,6 +74,6 @@ export const recordSetId = (workouts: readonly Workout[], ref: ExerciseRef): str
   const oldestFirst = [...workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt))
   for (const w of oldestFirst)
     for (const e of w.exercises)
-      if (matchesExercise(e, ref)) for (const s of e.sets) if (setScore(s, track) === best) return s.id
+      if (matchesExercise(e, ref)) for (const s of workingSets(e.sets)) if (setScore(s, track) === best) return s.id
   return null
 }

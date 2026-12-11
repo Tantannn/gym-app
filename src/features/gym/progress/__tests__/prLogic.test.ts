@@ -8,6 +8,7 @@ const set = (id: string, weightKg: number | null, reps: number | null, isDone = 
   reps,
   durationSec: null,
   distanceM: null,
+  kind: 'normal',
   isDone,
 })
 

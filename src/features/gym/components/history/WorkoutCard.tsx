@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { workoutVolume } from '../../progress/progressLogic'
 import { formatSetSummary, trackFor } from '../../progress/trackLogic'
 import { formatWorkoutTime } from '../../session/sessionLogic'
-import type { Workout, WorkoutExercise } from '../../types'
+import { workingSets, type Workout, type WorkoutExercise } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseDetail } from '../exercise-detail/ExerciseDetail'
 import { ExerciseThumb } from '../media/ExerciseThumb'
@@ -18,7 +18,8 @@ const ExerciseLine = ({ exercise }: { readonly exercise: WorkoutExercise }) => {
   const { unit } = useWeightPrefs()
   const media = useExerciseMedia(exercise)
   const track = trackFor(exercise.exerciseId)
-  const count = exercise.sets.length
+  const working = workingSets(exercise.sets)
+  const count = working.length
   const [open, setOpen] = useState(false)
   return (
     <li>
@@ -35,7 +36,7 @@ const ExerciseLine = ({ exercise }: { readonly exercise: WorkoutExercise }) => {
             {count} set{count === 1 ? '' : 's'} {exercise.name}
           </span>
           <span className="block truncate text-sm text-muted">
-            {exercise.sets.map((s) => formatSetSummary(s, track, unit)).join(', ')}
+            {working.map((s) => formatSetSummary(s, track, unit)).join(', ')}
           </span>
         </span>
       </button>

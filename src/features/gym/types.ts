@@ -31,6 +31,24 @@ const repsSchema = z.number().int().min(0).max(MAX_REPS).nullable()
 const durationSchema = z.number().int().min(0).max(MAX_DURATION_SEC).nullable().default(null)
 const distanceSchema = z.number().min(0).max(1_000_000).nullable().default(null)
 
+// --- Set kinds: warm-ups are logged but never count toward stats, PRs or volume; failure and drop sets do ---
+
+export const SET_KINDS = ['normal', 'warmup', 'failure', 'drop'] as const
+export type SetKind = (typeof SET_KINDS)[number]
+// Added later: older docs have no kind and are working sets.
+const setKindSchema = z.enum(SET_KINDS).catch('normal')
+
+type HasKind = { readonly kind: SetKind }
+export const isWarmup = (s: HasKind): boolean => s.kind === 'warmup'
+export const workingSets = <S extends HasKind,>(sets: readonly S[]): S[] => sets.filter((s) => !isWarmup(s))
+const KIND_LETTER = { warmup: 'W', failure: 'F', drop: 'D' } as const satisfies Record<Exclude<SetKind, 'normal'>, string>
+
+/** Badge text per set: a letter for warm-up / failure / drop, normal sets numbered 1..n (like Hevy). */
+export const setLabels = (sets: readonly HasKind[]): string[] => {
+  let n = 0
+  return sets.map((s) => (s.kind === 'normal' ? String(++n) : KIND_LETTER[s.kind]))
+}
+
 // --- Routines: users/{uid}/routines/{id} ---
 
 export const routineSetSchema = z.object({
@@ -38,6 +56,7 @@ export const routineSetSchema = z.object({
   reps: repsSchema,
   durationSec: durationSchema,
   distanceM: distanceSchema,
+  kind: setKindSchema,
 })
 export type RoutineSet = z.infer<typeof routineSetSchema>
 
@@ -95,6 +114,7 @@ export const setSchema = z.object({
   reps: repsSchema,
   durationSec: durationSchema,
   distanceM: distanceSchema,
+  kind: setKindSchema,
   isDone: z.boolean(),
 })
 export type WorkoutSet = z.infer<typeof setSchema>

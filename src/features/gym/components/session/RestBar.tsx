@@ -15,7 +15,7 @@ const STEP = 'h-11 w-16 rounded-lg bg-surface-2 text-sm font-medium tabular-nums
 
 /** Docked at the bottom of the workout screen. Deadline-based, so it stays correct after backgrounding. */
 export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
-  const now = useTick()
+  const now = useTick(true, rest.endsAt)
   const remaining = restRemainingSec(rest, now)
   const done = remaining === 0
   const { restVibrate } = useAlertPrefs()

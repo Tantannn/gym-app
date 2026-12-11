@@ -1,4 +1,5 @@
 import { REGION_LABEL, type BodyRegion } from '../../exercises/bodyRegions'
+import { HEAT_STEPS } from '../../exercises/muscleLogic'
 import type { ExerciseMedia } from '../../exercises/exerciseMedia'
 import { BACK_POLYGONS, FRONT_POLYGONS, type BodyPolygon } from './bodyMapPolygons'
 
@@ -52,10 +53,25 @@ export const BodyMap = ({ media, size = 'md' }: Props) => {
 }
 
 /** Index = heat level from heatLevels (0 = untrained). Static classes so Tailwind keeps them. */
-const HEAT_FILL = ['fill-line', 'fill-accent/30', 'fill-accent/55', 'fill-accent/80', 'fill-accent'] as const
+const HEAT_FILL = ['fill-line', 'fill-accent/25', 'fill-accent/45', 'fill-accent/65', 'fill-accent/85', 'fill-accent'] as const
+
+/** What each shade means, in sets per week per muscle. */
+export const HeatLegend = () => (
+  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
+    <span>Sets/week:</span>
+    {HEAT_STEPS.map((step, i) => (
+      <span key={step} className="flex items-center gap-1 tabular-nums">
+        <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
+          <circle cx="5" cy="5" r="5" className={HEAT_FILL[i + 1]} />
+        </svg>
+        {i === HEAT_STEPS.length - 1 ? `${step}+` : `${step}–${HEAT_STEPS[i + 1] - 1}`}
+      </span>
+    ))}
+  </div>
+)
 
 type HeatProps = {
-  /** From heatLevels: 1..4 per trained muscle. */
+  /** From heatLevels: 1..HEAT_LEVELS per trained muscle. */
   readonly heat: ReadonlyMap<BodyRegion, number>
   readonly size?: Size
 }

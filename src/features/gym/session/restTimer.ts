@@ -37,6 +37,26 @@ export const skipRest = (): void => {
   clearRestEnd()
 }
 
+const upNextLabelFor = (session: ActiveSession, exerciseId: string): string | null => {
+  const next = upNext(session, exerciseId)
+  return next ? `${next.exercise.name} · ${setPosition(next)}` : null
+}
+
+/**
+ * After any change to the workout: a rest whose exercise was removed ends; otherwise its name and
+ * the "up next" label follow renames, replacements and removals. The alarm is rescheduled only on change.
+ */
+export const syncRestWithSession = (session: ActiveSession): void => {
+  const { rest, focusExerciseId } = state
+  if (focusExerciseId && !session.exercises.some((e) => e.id === focusExerciseId)) set({ ...state, focusExerciseId: null })
+  if (!rest) return
+  const ex = session.exercises.find((e) => e.id === rest.exerciseId)
+  if (!ex) return skipRest()
+  const label = upNextLabelFor(session, ex.id)
+  if (ex.name === rest.exerciseName && label === state.upNextLabel) return
+  runRest({ ...rest, exerciseName: ex.name }, label)
+}
+
 export const focusExercise = (exerciseId: string): void => {
   if (state.focusExerciseId !== exerciseId) set({ ...state, focusExerciseId: exerciseId })
 }
@@ -45,8 +65,7 @@ export const focusExercise = (exerciseId: string): void => {
 export const startRestAfterTick = (session: ActiveSession, ex: WorkoutExercise): void => {
   focusExercise(ex.id)
   if (ex.restSec <= 0) return
-  const next = upNext(session, ex.id)
-  runRest(startRest(ex.name, ex.restSec), next ? `${next.exercise.name} · ${setPosition(next)}` : null)
+  runRest(startRest(ex.id, ex.name, ex.restSec), upNextLabelFor(session, ex.id))
 }
 
 /** Workout finished or discarded. */

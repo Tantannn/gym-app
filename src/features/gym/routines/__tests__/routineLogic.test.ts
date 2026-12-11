@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addRoutineSet,
+  dayAfterWorkout,
   exercisesNotInDay,
   fromWorkoutExercises,
   moveItem,
@@ -30,17 +31,17 @@ describe('moveItem', () => {
 
 describe('routine sets', () => {
   it('new set copies the previous set', () => {
-    expect(addRoutineSet(ex([{ kg: 50, reps: 8, durationSec: null, distanceM: null }])).sets).toEqual([
-      { kg: 50, reps: 8, durationSec: null, distanceM: null },
-      { kg: 50, reps: 8, durationSec: null, distanceM: null },
+    expect(addRoutineSet(ex([{ kg: 50, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const }])).sets).toEqual([
+      { kg: 50, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
+      { kg: 50, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
     ])
   })
   it('caps at MAX_SETS', () => {
-    const full = ex(Array.from({ length: MAX_SETS }, () => ({ kg: 1, reps: 1, durationSec: null, distanceM: null })))
+    const full = ex(Array.from({ length: MAX_SETS }, () => ({ kg: 1, reps: 1, durationSec: null, distanceM: null, kind: 'normal' as const })))
     expect(addRoutineSet(full).sets).toHaveLength(MAX_SETS)
   })
   it('removes by index', () => {
-    expect(removeRoutineSet(ex([{ kg: 1, reps: 1, durationSec: null, distanceM: null }, { kg: 2, reps: 2, durationSec: null, distanceM: null }]), 0).sets).toEqual([{ kg: 2, reps: 2, durationSec: null, distanceM: null }])
+    expect(removeRoutineSet(ex([{ kg: 1, reps: 1, durationSec: null, distanceM: null, kind: 'normal' as const }, { kg: 2, reps: 2, durationSec: null, distanceM: null, kind: 'normal' as const }]), 0).sets).toEqual([{ kg: 2, reps: 2, durationSec: null, distanceM: null, kind: 'normal' as const }])
   })
 })
 
@@ -61,10 +62,10 @@ describe('templateToRoutine', () => {
     const [bench, odd] = r.days[0].exercises
     expect(bench).toMatchObject({ exerciseId: 'bench-press-barbell', restSec: 120 })
     expect(bench.sets).toEqual([
-      { kg: 60, reps: 8, durationSec: null, distanceM: null },
-      { kg: 60, reps: 8, durationSec: null, distanceM: null },
+      { kg: 60, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
+      { kg: 60, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
     ])
-    expect(odd).toMatchObject({ exerciseId: 'legacy:my odd lift', restSec: 90, sets: [{ kg: null, reps: 5, durationSec: null, distanceM: null }] })
+    expect(odd).toMatchObject({ exerciseId: 'legacy:my odd lift', restSec: 90, sets: [{ kg: null, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const }] })
   })
 })
 
@@ -81,7 +82,7 @@ describe('reorderById', () => {
 
 describe('replaceRoutineExercise', () => {
   it('swaps id and name but keeps set targets and rest', () => {
-    const e = { ...ex([{ kg: 60, reps: 8, durationSec: null, distanceM: null }]), restSec: 120 }
+    const e = { ...ex([{ kg: 60, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const }]), restSec: 120 }
     expect(replaceRoutineExercise(e, { exerciseId: 'y', name: 'Y' })).toEqual({ ...e, exerciseId: 'y', name: 'Y' })
   })
 })
@@ -91,7 +92,7 @@ const workoutEx = (exerciseId: string | undefined, name: string): WorkoutExercis
   exerciseId,
   name,
   restSec: 60,
-  sets: [{ id: 's1', weightKg: 40, reps: 12, durationSec: null, distanceM: null, isDone: false }],
+  sets: [{ id: 's1', weightKg: 40, reps: 12, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: false }],
 })
 
 describe('workout back into a routine', () => {
@@ -108,7 +109,7 @@ describe('workout back into a routine', () => {
         exerciseId: 'squat',
         name: 'Squat',
         restSec: 60,
-        sets: [{ kg: 40, reps: 12, durationSec: null, distanceM: null }],
+        sets: [{ kg: 40, reps: 12, durationSec: null, distanceM: null, kind: 'normal' as const }],
       },
     ])
   })
@@ -121,5 +122,34 @@ describe('sortRoutines', () => {
     const fresh = r('fresh', '2026-06-01T00:00:00Z', Date.parse('2026-06-01T00:00:00Z'))
     const moved = r('moved', '2026-03-01T00:00:00Z', 0)
     expect(sortRoutines([fresh, old, moved]).map((x) => x.id)).toEqual(['moved', 'old', 'fresh'])
+  })
+})
+
+describe('dayAfterWorkout', () => {
+  const set = (weightKg: number, reps: number, isDone = true) => ({ id: `s${weightKg}-${reps}`, weightKg, reps, durationSec: null, distanceM: null, kind: 'normal' as const, isDone })
+  const did = (exerciseId: string, name: string, sets: WorkoutExercise['sets']): WorkoutExercise => ({ id: `w-${name}`, exerciseId, name, restSec: 60, sets })
+  const target = (kg: number | null, reps: number | null) => ({ kg, reps, durationSec: null, distanceM: null, kind: 'normal' as const })
+  const day = {
+    id: 'd',
+    name: 'Push',
+    exercises: [{ id: 'r1', exerciseId: 'bench', name: 'Bench', restSec: 90, sets: [target(0, 0), target(0, 0)] }],
+  }
+
+  it('turns ticked sets into the new targets, set count included', () => {
+    const out = dayAfterWorkout(day, [did('bench', 'Bench', [set(60, 8), set(60, 6), set(50, 10), set(70, 1, false)])])
+    expect(out?.updated).toEqual(['Bench'])
+    expect(out?.day.exercises[0]).toEqual({ ...day.exercises[0], sets: [target(60, 8), target(60, 6), target(50, 10)] })
+  })
+
+  it('appends done exercises the day lacks, skipping ones never ticked', () => {
+    const out = dayAfterWorkout(day, [did('curl', 'Curl', [set(12, 10)]), did('fly', 'Fly', [set(10, 10, false)])], () => 'n')
+    expect(out?.updated).toEqual([])
+    expect(out?.added).toEqual(['Curl'])
+    expect(out?.day.exercises.at(-1)).toMatchObject({ id: 'n', exerciseId: 'curl', sets: [target(12, 10)] })
+  })
+
+  it('is null when nothing changed or nothing was ticked', () => {
+    expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(0, 0), set(0, 0)])])).toBeNull()
+    expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(60, 8, false)])])).toBeNull()
   })
 })

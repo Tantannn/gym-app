@@ -1,7 +1,7 @@
 import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { GymPage } from '@/features/gym'
-import { ConfirmHost } from '@/ui'
+import { ConfirmHost, UndoHost } from '@/ui'
 import { AccountSheet } from './AccountSheet'
 
 const route = getRouteApi('/')
@@ -29,6 +29,7 @@ export const GymRoute = () => {
       />
       {accountOpen && <AccountSheet onClose={() => setAccountOpen(false)} />}
       <ConfirmHost />
+      <UndoHost />
     </>
   )
 }

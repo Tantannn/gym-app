@@ -33,6 +33,8 @@ export const MonthReport = ({ month, onMonth, onBack }: Props) => {
       return <p className="rounded-xl bg-surface py-12 text-center text-muted">No workouts in {monthLabel(month)}.</p>
     const exercises = (key: MonthKey) => workoutsInMonth(workouts.data, key).flatMap((w) => w.exercises)
     const previous = shiftMonth(month, -1)
+    const [year, monthNo] = month.split('-').map(Number)
+    const weeks = new Date(year, monthNo, 0).getDate() / 7
     return (
       <>
         <MonthStats totals={report.totals} previous={report.previous} />
@@ -55,7 +57,7 @@ export const MonthReport = ({ month, onMonth, onBack }: Props) => {
             Muscle distribution
           </h2>
           <div className="rounded-xl bg-surface p-4">
-            <MuscleCompare current={exercises(month)} previous={exercises(previous)} previousLabel={monthLabel(previous)} />
+            <MuscleCompare current={exercises(month)} previous={exercises(previous)} previousLabel={monthLabel(previous)} weeks={weeks} />
           </div>
         </section>
       </>

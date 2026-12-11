@@ -12,7 +12,10 @@ type Props = {
   readonly onMenu: (x: number, y: number) => void
 }
 
-/** Card: name (opens the day's details page), "⋯", exercise summary, full-width Start. */
+/**
+ * Card: the whole card opens the day's details page; "⋯", Start and the drag grip sit above it.
+ * Buttons can't nest, so the name button stretches an invisible layer (::after) over the card.
+ */
 export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Props) => {
   const summary = day.exercises.map((e) => e.name).join(', ')
   return (
@@ -22,16 +25,17 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
         e.preventDefault()
         onMenu(e.clientX, e.clientY)
       }}
-      className={`rounded-2xl bg-surface p-4 ${selected ? 'ring-2 ring-accent' : ''}`}
+      className={`relative rounded-2xl bg-surface p-4 transition-colors hover:bg-surface-2 ${selected ? 'ring-2 ring-accent' : ''}`}
     >
       <div className="flex items-center gap-1">
-        {handle}
+        <span className="relative z-10 flex">{handle}</span>
         <h3 className="min-w-0 flex-1">
           <button
             type="button"
             onClick={onOpen}
             aria-current={selected ? 'true' : undefined}
-            className="block w-full truncate rounded-md text-left text-lg font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+            data-ripple-host="article"
+            className="block w-full truncate text-left text-lg font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-accent"
           >
             {day.name}
           </button>
@@ -44,7 +48,7 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
             const r = e.currentTarget.getBoundingClientRect()
             onMenu(r.right, r.bottom)
           }}
-          className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"
+          className="relative z-10 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-line/50"
         >
           <MoreHorizontal className="size-5" aria-hidden />
         </button>
@@ -54,7 +58,7 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
         type="button"
         onClick={onStart}
         aria-label={`Start ${day.name}`}
-        className="mt-3 h-12 w-full rounded-xl bg-accent font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="relative z-10 mt-3 h-12 w-full rounded-xl bg-accent font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Start Workout
       </button>

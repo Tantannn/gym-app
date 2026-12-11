@@ -26,10 +26,13 @@ export const unitToKg = (value: number, unit: WeightUnit): number => (unit === '
 export const isBarbell = (exerciseId: string | undefined): boolean =>
   exerciseId !== undefined && EXERCISE_LIBRARY.some((e) => e.id === exerciseId && e.equipment === 'barbell')
 
-/** Barbell exercises default to per-side entry; everything else to total. */
+/**
+ * Per side means plates on one side of a bar (total = 2 x side + bar), so only barbells offer it:
+ * on by default, the user's toggle overrides. Everything else is always the total.
+ */
 export const entryFor = (exerciseId: string | undefined, prefs: WeightPrefs): WeightEntry => {
-  if (!exerciseId) return 'total'
-  return (prefs.perSide[exerciseId] ?? isBarbell(exerciseId)) ? 'perSide' : 'total'
+  if (!exerciseId || !isBarbell(exerciseId)) return 'total'
+  return (prefs.perSide[exerciseId] ?? true) ? 'perSide' : 'total'
 }
 
 /**

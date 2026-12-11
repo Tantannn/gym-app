@@ -1,9 +1,10 @@
 import { Timer } from 'lucide-react'
 import { setCells, trackFor, trackHeaders } from '../../../progress/trackLogic'
-import type { RoutineExercise } from '../../../types'
+import { setLabels, type RoutineExercise } from '../../../types'
 import { entryFor } from '../../../weight/weightLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
+import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 // Fixed layout: a narrow Set column, the two value columns share the rest equally. Same in every card,
 // so tables line up whatever their headers say ("KG/SIDE" vs "KG").
@@ -25,6 +26,7 @@ const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) =
   const track = trackFor(exercise.exerciseId)
   const entry = entryFor(exercise.exerciseId, prefs)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
+  const labels = setLabels(exercise.sets)
   return (
     <li className="space-y-3 rounded-2xl bg-surface p-4">
       <ExerciseInfoButton exercise={exercise} withName />
@@ -57,8 +59,8 @@ const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) =
             return (
               // Routine sets have no ids: keyed by position, like the editor.
               <tr key={i} className={ROW}>
-                <th scope="row" className="font-medium text-muted">
-                  {i + 1}
+                <th scope="row" className={`font-medium ${SET_KIND_TEXT[s.kind] || 'text-muted'}`}>
+                  {labels[i]}
                 </th>
                 <td>{a}</td>
                 <td>{b}</td>

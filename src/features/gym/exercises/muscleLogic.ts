@@ -1,4 +1,4 @@
-import type { CustomExercise, ExerciseRef, WorkoutSet } from '../types'
+import { workingSets, type CustomExercise, type ExerciseRef, type WorkoutSet } from '../types'
 import { MUSCLE_GROUPS, REGION_GROUP, type BodyRegion, type MuscleGroup } from './bodyRegions'
 import { resolveExerciseMedia, type ExerciseMedia } from './exerciseMedia'
 
@@ -28,7 +28,7 @@ export const muscleDistribution = (exercises: readonly ExerciseWithSets[], custo
   const sets = new Map<BodyRegion, number>()
   const add = (r: BodyRegion, n: number) => sets.set(r, (sets.get(r) ?? 0) + n)
   for (const e of exercises) {
-    const n = e.sets.length
+    const n = workingSets(e.sets).length
     if (n === 0) continue
     const m = resolveExerciseMedia(e, customs)
     m.primary.forEach((r) => add(r, n))
@@ -40,16 +40,21 @@ export const muscleDistribution = (exercises: readonly ExerciseWithSets[], custo
     .sort((a, b) => b.share - a.share)
 }
 
-export const HEAT_LEVELS = 4
+/** Weekly sets per muscle where each shade starts; ~10–20/week is the common hypertrophy range. */
+export const HEAT_STEPS = [1, 5, 10, 15, 20] as const
+export const HEAT_LEVELS = HEAT_STEPS.length
 
 /**
- * Body-map shade per trained muscle, 1 (least) to HEAT_LEVELS (most), relative to the busiest muscle,
- * so the map reads the same for a light week and a heavy month. Untrained muscles are absent.
+ * Body-map shade per trained muscle, 1..HEAT_LEVELS, from its sets per week over the period, so a light
+ * week looks light. Periods under a week aren't scaled up. Untrained muscles are absent.
  */
-export const heatLevels = (shares: readonly MuscleShare[]): ReadonlyMap<BodyRegion, number> => {
-  const max = Math.max(0, ...shares.map((s) => s.sets))
-  if (max === 0) return new Map()
-  return new Map(shares.filter((s) => s.sets > 0).map((s) => [s.region, Math.max(1, Math.ceil((s.sets / max) * HEAT_LEVELS))]))
+export const heatLevels = (shares: readonly MuscleShare[], weeks: number): ReadonlyMap<BodyRegion, number> => {
+  const span = Math.max(1, weeks)
+  return new Map(
+    shares
+      .filter((s) => s.sets > 0)
+      .map((s) => [s.region, Math.max(1, HEAT_STEPS.filter((step) => s.sets / span >= step).length)]),
+  )
 }
 
 export type GroupSets = { readonly group: MuscleGroup; readonly sets: number }

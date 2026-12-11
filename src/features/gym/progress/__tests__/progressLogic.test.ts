@@ -6,7 +6,7 @@ const set = (weightKg: number | null, reps = 5): WorkoutSet => ({
   id: `s${weightKg}`,
   weightKg,
   reps,
-  durationSec: null, distanceM: null, isDone: true,
+  durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true,
 })
 
 type Ex = [name: string, kgs: (number | null)[], exerciseId?: string]

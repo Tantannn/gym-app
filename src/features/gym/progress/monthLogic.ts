@@ -1,5 +1,5 @@
 import { normalizeExerciseName } from '../exercises/exerciseLogic'
-import type { Workout } from '../types'
+import { workingSets, type Workout } from '../types'
 import { prSetIdsIn } from './prLogic'
 import { workoutVolume } from './progressLogic'
 
@@ -48,7 +48,7 @@ export type MonthReport = {
 
 export const TOP_EXERCISES = 3
 
-const doneSets = (w: Workout) => w.exercises.reduce((n, e) => n + e.sets.filter((s) => s.isDone).length, 0)
+const doneSets = (w: Workout) => w.exercises.reduce((n, e) => n + workingSets(e.sets).filter((s) => s.isDone).length, 0)
 
 /** `all` is the whole history: PRs are judged against every earlier workout, not just this month's. */
 const monthTotals = (all: readonly Workout[], month: readonly Workout[]): MonthTotals => ({
@@ -64,7 +64,7 @@ const topExercises = (month: readonly Workout[]): TopExercise[] => {
   for (const w of month)
     for (const e of w.exercises) {
       const key = normalizeExerciseName(e.name)
-      const sets = e.sets.filter((s) => s.isDone).length
+      const sets = workingSets(e.sets).filter((s) => s.isDone).length
       byName.set(key, { name: byName.get(key)?.name ?? e.name.trim(), sets: (byName.get(key)?.sets ?? 0) + sets })
     }
   return [...byName.values()]

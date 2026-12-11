@@ -1,6 +1,6 @@
 // Pure: what the ongoing workout notification says. No Capacitor here.
 import { formatSetSummary, type Track } from '../progress/trackLogic'
-import type { Rest, UpNext } from '../session/sessionLogic'
+import { setPosition, setPositionParts, type Rest, type UpNext } from '../session/sessionLogic'
 import { REST_STEP_SEC, type WorkoutSet } from '../types'
 import { displayWeight, type WeightEntry, type WeightPrefs } from '../weight/weightLogic'
 
@@ -59,12 +59,11 @@ export const workoutNotice = (
   rest: Rest | null,
   photoPath: string | null,
 ): WorkoutNotice => {
-  const setNo = next && `${next.setIndex + 1}`
-  const setCount = next && `${next.exercise.sets.length}`
+  const position = next && setPositionParts(next)
   const restFace = rest && {
     endsAt: rest.endsAt,
     totalSec: rest.totalSec,
-    body: next ? `Next: Set ${setNo} of ${setCount}${target ? ` (${target})` : ''}` : 'All sets done',
+    body: position ? `Next: ${position.label} ${position.n} of ${position.of}${target ? ` (${target})` : ''}` : 'All sets done',
     actions: REST_ACTIONS,
   }
   if (!next) {
@@ -72,7 +71,7 @@ export const workoutNotice = (
   }
   return {
     title: next.exercise.name,
-    body: `Set ${setNo}/${setCount}${target ? ` - ${target}` : ''}`,
+    body: `${setPosition(next)}${target ? ` - ${target}` : ''}`,
     actions: [COMPLETE_SET],
     photoPath,
     rest: restFace,

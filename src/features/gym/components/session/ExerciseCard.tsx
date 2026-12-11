@@ -2,7 +2,7 @@ import { Check, Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { previousLabel } from '../../session/sessionLogic'
-import type { WorkoutExercise, WorkoutSet } from '../../types'
+import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatSetSummary, trackFor, trackHeaders } from '../../progress/trackLogic'
 import { entryFor, isBarbell } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
@@ -44,6 +44,7 @@ export const ExerciseCard = ({
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
   const [platesOpen, setPlatesOpen] = useState(false)
   const barbell = track === 'weightReps' && isBarbell(id)
+  const labels = setLabels(exercise.sets)
   return (
   <section aria-label={exercise.name} className={CARD}>
     <ExerciseHeader
@@ -53,7 +54,7 @@ export const ExerciseCard = ({
       onRestChange={onRestChange}
       handle={handle}
       actions={actions}
-      perSide={id && track === 'weightReps' ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
+      perSide={id && barbell ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
     />
     <div className={`${SET_GRID} ${TABLE_HEAD}`}>
       <span aria-hidden>Set</span>
@@ -83,9 +84,10 @@ export const ExerciseCard = ({
           <SetRow
             key={set.id}
             index={i}
+            label={labels[i]}
             set={set}
             isPr={set.id === prSetId}
-            previous={previousLabel(lastSets, i, (s) => formatSetSummary(s, track, prefs.unit))}
+            previous={previousLabel(lastSets, exercise.sets, i, (s) => formatSetSummary(s, track, prefs.unit))}
             entry={entry}
             track={track}
             unit={prefs.unit}

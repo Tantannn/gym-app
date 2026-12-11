@@ -10,6 +10,7 @@ const set = (weightKg: number | null, reps: number | null): WorkoutSet => ({
   reps,
   durationSec: null,
   distanceM: null,
+  kind: 'normal',
   isDone: false,
 })
 
@@ -34,7 +35,7 @@ describe('workoutNotice', () => {
     sets: [{ ...set(32.5, 5), id: 's1', isDone: true }, set(32.5, 5), set(32.5, 5)],
   }
   const next = { exercise, set: exercise.sets[1], setIndex: 1 }
-  const rest = { exerciseName: 'Bench Press (Barbell)', endsAt: 300_000, totalSec: 300 }
+  const rest = { exerciseId: 'ex1', exerciseName: 'Bench Press (Barbell)', endsAt: 300_000, totalSec: 300 }
 
   it('names the set to do, with a Complete Set button', () => {
     const n = workoutNotice('Push', next, '32.5 kg × 5 reps', null, 'p.jpg')

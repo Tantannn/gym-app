@@ -16,7 +16,7 @@ const workout = (startedAt: string, dayId: string | null, kg: number, reps: numb
       exerciseId: 'bench',
       name: 'Bench',
       restSec: 90,
-      sets: [{ id: 's', weightKg: kg, reps, durationSec: null, distanceM: null, isDone: true }],
+      sets: [{ id: 's', weightKg: kg, reps, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }],
     },
   ],
 })

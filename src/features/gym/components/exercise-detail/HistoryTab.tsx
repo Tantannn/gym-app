@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { recordSetId } from '../../progress/prLogic'
 import { exerciseHistory } from '../../progress/recordsLogic'
 import { formatSetSummary, trackFor } from '../../progress/trackLogic'
-import type { ExerciseRef, Workout } from '../../types'
+import { setLabels, type ExerciseRef, type Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { WorkoutDetail } from '../history/WorkoutDetail'
+import { SET_KIND_TEXT } from '../exercise-card/styles'
 
 type Props = { readonly exercise: ExerciseRef; readonly workouts: readonly Workout[] }
 
@@ -41,11 +42,11 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
             <ol className="mt-3 space-y-1.5">
               {s.sets.map((set, i) => (
                 <li key={set.id} className="flex items-center gap-3 tabular-nums">
-                  <span className="flex size-7 items-center justify-center rounded-md bg-surface-2 text-sm font-semibold">
+                  <span className={`flex size-7 items-center justify-center rounded-md bg-surface-2 text-sm font-semibold ${SET_KIND_TEXT[set.kind]}`}>
                     {set.id === bestSetId ? (
                       <Trophy className="size-4 fill-current text-gold" aria-label="Personal record" />
                     ) : (
-                      i + 1
+                      setLabels(s.sets)[i]
                     )}
                   </span>
                   <span>{formatSetSummary(set, track, unit)}</span>

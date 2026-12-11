@@ -1,7 +1,8 @@
-import { GROUP_LABEL } from '../../../exercises/bodyRegions'
-import { groupSets, heatLevels } from '../../../exercises/muscleLogic'
+import { ChevronRight } from 'lucide-react'
+import { GROUP_LABEL, REGION_GROUP, REGION_LABEL } from '../../../exercises/bodyRegions'
+import { groupSets, heatLevels, type MuscleShare } from '../../../exercises/muscleLogic'
 import type { ExerciseRef, WorkoutSet } from '../../../types'
-import { HeatBodyMap } from '../../media/BodyMap'
+import { HeatBodyMap, HeatLegend } from '../../media/BodyMap'
 import { useMuscleDistribution } from '../../media/useWorkoutMuscles'
 import { MuscleRadar } from './MuscleRadar'
 
@@ -13,6 +14,8 @@ type Props = {
   readonly previous: Exercises | null
   /** "last 30 days", "October": names the dashed outline. */
   readonly previousLabel: string
+  /** Length of the period in weeks, for the per-week body-map shades. */
+  readonly weeks: number
 }
 
 const setsLabel = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
@@ -23,8 +26,11 @@ const Delta = ({ now, before }: { readonly now: number; readonly before: number 
   return <span className={d > 0 ? 'text-success' : 'text-danger'}>{d > 0 ? `▲${d}` : `▼${-d}`}</span>
 }
 
-/** Heat body map, radar of sets per group against the period before, and the same numbers as a list. */
-export const MuscleCompare = ({ current, previous, previousLabel }: Props) => {
+const setsOf = (shares: readonly MuscleShare[], region: MuscleShare['region']) =>
+  shares.find((s) => s.region === region)?.sets ?? 0
+
+/** Heat body map, radar of sets per group against the period before, and per-group lists that open to muscles. */
+export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props) => {
   const shares = useMuscleDistribution(current)
   const before = useMuscleDistribution(previous ?? [])
   const groups = groupSets(shares)
@@ -34,7 +40,8 @@ export const MuscleCompare = ({ current, previous, previousLabel }: Props) => {
 
   return (
     <div className="space-y-4">
-      <HeatBodyMap heat={heatLevels(shares)} />
+      <HeatBodyMap heat={heatLevels(shares, weeks)} />
+      <HeatLegend />
       <MuscleRadar current={groups} previous={beforeGroups} />
       {beforeGroups && (
         <p className="flex items-center justify-center gap-4 text-xs text-muted">
@@ -46,21 +53,44 @@ export const MuscleCompare = ({ current, previous, previousLabel }: Props) => {
           </span>
         </p>
       )}
-      <dl aria-label="Sets per muscle group" className="grid grid-cols-3 gap-2">
-        {groups.map((g, i) => (
-          <div key={g.group} className="rounded-lg bg-surface-2 px-2.5 py-2">
-            <dt className="text-xs text-muted">{GROUP_LABEL[g.group]}</dt>
-            <dd className="flex items-baseline justify-between gap-1 font-semibold tabular-nums">
-              {setsLabel(g.sets)}
-              {beforeGroups && (
-                <span className="text-xs font-medium">
-                  <Delta now={g.sets} before={beforeGroups[i].sets} />
-                </span>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <ul aria-label="Sets per muscle group" className="divide-y divide-line overflow-hidden rounded-lg bg-surface-2">
+        {groups.map((g, i) => {
+          const muscles = shares.filter((s) => REGION_GROUP[s.region] === g.group)
+          return (
+            <li key={g.group}>
+              <details className="group">
+                <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-line/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="size-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
+                  <span className="flex-1 font-medium">{GROUP_LABEL[g.group]}</span>
+                  <span className="font-semibold tabular-nums">{setsLabel(g.sets)}</span>
+                  {beforeGroups && (
+                    <span className="w-9 text-right text-xs font-medium">
+                      <Delta now={g.sets} before={beforeGroups[i].sets} />
+                    </span>
+                  )}
+                </summary>
+                {muscles.length === 0 ? (
+                  <p className="pb-2 pl-9 text-sm text-muted">Not trained</p>
+                ) : (
+                  <ul className="pb-2 pr-3 pl-9">
+                    {muscles.map((m) => (
+                      <li key={m.region} className="flex items-center gap-2 py-1 text-sm">
+                        <span className="flex-1 text-muted">{REGION_LABEL[m.region]}</span>
+                        <span className="tabular-nums">{setsLabel(m.sets)}</span>
+                        {beforeGroups && (
+                          <span className="w-9 text-right text-xs">
+                            <Delta now={m.sets} before={setsOf(before, m.region)} />
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

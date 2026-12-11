@@ -17,7 +17,7 @@ const defaultId: NewId = newId
 
 export type ExercisePick = { readonly exerciseId: string; readonly name: string }
 
-const EMPTY_SET: RoutineSet = { kg: null, reps: null, durationSec: null, distanceM: null }
+const EMPTY_SET: RoutineSet = { kg: null, reps: null, durationSec: null, distanceM: null, kind: 'normal' }
 
 /** Moves item at `index` by `delta`; out-of-range moves return the same array. */
 export const moveItem = <T,>(items: readonly T[], index: number, delta: number): T[] => {
@@ -88,6 +88,7 @@ export const fromWorkoutExercises = (exercises: readonly WorkoutExercise[], newI
               reps: s.reps,
               durationSec: s.durationSec,
               distanceM: s.distanceM,
+              kind: s.kind,
             })),
           },
         ],
@@ -113,6 +114,52 @@ export const daysWithRest = (
 export const exercisesNotInDay = (day: RoutineDay, exercises: readonly WorkoutExercise[]): WorkoutExercise[] =>
   exercises.filter((e) => !day.exercises.some((d) => matchesExercise(d, e)))
 
+export type DayAfterWorkout = {
+  readonly day: RoutineDay
+  /** Day exercises whose targets changed. */
+  readonly updated: readonly string[]
+  /** Exercises done in the workout that the day didn't have. */
+  readonly added: readonly string[]
+}
+
+const tickedTargets = (e: WorkoutExercise): RoutineSet[] =>
+  e.sets
+    .filter((s) => s.isDone)
+    .slice(0, MAX_SETS)
+    .map((s) => ({ kg: s.weightKg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM, kind: s.kind }))
+
+const sameSets = (a: readonly RoutineSet[], b: readonly RoutineSet[]) =>
+  a.length === b.length &&
+  a.every((s, i) => s.kg === b[i].kg && s.reps === b[i].reps && s.durationSec === b[i].durationSec && s.distanceM === b[i].distanceM && s.kind === b[i].kind)
+
+/**
+ * The day with what was actually done: ticked sets become the new targets (set count included) and
+ * exercises done but not in the day are appended. Exercises with no ticked set keep their targets.
+ * Null when nothing would change.
+ */
+export const dayAfterWorkout = (
+  day: RoutineDay,
+  exercises: readonly WorkoutExercise[],
+  newId = defaultId,
+): DayAfterWorkout | null => {
+  const updated: string[] = []
+  const nextExercises = day.exercises.map((d) => {
+    const done = exercises.find((e) => matchesExercise(d, e))
+    const sets = done ? tickedTargets(done) : []
+    if (sets.length === 0 || sameSets(sets, d.sets)) return d
+    updated.push(d.name)
+    return { ...d, sets }
+  })
+  const fresh = exercisesNotInDay(day, exercises).filter((e) => e.exerciseId !== undefined && e.sets.some((s) => s.isDone))
+  const appended = fresh.map((e) => ({ ...fromWorkoutExercises([e], newId)[0], sets: tickedTargets(e) }))
+  if (updated.length === 0 && appended.length === 0) return null
+  return {
+    day: { ...day, exercises: [...nextExercises, ...appended] },
+    updated,
+    added: appended.map((e) => e.name),
+  }
+}
+
 /** Swap which exercise this is; set targets and rest stay. */
 export const replaceRoutineExercise = (e: RoutineExercise, pick: ExercisePick): RoutineExercise => ({
   ...e,
@@ -122,7 +169,8 @@ export const replaceRoutineExercise = (e: RoutineExercise, pick: ExercisePick): 
 
 /** New set copies the previous one: the common case is straight sets. */
 export const addRoutineSet = (e: RoutineExercise): RoutineExercise =>
-  e.sets.length >= MAX_SETS ? e : { ...e, sets: [...e.sets, e.sets.at(-1) ?? EMPTY_SET] }
+  // Copies the last set's targets, but a new set is a working set even after a warm-up.
+  e.sets.length >= MAX_SETS ? e : { ...e, sets: [...e.sets, { ...(e.sets.at(-1) ?? EMPTY_SET), kind: 'normal' }] }
 
 export const removeRoutineSet = (e: RoutineExercise, index: number): RoutineExercise => ({
   ...e,
@@ -151,7 +199,7 @@ export const templateToRoutine = (t: LegacyTemplate, newId = defaultId): Routine
         exerciseId: findLibraryExercise(e.name)?.id ?? legacyExerciseId(e.name),
         name: e.name,
         restSec: e.restSec,
-        sets: Array.from({ length: e.sets }, () => ({ kg: e.targetKg, reps: e.targetReps, durationSec: null, distanceM: null })),
+        sets: Array.from({ length: e.sets }, () => ({ kg: e.targetKg, reps: e.targetReps, durationSec: null, distanceM: null, kind: 'normal' as const })),
       })),
     },
   ],

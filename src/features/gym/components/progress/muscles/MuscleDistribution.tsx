@@ -12,6 +12,9 @@ export const MuscleDistribution = ({ workouts }: { readonly workouts: readonly W
   const before = inPreviousRange(workouts, now, range)
   const { label } = TIME_RANGES[range]
   const period = range === 'all' ? 'in total' : `in the last ${label}`
+  const { days } = TIME_RANGES[range]
+  const firstMs = Math.min(now.getTime(), ...recent.map((w) => Date.parse(w.startedAt)))
+  const weeks = (days ?? (now.getTime() - firstMs) / 86_400_000) / 7
 
   return (
     <section aria-labelledby="muscle-distribution-heading" className="space-y-3 py-2">
@@ -28,6 +31,7 @@ export const MuscleDistribution = ({ workouts }: { readonly workouts: readonly W
           current={recent.flatMap((w) => w.exercises)}
           previous={before && before.flatMap((w) => w.exercises)}
           previousLabel={`Previous ${label}`}
+          weeks={weeks}
         />
       </div>
     </section>

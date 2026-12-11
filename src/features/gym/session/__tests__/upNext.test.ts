@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { setPosition, upNext } from '../sessionLogic'
 import type { ActiveSession, WorkoutExercise } from '../../types'
 
-const set = (id: string, isDone: boolean) => ({ id, weightKg: 60, reps: 5, durationSec: null, distanceM: null, isDone })
+const set = (id: string, isDone: boolean) => ({ id, weightKg: 60, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone })
 const ex = (id: string, sets: WorkoutExercise['sets']): WorkoutExercise => ({ id, exerciseId: id, name: id, restSec: 90, sets })
 const session = (exercises: WorkoutExercise[]): ActiveSession => ({
   id: 's',

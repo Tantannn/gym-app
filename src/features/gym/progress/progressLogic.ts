@@ -1,6 +1,6 @@
 import { matchesExercise, normalizeExerciseName } from '../exercises/exerciseLogic'
 import type { SetValues, Track } from './trackLogic'
-import type { ExerciseRef, Workout } from '../types'
+import { workingSets, type ExerciseRef, type Workout } from '../types'
 
 export type ExerciseOption = ExerciseRef & { readonly key: string }
 
@@ -96,7 +96,7 @@ export const exerciseSeries = (
 ): SeriesPoint[] =>
   workouts
     .flatMap((w) => {
-      const sets = w.exercises.filter((e) => matchesExercise(e, ref)).flatMap((e) => e.sets)
+      const sets = w.exercises.filter((e) => matchesExercise(e, ref)).flatMap((e) => workingSets(e.sets))
       const value = sets.length ? metricValue(metric, sets) : 0
       return value > 0 ? [{ time: Date.parse(w.startedAt), value }] : []
     })
@@ -117,9 +117,9 @@ export const weekStart = (d: Date): Date => {
   return s
 }
 
-/** Sum of kg × reps over every set given (callers decide whether undone sets count). */
+/** Sum of kg × reps over working sets (callers decide whether undone sets count). */
 export const workoutVolume = (w: Pick<Workout, 'exercises'>) =>
-  sum(w.exercises.flatMap((e) => e.sets.map((s) => (s.weightKg ?? 0) * (s.reps ?? 0))))
+  sum(w.exercises.flatMap((e) => workingSets(e.sets).map((s) => (s.weightKg ?? 0) * (s.reps ?? 0))))
 
 /** The last `weeks` weeks ending with the current one, oldest first; empty weeks included. */
 export const weeklyTotals = (workouts: readonly Workout[], now: Date, weeks = 12): WeekTotals[] => {
@@ -157,7 +157,7 @@ const dayMetricValue = (metric: DayMetric, w: Workout): number => {
     case 'volume':
       return workoutVolume(w)
     case 'reps':
-      return sum(w.exercises.flatMap((e) => e.sets.map((s) => s.reps ?? 0)))
+      return sum(w.exercises.flatMap((e) => workingSets(e.sets).map((s) => s.reps ?? 0)))
     case 'duration':
       return w.durationSec
   }

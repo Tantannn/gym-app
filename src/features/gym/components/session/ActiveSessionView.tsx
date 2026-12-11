@@ -5,8 +5,8 @@ import { prSetFor } from '../../progress/prLogic'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm } from '@/ui'
-import { setActiveSession } from '../../session/activeSessionStore'
+import { askConfirm, showUndo } from '@/ui'
+import { getActiveSession, setActiveSession } from '../../session/activeSessionStore'
 import { saveWorkout, updateRoutine } from '../../data/gymRepo'
 import {
   addExercises,
@@ -16,6 +16,7 @@ import {
   formatDuration,
   lastPerformance,
   removeExercise,
+  insertSet,
   removeSet,
   sessionStats,
   reorderSessionExercises,
@@ -23,7 +24,7 @@ import {
   setRestSec,
   updateSet,
 } from '../../session/sessionLogic'
-import { adjustRestBy, focusExercise, resetRestTimer, skipRest, startRestAfterTick, useRestTimer } from '../../session/restTimer'
+import { adjustRestBy, focusExercise, resetRestTimer, skipRest, startRestAfterTick, syncRestWithSession, useRestTimer } from '../../session/restTimer'
 import type { ActiveSession, Workout, WorkoutExercise, WorkoutSet } from '../../types'
 import { daysWithRest, moveItem } from '../../routines/routineLogic'
 import { useRoutines } from '../../data/useGymData'
@@ -62,7 +63,11 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const elapsedSec = Math.max(0, Math.floor((now - new Date(session.startedAt).getTime()) / 1000))
   const stats = sessionStats(session)
   const muscles = useCombinedMedia(session.exercises)
-  const update = (next: ActiveSession) => setActiveSession(uid, next)
+  // Every workout change goes through here, so the running rest always matches the workout.
+  const update = (next: ActiveSession) => {
+    setActiveSession(uid, next)
+    syncRestWithSession(next)
+  }
 
   const prFor = (ex: WorkoutExercise) => prSetFor(history, ex)
 
@@ -194,7 +199,17 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
               onSetChange={(setId, patch) => changeSet(ex, setId, patch)}
               onRestChange={(sec) => changeRestSec(ex, sec)}
               onAddSet={() => update(addSet(session, ex.id))}
-              onRemoveSet={(setId) => update(removeSet(session, ex.id, setId))}
+              onRemoveSet={(setId) => {
+                const index = ex.sets.findIndex((s) => s.id === setId)
+                const removed = ex.sets[index]
+                update(removeSet(session, ex.id, setId))
+                if (!removed) return
+                showUndo(`Set ${index + 1} deleted`, () => {
+                  // Restore into the latest workout, not this render's copy.
+                  const latest = getActiveSession(uid)
+                  if (latest) update(insertSet(latest, ex.id, index, removed))
+                })
+              }}
             />
           )}
         />

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Workout } from '../../types'
 import { changeVs, monthKey, monthReport, MONTH_KEY_PATTERN, shiftMonth } from '../monthLogic'
 
-const set = (id: string, weightKg: number, isDone = true) => ({ id, weightKg, reps: 5, durationSec: null, distanceM: null, isDone })
+const set = (id: string, weightKg: number, isDone = true) => ({ id, weightKg, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone })
 
 const w = (startedAt: string, name: string, sets: ReturnType<typeof set>[]): Workout => ({
   id: startedAt,

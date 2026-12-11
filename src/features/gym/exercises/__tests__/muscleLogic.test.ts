@@ -3,7 +3,7 @@ import { combinedMedia, groupSets, heatLevels, muscleDistribution } from '../mus
 import type { WorkoutSet } from '../../types'
 
 const sets = (n: number): WorkoutSet[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, weightKg: 60, reps: 5, durationSec: null, distanceM: null, isDone: true }))
+  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, weightKg: 60, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }))
 
 // From the dataset: bench = chest (+ front delts, triceps); air squat = quads (+ glutes, hamstrings).
 const bench = { exerciseId: 'bench-press-barbell', name: 'Bench Press (Barbell)' }
@@ -48,19 +48,24 @@ describe('groupSets', () => {
 })
 
 describe('heatLevels', () => {
-  it('shades relative to the busiest muscle, least trained still visible', () => {
-    const levels = heatLevels([
+  it('shades by sets per week: a light week looks light, least trained still visible', () => {
+    const shares = [
       { region: 'chest', sets: 12, share: 0.6 },
       { region: 'triceps', sets: 6, share: 0.3 },
       { region: 'abs', sets: 0.5, share: 0.1 },
-    ])
-    expect(levels.get('chest')).toBe(4)
-    expect(levels.get('triceps')).toBe(2)
-    expect(levels.get('abs')).toBe(1)
-    expect(levels.has('biceps')).toBe(false)
+    ] as const
+    const week = heatLevels(shares, 1)
+    expect(week.get('chest')).toBe(3) // 12/week: 10–14
+    expect(week.get('triceps')).toBe(2) // 6/week: 5–9
+    expect(week.get('abs')).toBe(1)
+    expect(week.has('biceps')).toBe(false)
+    // Same sets over 4 weeks is only 3/week for chest.
+    expect(heatLevels(shares, 4).get('chest')).toBe(1)
+    // Under a week isn't scaled up.
+    expect(heatLevels(shares, 0.5).get('chest')).toBe(3)
   })
 
   it('is empty with no work', () => {
-    expect(heatLevels([]).size).toBe(0)
+    expect(heatLevels([], 1).size).toBe(0)
   })
 })

@@ -3,7 +3,7 @@ import { adjustRest, restFraction, restRemainingSec, startRest } from '../sessio
 
 describe('adjustRest after the rest is over', () => {
   // 60s rest started at 0, so it ended at 60s; +15 tapped 14s later.
-  const rest = startRest('Bench', 60, 0)
+  const rest = startRest('ex1', 'Bench', 60, 0)
 
   it('+15s gives a full 15s from now, not what is left after the overrun', () => {
     const later = adjustRest(rest, 15, 74_000)

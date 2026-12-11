@@ -8,13 +8,14 @@ import { workoutVolume } from '../../progress/progressLogic'
 import { prSetIdsIn } from '../../progress/prLogic'
 import { formatSetSummary, trackFor } from '../../progress/trackLogic'
 import { formatWorkoutTime } from '../../session/sessionLogic'
-import type { Workout } from '../../types'
+import { setLabels, workingSets, type Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { formatMetric } from '../progress/formatMetric'
 import { FullScreenLayer } from '../shell/FullScreenLayer'
 import { MuscleSplit } from '../media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
+import { SET_KIND_TEXT } from '../exercise-card/styles'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -56,7 +57,7 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
   const uid = useUid()
   const { unit } = useWeightPrefs()
   const prIds = prSetIdsIn(history, w)
-  const setCount = w.exercises.reduce((n, e) => n + e.sets.length, 0)
+  const setCount = w.exercises.reduce((n, e) => n + workingSets(e.sets).length, 0)
 
   const remove = async () => {
     const ok = await askConfirm({ title: `Delete "${w.name}"?`, message: 'It will be removed from your history.', confirmLabel: 'Delete Workout', tone: 'danger' })
@@ -98,8 +99,8 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
                 <ol className="space-y-1">
                   {e.sets.map((s, i) => (
                     <li key={s.id} className="flex items-center gap-3 rounded-lg px-1 py-1 tabular-nums odd:bg-surface">
-                      <span className="flex size-8 items-center justify-center font-semibold">
-                        {prIds.has(s.id) ? <Trophy className="size-5 fill-current text-gold" aria-label="Personal record" /> : i + 1}
+                      <span className={`flex size-8 items-center justify-center font-semibold ${SET_KIND_TEXT[s.kind]}`}>
+                        {prIds.has(s.id) ? <Trophy className="size-5 fill-current text-gold" aria-label="Personal record" /> : setLabels(e.sets)[i]}
                       </span>
                       <span>{formatSetSummary(s, track, unit)}</span>
                     </li>

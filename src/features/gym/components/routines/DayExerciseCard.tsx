@@ -2,16 +2,17 @@ import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { addRoutineSet, patchRoutineSet, removeRoutineSet } from '../../routines/routineLogic'
 import { trackFor, trackHeaders } from '../../progress/trackLogic'
-import { MAX_SETS, type RoutineExercise } from '../../types'
-import { entryFor } from '../../weight/weightLogic'
+import { MAX_SETS, setLabels, type RoutineExercise } from '../../types'
+import { entryFor, isBarbell } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
 import { SetFields } from '../exercise-card/set-inputs/SetFields'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
 import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
 import { PerSideTotal } from '../exercise-card/set-inputs/PerSideTotal'
-import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, SET_BADGE, TABLE_HEAD } from '../exercise-card/styles'
-import { SwipeToDelete } from '../exercise-card/SwipeToDelete'
+import { SetBadge } from '../exercise-card/SetBadge'
+import { SwipeReveal } from '../exercise-card/SwipeReveal'
+import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, TABLE_HEAD } from '../exercise-card/styles'
 
 type Props = {
   readonly exercise: RoutineExercise
@@ -20,14 +21,14 @@ type Props = {
   readonly onChange: (next: RoutineExercise) => void
 }
 
-const GRID =
-  'grid grid-cols-[2.25rem_5rem_5rem_minmax(0,1fr)_1.75rem] items-center gap-2 sm:grid-cols-[2.25rem_5.5rem_5.5rem_minmax(0,1fr)_1.75rem]'
+const GRID = 'grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2rem] items-center gap-3 sm:gap-4'
 
 export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Props) => {
   const prefs = useWeightPrefs()
   const entry = entryFor(ex.exerciseId, prefs)
   const track = trackFor(ex.exerciseId)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
+  const labels = setLabels(ex.sets)
   return (
   <section aria-label={ex.name} className={CARD}>
     <ExerciseHeader
@@ -38,7 +39,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       handle={handle}
       actions={actions}
       perSide={
-        track === 'weightReps'
+        track === 'weightReps' && isBarbell(ex.exerciseId)
           ? { on: entry === 'perSide', onToggle: () => togglePerSide(ex.exerciseId, entry === 'perSide') }
           : undefined
       }
@@ -48,16 +49,15 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       <span>{colA}</span>
       <span>{colB}</span>
       <span />
-      <span />
     </div>
     <ol>
       {/* Routine sets have no ids, so rows are keyed by position. */}
       <AnimatePresence initial={false}>
         {ex.sets.map((s, i) => (
           <motion.li key={i} {...ROW_MOTION} className="group">
-            <SwipeToDelete onDelete={() => onChange(removeRoutineSet(ex, i))}>
+            <SwipeReveal onDelete={() => onChange(removeRoutineSet(ex, i))}>
               <div className={`${GRID} py-1`}>
-                <span className={SET_BADGE}>{i + 1}</span>
+                <SetBadge label={labels[i]} kind={s.kind} position={i + 1} onKindChange={(kind) => onChange(patchRoutineSet(ex, i, { kind }))} onRemove={() => onChange(removeRoutineSet(ex, i))} />
                 <SetFields
                   track={track}
                   entry={entry}
@@ -68,7 +68,6 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                     onChange(patchRoutineSet(ex, i, weightKg === undefined ? rest : { ...rest, kg: weightKg }))
                   }
                 />
-                <span />
                 <button
                   type="button"
                   onClick={() => onChange(removeRoutineSet(ex, i))}
@@ -83,7 +82,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                   <PerSideTotal totalKg={s.kg} column="col-start-2" />
                 </div>
               )}
-            </SwipeToDelete>
+            </SwipeReveal>
           </motion.li>
         ))}
       </AnimatePresence>

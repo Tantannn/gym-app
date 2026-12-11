@@ -1,11 +1,21 @@
 import { Flame } from 'lucide-react'
-import { flameTier, nextFlameTier, weekStreak, type StreakStatus, type WeekStreak } from '../../../progress/calendarLogic'
+import { useEffect, useRef } from 'react'
+import {
+  flameTier,
+  nextFlameTier,
+  weekRangeLabel,
+  weeksSinceFirst,
+  weekStreak,
+  type StreakStatus,
+  type WeekStreak,
+} from '../../../progress/calendarLogic'
 import { weeklyTotals } from '../../../progress/progressLogic'
 import type { Workout } from '../../../types'
 import { TIER_LOOK } from './flameLook'
 import { StreakFlame } from './StreakFlame'
 
-const WEEKS_SHOWN = 8
+/** Weeks visible at once; older ones are a swipe away. */
+const WEEKS_VISIBLE = 8
 
 const daysLeftInWeek = (now: Date) => 7 - ((now.getDay() + 6) % 7)
 
@@ -18,16 +28,21 @@ const MESSAGE = {
   none: () => 'Work out this week to light a new streak.',
 } as const satisfies Record<StreakStatus, (s: WeekStreak, now: Date) => string>
 
-const weekLabel = (time: number) => new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'numeric' })
-
-/** Duolingo-style streak in weeks: flame, count, and the last 8 weeks as flames or gaps. */
+/** Duolingo-style streak in weeks: flame, count, and every week since the first workout (swipe for older). */
 export const StreakCard = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
+  const stripRef = useRef<HTMLOListElement>(null)
   const now = new Date()
   const streak = weekStreak(workouts, now)
-  const weeks = weeklyTotals(workouts, now, WEEKS_SHOWN)
+  const weeks = weeklyTotals(workouts, now, weeksSinceFirst(workouts, now, WEEKS_VISIBLE))
   const tier = flameTier(streak.current)
   const next = nextFlameTier(streak.current)
   const look = TIER_LOOK[tier.tier]
+
+  // Open at "Now" (the right end) whenever the number of weeks changes.
+  useEffect(() => {
+    const strip = stripRef.current
+    if (strip) strip.scrollLeft = strip.scrollWidth
+  }, [weeks.length])
 
   return (
     <div className="rounded-xl bg-surface p-4">
@@ -52,15 +67,20 @@ export const StreakCard = ({ workouts }: { readonly workouts: readonly Workout[]
         {streak.current > 0 && next && ` ${next.label} at ${next.minWeeks} weeks: ${next.minWeeks - streak.current} to go.`}
       </p>
 
-      <ol aria-label={`Last ${WEEKS_SHOWN} weeks`} className="mt-4 grid grid-cols-8 gap-1">
+      <ol
+        ref={stripRef}
+        aria-label={`Weekly streak, ${weeks.length} weeks`}
+        className="mt-4 grid snap-x snap-mandatory auto-cols-[12.5%] grid-flow-col overflow-x-auto pb-1 [scrollbar-width:thin]"
+      >
         {weeks.map((w, i) => {
           const current = i === weeks.length - 1
           const trained = w.workouts > 0
+          const label = weekRangeLabel(w.time)
           return (
             <li
               key={w.time}
               aria-label={`Week of ${new Date(w.time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${trained ? 'trained' : 'missed'}`}
-              className="flex flex-col items-center gap-1"
+              className="flex snap-end flex-col items-center gap-1"
             >
               <span
                 aria-hidden
@@ -70,8 +90,10 @@ export const StreakCard = ({ workouts }: { readonly workouts: readonly Workout[]
               >
                 {trained && <Flame className="size-5 fill-fire text-fire" strokeWidth={1.5} />}
               </span>
-              <span aria-hidden className={`text-[10px] tabular-nums ${current ? 'font-semibold text-fg' : 'text-muted'}`}>
-                {current ? 'Now' : weekLabel(w.time)}
+              <span aria-hidden className={`text-center text-[10px] leading-tight whitespace-nowrap tabular-nums ${current ? 'font-semibold text-fg' : 'text-muted'}`}>
+                {current ? 'Now' : label.days}
+                <br />
+                {current ? `${label.days} ${label.months}` : label.months}
               </span>
             </li>
           )

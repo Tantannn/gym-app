@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm } from '@/ui'
+import { askConfirm, dismissUndo, showUndo } from '@/ui'
 import { deleteWorkout, saveWorkout } from '../../data/gymRepo'
 import { prSetFor } from '../../progress/prLogic'
 import { moveItem } from '../../routines/routineLogic'
@@ -12,6 +12,7 @@ import {
   cleanEditedWorkout,
   lastPerformance,
   removeExercise,
+  insertSet,
   removeSet,
   reorderSessionExercises,
   replaceSessionExercise,
@@ -66,6 +67,8 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
   }
 
   useBackHandler(() => void cancel())
+  // An undo can't reach this draft once the editor is gone.
+  useEffect(() => () => dismissUndo(), [])
 
   return (
     <div className="flex min-h-full flex-col">
@@ -106,7 +109,12 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
               onSetChange={(setId, patch) => setDraft(updateSet(draft, ex.id, setId, patch))}
               onRestChange={(sec) => setDraft(setRestSec(draft, ex.id, sec))}
               onAddSet={() => setDraft(addSet(draft, ex.id))}
-              onRemoveSet={(setId) => setDraft(removeSet(draft, ex.id, setId))}
+              onRemoveSet={(setId) => {
+                const index = ex.sets.findIndex((s) => s.id === setId)
+                const removed = ex.sets[index]
+                setDraft(removeSet(draft, ex.id, setId))
+                if (removed) showUndo(`Set ${index + 1} deleted`, () => setDraft((d) => insertSet(d, ex.id, index, removed)))
+              }}
             />
           )}
         />

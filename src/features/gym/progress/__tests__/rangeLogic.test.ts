@@ -10,7 +10,7 @@ const w = (startedAt: string, durationSec = 600): Workout => ({
   startedAt,
   finishedAt: startedAt,
   durationSec,
-  exercises: [{ id: 'e', name: 'Bench', restSec: 90, sets: [{ id: 's', weightKg: 100, reps: 5, durationSec: null, distanceM: null, isDone: true }] }],
+  exercises: [{ id: 'e', name: 'Bench', restSec: 90, sets: [{ id: 's', weightKg: 100, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }] }],
 })
 
 const now = new Date('2026-12-09T12:00:00') // Wednesday

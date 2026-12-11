@@ -1,6 +1,9 @@
 import { createRoutine, updateRoutine } from '../../data/gymRepo'
-import { exercisesNotInDay, fromWorkoutExercises, newDay, patchDay } from '../../routines/routineLogic'
+import { dayAfterWorkout, fromWorkoutExercises, newDay, patchDay } from '../../routines/routineLogic'
 import type { ActiveSession, Routine } from '../../types'
+
+const listNames = (names: readonly string[]) =>
+  names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
 
 export type RoutineSaveOffer = {
   readonly title: string
@@ -10,8 +13,8 @@ export type RoutineSaveOffer = {
 }
 
 /**
- * What Finish should offer, if anything. Routine workout: append exercises the day didn't have.
- * Empty workout: save it as a new routine. Sets as they stand become the targets.
+ * What Finish should offer, if anything. Routine workout: ticked sets become the day's targets and
+ * exercises the day didn't have are appended. Empty workout: save it as a new routine.
  */
 export const routineSaveOffer = (
   uid: string,
@@ -37,16 +40,16 @@ export const routineSaveOffer = (
   const day = routine?.days.find((d) => d.id === session.dayId)
   if (!routine || !day) return null
 
-  const added = exercisesNotInDay(day, session.exercises)
-  if (added.length === 0) return null
-  const names = added.map((e) => e.name).join(', ')
+  const next = dayAfterWorkout(day, session.exercises)
+  if (!next) return null
+  const parts = [
+    next.updated.length > 0 && `Set ${listNames(next.updated)} to today's weights and reps.`,
+    next.added.length > 0 && `Add ${listNames(next.added)}.`,
+  ].filter(Boolean)
   return {
-    title: 'Update routine?',
-    question: `Add ${names} to ${routine.name} · ${day.name}?`,
+    title: `Update ${routine.name} · ${day.name}?`,
+    question: parts.join(' '),
     confirmLabel: 'Update Routine',
-    apply: () =>
-      updateRoutine(uid, routine.id, {
-        days: patchDay(routine.days, day.id, { exercises: [...day.exercises, ...fromWorkoutExercises(added)] }),
-      }),
+    apply: () => updateRoutine(uid, routine.id, { days: patchDay(routine.days, day.id, { exercises: next.day.exercises }) }),
   }
 }

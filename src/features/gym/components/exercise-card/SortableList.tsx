@@ -7,11 +7,11 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /** The rendered drag handle button; the item places it where it wants. */
 export type DragHandle = ReactNode
@@ -48,17 +48,28 @@ export const SortableList = <T extends Item,>({
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
+  // Order shown from the drop until new `items` arrive. Firestore-backed lists get the new order a few
+  // frames later; without this they'd snap back to the old order, then jump. The next items (the write,
+  // or its rollback) always win.
+  const [dropped, setDropped] = useState<{ readonly base: readonly T[]; readonly order: readonly T[] } | null>(null)
+  if (dropped && dropped.base !== items) setDropped(null)
+  const shown = dropped && dropped.base === items ? dropped.order : items
+
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={({ active, over }) => {
-        if (over && active.id !== over.id) onReorder(String(active.id), String(over.id))
+        if (!over || active.id === over.id) return
+        const from = items.findIndex((i) => i.id === active.id)
+        const to = items.findIndex((i) => i.id === over.id)
+        setDropped({ base: items, order: arrayMove([...items], from, to) })
+        onReorder(String(active.id), String(over.id))
       }}
     >
-      <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext items={shown.map((i) => i.id)} strategy={verticalListSortingStrategy}>
         <ol aria-label={label} className={className}>
-          {items.map((item, i) => (
+          {shown.map((item, i) => (
             <SortableRow key={item.id} id={item.id} name={item.name} animation={animation}>
               {(handle) => renderItem(item, i, handle)}
             </SortableRow>
@@ -98,9 +109,10 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={isDragging ? 'relative z-10 rounded-xl opacity-90 shadow-lg' : undefined}
     >
-      {/* dnd-kit owns the li transform; Motion animates mount and size changes on the inner box only. */}
+      {/* dnd-kit owns the li transform. No Motion `layout` here: it fought dnd-kit's transforms and made
+          drops jump; rows already animate their own height, so the card still grows smoothly. */}
       {animation === 'cards' ? (
-        <motion.div layout={transform ? false : 'size'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           {children(handle)}
         </motion.div>
       ) : (
