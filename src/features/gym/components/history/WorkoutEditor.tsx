@@ -18,11 +18,13 @@ import {
   replaceSessionExercise,
   setRestSec,
   updateSet,
+  withDuration,
 } from '../../session/sessionLogic'
 import type { Workout, WorkoutExercise } from '../../types'
 import { SortableList } from '../exercise-card/SortableList'
 import { ExercisePicker } from '../picker/ExercisePicker'
 import { ExerciseCard } from '../session/ExerciseCard'
+import { DurationField } from './DurationField'
 
 type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: WorkoutExercise }
 
@@ -89,12 +91,14 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
           aria-label="Workout name"
           className="h-12 w-full rounded-xl bg-surface px-4 text-lg font-semibold outline-none focus:ring-2 focus:ring-accent"
         />
+        <DurationField durationSec={draft.durationSec} onChange={(sec) => setDraft((d) => withDuration(d, sec))} />
         <SortableList
           items={draft.exercises}
           label="Workout exercises"
           onReorder={(activeId, overId) => setDraft(reorderSessionExercises(draft, activeId, overId))}
           renderItem={(ex, i, handle) => (
             <ExerciseCard
+              mode="history"
               exercise={ex}
               lastSets={lastPerformance(earlier, ex)}
               prSetId={prSetFor(earlier, ex)?.setId ?? null}

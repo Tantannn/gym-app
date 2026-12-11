@@ -1,5 +1,7 @@
 import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
+import { BarChip } from './BarChip'
+import type { BarProps } from './barProps'
 import { RestChip } from './RestChip'
 import { CHIP } from '../styles'
 import type { DragHandle } from '../SortableList'
@@ -14,9 +16,11 @@ type Props = {
   readonly actions: ExerciseMenuActions
   /** Shown for exercises with an id; toggles per-side weight entry. */
   readonly perSide?: { readonly on: boolean; readonly onToggle: () => void }
+  /** Barbells only: this exercise's bar weight. */
+  readonly bar?: BarProps
 }
 
-export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide }: Props) => (
+export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar }: Props) => (
   <header className="space-y-3">
     <div className="flex items-center gap-2">
       {handle}
@@ -32,12 +36,13 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
           type="button"
           aria-pressed={perSide.on}
           onClick={perSide.onToggle}
-          title="Enter weight for one side of the bar; the bar and other side are added"
+          title="Enter one side (one plate side, or one dumbbell); the total is worked out for you"
           className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''}`}
         >
           Per side
         </button>
       )}
+      {bar && <BarChip name={name} {...bar} />}
     </div>
   </header>
 )

@@ -23,6 +23,8 @@ export const MAX_SETS = 20
 export const MAX_REST_SEC = 600
 export const DEFAULT_REST_SEC = 90
 export const REST_STEP_SEC = 15
+/** Longest workout duration you can type in when editing history. */
+export const MAX_WORKOUT_SEC = 24 * 3600 - 60
 
 const restSecSchema = z.number().int().min(0).max(MAX_REST_SEC).default(DEFAULT_REST_SEC)
 const kgSchema = z.number().min(0).max(MAX_WEIGHT_KG).nullable()

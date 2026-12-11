@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { setCells } from '../trackLogic'
 import type { WeightPrefs } from '../../weight/weightLogic'
 
-const prefs: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, platesOff: { kg: [], lb: [] } }
+const prefs: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false,
+  barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
 const values = { weightKg: 85, reps: 5, durationSec: null, distanceM: null }
 
 describe('setCells', () => {

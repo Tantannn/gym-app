@@ -4,16 +4,18 @@ import { useState } from 'react'
 import { previousLabel } from '../../session/sessionLogic'
 import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatSetSummary, trackFor, trackHeaders } from '../../progress/trackLogic'
-import { entryFor, isBarbell } from '../../weight/weightLogic'
+import { entryFor, hasPerSide, isBarbell } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
+import { barProps } from '../exercise-card/header/barProps'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
 import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
-import { ADD_SET_BTN, CARD, TABLE_HEAD } from '../exercise-card/styles'
+import { ADD_SET_BTN, CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../exercise-card/styles'
 import { PlateCalculator } from '../plates/PlateCalculator'
-import { SET_GRID, SetRow } from './SetRow'
+import { SetRow } from './SetRow'
 
 type Props = {
+  readonly mode: SetRowMode
   readonly exercise: WorkoutExercise
   readonly lastSets: readonly WorkoutSet[] | null
   /** Ticked set that beats this exercise's best estimated 1RM. */
@@ -27,6 +29,7 @@ type Props = {
 }
 
 export const ExerciseCard = ({
+  mode,
   exercise,
   lastSets,
   prSetId,
@@ -44,6 +47,7 @@ export const ExerciseCard = ({
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
   const [platesOpen, setPlatesOpen] = useState(false)
   const barbell = track === 'weightReps' && isBarbell(id)
+  const sided = track === 'weightReps' && hasPerSide(id)
   const labels = setLabels(exercise.sets)
   return (
   <section aria-label={exercise.name} className={CARD}>
@@ -54,9 +58,10 @@ export const ExerciseCard = ({
       onRestChange={onRestChange}
       handle={handle}
       actions={actions}
-      perSide={id && barbell ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
+      perSide={id && sided ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
+      bar={id && barbell ? barProps(id, prefs) : undefined}
     />
-    <div className={`${SET_GRID} ${TABLE_HEAD}`}>
+    <div className={`${SET_GRID[mode]} ${TABLE_HEAD}`}>
       <span aria-hidden>Set</span>
       <span aria-hidden>Previous</span>
       {barbell ? (
@@ -73,9 +78,11 @@ export const ExerciseCard = ({
         <span aria-hidden>{colA}</span>
       )}
       <span aria-hidden>{colB}</span>
-      <span aria-hidden className="flex justify-center">
-        <Check className="size-4" aria-hidden />
-      </span>
+      {mode === 'live' && (
+        <span aria-hidden className="flex justify-center">
+          <Check className="size-4" aria-hidden />
+        </span>
+      )}
       <span aria-hidden />
     </div>
     <ul>
@@ -83,6 +90,9 @@ export const ExerciseCard = ({
         {exercise.sets.map((set, i) => (
           <SetRow
             key={set.id}
+            mode={mode}
+            exerciseId={id}
+            sided={sided}
             index={i}
             label={labels[i]}
             set={set}
@@ -100,8 +110,8 @@ export const ExerciseCard = ({
     <button type="button" onClick={onAddSet} className={ADD_SET_BTN}>
       <Plus className="size-5" aria-hidden /> Add Set
     </button>
-    {barbell && (
-      <PlateCalculator exerciseName={exercise.name} sets={exercise.sets} open={platesOpen} onOpenChange={setPlatesOpen} />
+    {barbell && id && (
+      <PlateCalculator exerciseName={exercise.name} exerciseId={id} sets={exercise.sets} open={platesOpen} onOpenChange={setPlatesOpen} />
     )}
   </section>
   )

@@ -11,6 +11,7 @@ const prefsSchema = z.object({
   perSide: z.record(z.string(), z.boolean()).catch({}),
   perSideForNew: z.boolean().catch(false),
   // Added later: default so older saved prefs still parse.
+  barKgByExercise: z.record(z.string(), z.number().min(0).max(100)).catch({}),
   platesOff: z.object({ kg: z.array(z.number()), lb: z.array(z.number()) }).catch({ kg: [], lb: [] }),
 })
 
@@ -19,6 +20,7 @@ const DEFAULTS: WeightPrefs = {
   barKg: DEFAULT_BAR_KG,
   perSide: {},
   perSideForNew: false,
+  barKgByExercise: {},
   platesOff: { kg: [], lb: [] },
 }
 
@@ -47,6 +49,12 @@ export const setWeightPrefs = (patch: Partial<WeightPrefs>): void => {
 /** Also remembered as the choice for exercises added later. */
 export const togglePerSide = (exerciseId: string, isPerSide: boolean): void =>
   setWeightPrefs({ perSide: { ...current.perSide, [exerciseId]: !isPerSide }, perSideForNew: !isPerSide })
+
+/** One exercise's bar; null = follow the default again. */
+export const setExerciseBar = (exerciseId: string, barKg: number | null): void => {
+  const rest = Object.fromEntries(Object.entries(current.barKgByExercise).filter(([id]) => id !== exerciseId))
+  setWeightPrefs({ barKgByExercise: barKg === null ? rest : { ...rest, [exerciseId]: barKg } })
+}
 
 /** Call when exercises are added to a workout or day. */
 export const applyPerSideToNew = (exerciseIds: readonly string[]): void => {

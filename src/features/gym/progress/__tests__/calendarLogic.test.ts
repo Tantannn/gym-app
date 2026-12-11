@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayKey, flameTier, nextFlameTier, weekRangeLabel, weeksSinceFirst, weekStreak, workoutsByDay, workoutsThisWeek } from '../calendarLogic'
+import { dayKey, flameTier, nextFlameTier, weekStreak, workoutsByDay, workoutsThisWeek } from '../calendarLogic'
 import type { Workout } from '../../types'
 
 const w = (startedAt: string): Workout => ({
@@ -69,19 +69,5 @@ describe('flame tiers', () => {
   it('names the next level, none after the top', () => {
     expect(nextFlameTier(5)?.minWeeks).toBe(12)
     expect(nextFlameTier(30)).toBeNull()
-  })
-})
-
-describe('streak strip weeks', () => {
-  it('labels a week day-first, across months too', () => {
-    expect(weekRangeLabel(new Date(2026, 10, 16).getTime(), 'en')).toEqual({ days: '16–22', months: 'Nov' })
-    expect(weekRangeLabel(new Date(2026, 10, 30).getTime(), 'en')).toEqual({ days: '30–6', months: 'Nov–Dec' })
-  })
-
-  it('goes back to the first workout week, never fewer than the minimum', () => {
-    const now = new Date(2026, 11, 11)
-    expect(weeksSinceFirst([], now, 8)).toBe(8)
-    expect(weeksSinceFirst([w(new Date(2026, 11, 10).toISOString())], now, 8)).toBe(8)
-    expect(weeksSinceFirst([w(new Date(2026, 8, 1).toISOString())], now, 8)).toBe(15)
   })
 })

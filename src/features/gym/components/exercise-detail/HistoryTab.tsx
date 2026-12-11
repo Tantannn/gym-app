@@ -2,7 +2,8 @@ import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { recordSetId } from '../../progress/prLogic'
 import { exerciseHistory } from '../../progress/recordsLogic'
-import { formatSetSummary, trackFor } from '../../progress/trackLogic'
+import { formatSetSummary, sideNote, trackFor } from '../../progress/trackLogic'
+import { entryFor, prefsForExercise } from '../../weight/weightLogic'
 import { setLabels, type ExerciseRef, type Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { WorkoutDetail } from '../history/WorkoutDetail'
@@ -15,9 +16,12 @@ const formatDate = (iso: string) =>
 
 /** Every workout with this exercise, newest first; the all-time best set gets a trophy. Tap one to view/edit it. */
 export const HistoryTab = ({ exercise, workouts }: Props) => {
-  const { unit } = useWeightPrefs()
+  const prefs = useWeightPrefs()
+  const { unit } = prefs
   const [openId, setOpenId] = useState<string | null>(null)
   const track = trackFor(exercise.exerciseId)
+  const entry = entryFor(exercise.exerciseId, prefs)
+  const exPrefs = prefsForExercise(prefs, exercise.exerciseId)
   const sessions = exerciseHistory(workouts, exercise)
   const bestSetId = recordSetId(workouts, exercise)
 
@@ -49,7 +53,10 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
                       setLabels(s.sets)[i]
                     )}
                   </span>
-                  <span>{formatSetSummary(set, track, unit)}</span>
+                  <span>
+                    {formatSetSummary(set, track, unit)}
+                    <span className="text-muted">{sideNote(set.weightKg, entry, exPrefs)}</span>
+                  </span>
                 </li>
               ))}
             </ol>

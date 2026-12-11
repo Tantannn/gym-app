@@ -3,7 +3,8 @@ import type { WorkoutExercise, WorkoutSet } from '../../types'
 import type { WeightPrefs } from '../../weight/weightLogic'
 import { setTargetLabel, workoutNotice } from '../workoutNotice'
 
-const prefs: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, platesOff: { kg: [], lb: [] } }
+const prefs: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false,
+  barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
 const set = (weightKg: number | null, reps: number | null): WorkoutSet => ({
   id: 's2',
   weightKg,

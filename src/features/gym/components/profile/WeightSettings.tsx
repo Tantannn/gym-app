@@ -4,7 +4,7 @@ import { setWeightPrefs, useWeightPrefs } from '../../weight/weightPrefs'
 
 const UNITS = ['kg', 'lb'] as const satisfies readonly WeightUnit[]
 
-/** kg/lb switch + bar weight (used by per-side entry). Values convert; nothing stored changes. */
+/** kg/lb switch + default bar weight (exercises can pick their own). Values convert; nothing stored changes. */
 export const WeightSettings = () => {
   const prefs = useWeightPrefs()
   const [draft, setDraft] = useState<string | null>(null)
@@ -27,7 +27,7 @@ export const WeightSettings = () => {
           value={draft ?? formatTotal(prefs.barKg, prefs.unit)}
           onChange={(e) => setBar(e.target.value)}
           onBlur={() => setDraft(null)}
-          aria-label={`Bar weight in ${prefs.unit}`}
+          aria-label={`Default bar weight in ${prefs.unit}`}
           className="h-8 w-14 rounded-md bg-surface-2 text-center text-fg tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         />
       </label>

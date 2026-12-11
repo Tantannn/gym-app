@@ -6,7 +6,8 @@ import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { workoutVolume } from '../../progress/progressLogic'
 import { prSetIdsIn } from '../../progress/prLogic'
-import { formatSetSummary, trackFor } from '../../progress/trackLogic'
+import { formatSetSummary, sideNote, trackFor } from '../../progress/trackLogic'
+import { entryFor, prefsForExercise } from '../../weight/weightLogic'
 import { formatWorkoutTime } from '../../session/sessionLogic'
 import { setLabels, workingSets, type Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -55,7 +56,8 @@ type ViewProps = {
 
 const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
   const uid = useUid()
-  const { unit } = useWeightPrefs()
+  const prefs = useWeightPrefs()
+  const { unit } = prefs
   const prIds = prSetIdsIn(history, w)
   const setCount = w.exercises.reduce((n, e) => n + workingSets(e.sets).length, 0)
 
@@ -91,6 +93,8 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
         <ul className="space-y-5 border-t border-line pt-5">
           {w.exercises.map((e) => {
             const track = trackFor(e.exerciseId)
+            const entry = entryFor(e.exerciseId, prefs)
+            const exPrefs = prefsForExercise(prefs, e.exerciseId)
             return (
               <li key={e.id} className="space-y-2">
                 <h3 className="flex min-w-0">
@@ -102,7 +106,10 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
                       <span className={`flex size-8 items-center justify-center font-semibold ${SET_KIND_TEXT[s.kind]}`}>
                         {prIds.has(s.id) ? <Trophy className="size-5 fill-current text-gold" aria-label="Personal record" /> : setLabels(e.sets)[i]}
                       </span>
-                      <span>{formatSetSummary(s, track, unit)}</span>
+                      <span>
+                        {formatSetSummary(s, track, unit)}
+                        <span className="text-muted">{sideNote(s.weightKg, entry, exPrefs)}</span>
+                      </span>
                     </li>
                   ))}
                 </ol>

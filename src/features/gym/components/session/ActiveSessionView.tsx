@@ -185,6 +185,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           onReorder={(activeId, overId) => update(reorderSessionExercises(session, activeId, overId))}
           renderItem={(ex, i, handle) => (
             <ExerciseCard
+              mode="live"
               exercise={ex}
               lastSets={lastPerformance(history, ex)}
               prSetId={prFor(ex)?.setId ?? null}

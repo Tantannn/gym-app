@@ -77,6 +77,13 @@ export const formatSetSummary = (s: SetValues, track: Track, unit: WeightUnit): 
   }
 }
 
+/**
+ * " (20 kg/side)" after a set of a per-side exercise (as the user enters it now, with the exercise's
+ * current bar), else "". Pass prefs from prefsForExercise.
+ */
+export const sideNote = (weightKg: number | null, entry: WeightEntry, prefs: WeightPrefs): string =>
+  entry === 'perSide' && weightKg !== null ? ` (${displayWeight(weightKg, 'perSide', prefs)} ${prefs.unit}/side)` : ''
+
 /** Column headers matching the two value cells of a set row. */
 export const trackHeaders = (track: Track, entry: WeightEntry, unit: WeightUnit): readonly [string, string] => {
   switch (track) {

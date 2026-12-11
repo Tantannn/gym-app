@@ -43,29 +43,6 @@ export const weekStreak = (workouts: readonly Workout[], now: Date): WeekStreak 
   return { current: run, best, status: last === thisWeek ? 'lit' : 'atRisk' }
 }
 
-/** Weeks to show in the streak strip: back to the week of the first workout, at least `min`. */
-export const weeksSinceFirst = (workouts: readonly Workout[], now: Date, min: number, max = 156): number => {
-  if (workouts.length === 0) return min
-  const first = Math.min(...workouts.map((w) => weekIndex(new Date(w.startedAt))))
-  return Math.min(max, Math.max(min, weekIndex(now) - first + 1))
-}
-
-/**
- * Two short lines for a Monday-start week, day before month: "16–22" / "Nov", or across months
- * "30–6" / "Nov–Dec". `locale` only picks the month names.
- */
-export const weekRangeLabel = (startTime: number, locale?: string): { readonly days: string; readonly months: string } => {
-  const start = new Date(startTime)
-  const end = new Date(start)
-  end.setDate(end.getDate() + 6)
-  const month = (d: Date) => d.toLocaleDateString(locale, { month: 'short' })
-  const sameMonth = start.getMonth() === end.getMonth()
-  return {
-    days: `${start.getDate()}–${end.getDate()}`,
-    months: sameMonth ? month(start) : `${month(start)}–${month(end)}`,
-  }
-}
-
 /** Workouts in the same Monday-start week as `now`. */
 export const workoutsThisWeek = (workouts: readonly Workout[], now: Date): Workout[] => {
   const start = weekStart(now).getTime()

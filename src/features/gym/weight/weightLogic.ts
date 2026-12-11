@@ -14,6 +14,8 @@ export type WeightPrefs = {
   readonly perSide: Readonly<Record<string, boolean>>
   /** The last per-side choice; when on, exercises added later start per side. */
   readonly perSideForNew: boolean
+  /** Per-exercise bar (EZ curl 10 kg); exercises without one use `barKg`. Key = exerciseId. */
+  readonly barKgByExercise: Readonly<Record<string, number>>
   /** Plates the user doesn't have, per unit (in that unit); everything else in PLATES is available. */
   readonly platesOff: Readonly<Record<WeightUnit, readonly number[]>>
 }
@@ -23,30 +25,50 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 export const kgToUnit = (kg: number, unit: WeightUnit): number => (unit === 'kg' ? kg : kg / KG_PER_LB)
 export const unitToKg = (value: number, unit: WeightUnit): number => (unit === 'kg' ? value : value * KG_PER_LB)
 
-export const isBarbell = (exerciseId: string | undefined): boolean =>
-  exerciseId !== undefined && EXERCISE_LIBRARY.some((e) => e.id === exerciseId && e.equipment === 'barbell')
+const equipmentOf = (exerciseId: string | undefined) =>
+  exerciseId === undefined ? undefined : EXERCISE_LIBRARY.find((e) => e.id === exerciseId)?.equipment
+
+export const isBarbell = (exerciseId: string | undefined): boolean => equipmentOf(exerciseId) === 'barbell'
 
 /**
- * Per side means plates on one side of a bar (total = 2 x side + bar), so only barbells offer it:
- * on by default, the user's toggle overrides. Everything else is always the total.
+ * Who can enter weight per side: barbells (plates on one side, total = 2 x side + bar) and dumbbells
+ * (one dumbbell, total = 2 x it; no bar). Everything else is always the total.
  */
-export const entryFor = (exerciseId: string | undefined, prefs: WeightPrefs): WeightEntry => {
-  if (!exerciseId || !isBarbell(exerciseId)) return 'total'
-  return (prefs.perSide[exerciseId] ?? true) ? 'perSide' : 'total'
+export const hasPerSide = (exerciseId: string | undefined): boolean => {
+  const eq = equipmentOf(exerciseId)
+  return eq === 'barbell' || eq === 'dumbbell'
 }
 
 /**
- * Overrides after adding exercises: with `perSideForNew` on, each added exercise that has no choice
- * of its own yet is pinned per side. Off: nothing pinned, built-in defaults apply. Null = no change.
+ * Barbells default to per side; dumbbells to total (stored weights are totals, so flipping their
+ * default would halve how existing history reads). The user's toggle overrides either.
+ */
+export const entryFor = (exerciseId: string | undefined, prefs: WeightPrefs): WeightEntry => {
+  if (!exerciseId || !hasPerSide(exerciseId)) return 'total'
+  return (prefs.perSide[exerciseId] ?? isBarbell(exerciseId)) ? 'perSide' : 'total'
+}
+
+/**
+ * Overrides after adding exercises: with `perSideForNew` on, each added barbell exercise that has no
+ * choice of its own yet is pinned per side. Barbells only: a squat choice must not flip new dumbbell
+ * curls. Off: nothing pinned, built-in defaults apply. Null = no change.
  */
 export const perSideAfterAdding = (
   prefs: Pick<WeightPrefs, 'perSide' | 'perSideForNew'>,
   exerciseIds: readonly string[],
 ): Record<string, boolean> | null => {
   if (!prefs.perSideForNew) return null
-  const fresh = exerciseIds.filter((id) => prefs.perSide[id] === undefined)
+  const fresh = exerciseIds.filter((id) => isBarbell(id) && prefs.perSide[id] === undefined)
   if (fresh.length === 0) return null
   return { ...prefs.perSide, ...Object.fromEntries(fresh.map((id) => [id, true])) }
+}
+
+/** Prefs as one exercise sees them: its own bar (0 for dumbbells), else the default. Feed this to the weight maths. */
+export const prefsForExercise = (prefs: WeightPrefs, exerciseId: string | undefined): WeightPrefs => {
+  // A dumbbell pair has no bar: per side is simply half the total.
+  if (equipmentOf(exerciseId) === 'dumbbell') return { ...prefs, barKg: 0 }
+  const own = exerciseId === undefined ? undefined : prefs.barKgByExercise[exerciseId]
+  return own === undefined ? prefs : { ...prefs, barKg: own }
 }
 
 /** Stored total kg -> the number shown in the field (plates on one side when per-side). */

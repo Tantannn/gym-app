@@ -3,14 +3,18 @@ import { perSideAfterAdding } from '../weightLogic'
 
 describe('perSideAfterAdding', () => {
   it('pins added exercises per side when the last choice was per side', () => {
-    expect(perSideAfterAdding({ perSide: { squat: true }, perSideForNew: true }, ['leg-press'])).toEqual({
+    expect(perSideAfterAdding({ perSide: { squat: true }, perSideForNew: true }, ['deadlift-barbell'])).toEqual({
       squat: true,
-      'leg-press': true,
+      'deadlift-barbell': true,
     })
   })
 
+  it('never pins non-barbell exercises (a squat choice must not flip new dumbbell curls)', () => {
+    expect(perSideAfterAdding({ perSide: {}, perSideForNew: true }, ['bench-press-dumbbell', 'lat-pulldown-cable'])).toBeNull()
+  })
+
   it("keeps an exercise's own earlier choice", () => {
-    expect(perSideAfterAdding({ perSide: { curl: false }, perSideForNew: true }, ['curl'])).toBeNull()
+    expect(perSideAfterAdding({ perSide: { 'squat-barbell': false }, perSideForNew: true }, ['squat-barbell'])).toBeNull()
   })
 
   it('changes nothing when the last choice was total', () => {

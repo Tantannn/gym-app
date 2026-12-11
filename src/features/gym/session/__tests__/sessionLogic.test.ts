@@ -21,8 +21,9 @@ import {
   sessionStats,
   startSession,
   updateSet,
+  withDuration,
 } from '../sessionLogic'
-import type { Routine, Workout } from '../../types'
+import { MAX_WORKOUT_SEC, type Routine, type Workout } from '../../types'
 
 const counterId = () => {
   let n = 0
@@ -255,5 +256,20 @@ describe('insertSet (undo a set delete)', () => {
     expect(insertSet(s, 'id1', 0, first)).toEqual(s)
     const removed = removeSet(s, 'id1', first.id)
     expect(insertSet(removed, 'id1', 9, first).exercises[0].sets.at(-1)?.id).toBe(first.id)
+  })
+})
+
+describe('withDuration (editing a saved workout)', () => {
+  const workout = { ...finishSession(startSession(null, new Date('2026-12-10T10:00:00Z'))), durationSec: 3725 }
+
+  it('sets the time and moves the finish to match', () => {
+    const w = withDuration(workout, 5400)
+    expect(w.durationSec).toBe(5400)
+    expect(w.finishedAt).toBe('2026-12-10T11:30:00.000Z')
+  })
+
+  it('clamps to 0..MAX_WORKOUT_SEC', () => {
+    expect(withDuration(workout, -5).durationSec).toBe(0)
+    expect(withDuration(workout, 99 * 3600).durationSec).toBe(MAX_WORKOUT_SEC)
   })
 })

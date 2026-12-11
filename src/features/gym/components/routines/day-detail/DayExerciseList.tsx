@@ -1,7 +1,7 @@
 import { Timer } from 'lucide-react'
 import { setCells, trackFor, trackHeaders } from '../../../progress/trackLogic'
 import { setLabels, type RoutineExercise } from '../../../types'
-import { entryFor } from '../../../weight/weightLogic'
+import { entryFor, prefsForExercise } from '../../../weight/weightLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
 import { SET_KIND_TEXT } from '../../exercise-card/styles'
@@ -55,7 +55,7 @@ const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) =
         </thead>
         <tbody className="text-lg font-semibold">
           {exercise.sets.map((s, i) => {
-            const [a, b] = setCells({ weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM }, track, entry, prefs)
+            const [a, b] = setCells({ weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM }, track, entry, prefsForExercise(prefs, exercise.exerciseId))
             return (
               // Routine sets have no ids: keyed by position, like the editor.
               <tr key={i} className={ROW}>

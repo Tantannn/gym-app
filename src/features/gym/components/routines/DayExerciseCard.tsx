@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { addRoutineSet, patchRoutineSet, removeRoutineSet } from '../../routines/routineLogic'
 import { trackFor, trackHeaders } from '../../progress/trackLogic'
 import { MAX_SETS, setLabels, type RoutineExercise } from '../../types'
-import { entryFor, isBarbell } from '../../weight/weightLogic'
+import { entryFor, hasPerSide, isBarbell } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
+import { barProps } from '../exercise-card/header/barProps'
 import { SetFields } from '../exercise-card/set-inputs/SetFields'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
 import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
@@ -39,10 +40,11 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       handle={handle}
       actions={actions}
       perSide={
-        track === 'weightReps' && isBarbell(ex.exerciseId)
+        track === 'weightReps' && hasPerSide(ex.exerciseId)
           ? { on: entry === 'perSide', onToggle: () => togglePerSide(ex.exerciseId, entry === 'perSide') }
           : undefined
       }
+      bar={track === 'weightReps' && isBarbell(ex.exerciseId) ? barProps(ex.exerciseId, prefs) : undefined}
     />
     <div className={`${GRID} ${TABLE_HEAD}`} aria-hidden>
       <span>Set</span>
@@ -60,6 +62,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                 <SetBadge label={labels[i]} kind={s.kind} position={i + 1} onKindChange={(kind) => onChange(patchRoutineSet(ex, i, { kind }))} onRemove={() => onChange(removeRoutineSet(ex, i))} />
                 <SetFields
                   track={track}
+                  exerciseId={ex.exerciseId}
                   entry={entry}
                   unit={prefs.unit}
                   values={{ weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM }}
@@ -77,9 +80,9 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                   <X className="size-4" aria-hidden />
                 </button>
               </div>
-              {track === 'weightReps' && entry === 'perSide' && (
+              {track === 'weightReps' && hasPerSide(ex.exerciseId) && (
                 <div className={`${GRID} pb-1.5`}>
-                  <PerSideTotal totalKg={s.kg} column="col-start-2" />
+                  <PerSideTotal totalKg={s.kg} entry={entry} exerciseId={ex.exerciseId} column="col-start-2" />
                 </div>
               )}
             </SwipeReveal>

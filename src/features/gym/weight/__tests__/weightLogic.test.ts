@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { displayWeight, entryFor, formatTotal, storedWeight, type WeightPrefs } from '../weightLogic'
 
-const kg: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, platesOff: { kg: [], lb: [] } }
-const lb: WeightPrefs = { unit: 'lb', barKg: 20, perSide: {}, perSideForNew: false, platesOff: { kg: [], lb: [] } }
+const kg: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false,
+  barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
+const lb: WeightPrefs = { unit: 'lb', barKg: 20, perSide: {}, perSideForNew: false,
+  barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
 
 describe('per side', () => {
   it('20kg per side on a 20kg bar is 60kg total', () => {

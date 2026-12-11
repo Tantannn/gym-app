@@ -3,6 +3,7 @@ import {
   displayToMetres,
   formatDuration,
   formatSetSummary,
+  sideNote,
   metresToDisplay,
   parseDuration,
   trackFor,
@@ -49,5 +50,14 @@ describe('formatSetSummary', () => {
     expect(formatSetSummary(s, 'reps', 'kg')).toBe('× 8')
     expect(formatSetSummary(s, 'duration', 'kg')).toBe('25:00')
     expect(formatSetSummary(s, 'distanceDuration', 'kg')).toBe('5 km · 25:00')
+  })
+})
+
+describe('sideNote', () => {
+  const prefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, barKgByExercise: {}, platesOff: { kg: [], lb: [] } } as const
+  it('adds per-side plates only for per-side sets with a weight', () => {
+    expect(sideNote(60, 'perSide', prefs)).toBe(' (20 kg/side)')
+    expect(sideNote(60, 'total', prefs)).toBe('')
+    expect(sideNote(null, 'perSide', prefs)).toBe('')
   })
 })

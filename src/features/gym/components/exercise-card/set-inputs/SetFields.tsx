@@ -16,6 +16,8 @@ import { WeightInput } from './WeightInput'
 
 type Props = {
   readonly track: Track
+  /** For the exercise's own bar weight in per-side entry. */
+  readonly exerciseId: string | undefined
   readonly entry: WeightEntry
   readonly unit: WeightUnit
   readonly values: SetValues
@@ -83,13 +85,14 @@ const TimeInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' |
 )
 
 /** The two value cells of a set row; which fields appear depends on the exercise's track. */
-export const SetFields = ({ track, entry, unit, values, label, onChange }: Props) => {
+export const SetFields = ({ track, exerciseId, entry, unit, values, label, onChange }: Props) => {
   switch (track) {
     case 'weightReps':
       return (
         <>
           <WeightInput
             totalKg={values.weightKg}
+            exerciseId={exerciseId}
             entry={entry}
             label={`${label} weight`}
             onChange={(weightKg) => onChange({ weightKg })}

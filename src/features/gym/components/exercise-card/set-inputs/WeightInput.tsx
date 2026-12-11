@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { MAX_WEIGHT_KG } from '../../../types'
-import { displayWeight, storedWeight, type WeightEntry } from '../../../weight/weightLogic'
+import { displayWeight, prefsForExercise, storedWeight, type WeightEntry } from '../../../weight/weightLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { NUM_INPUT } from '../styles'
 
 type Props = {
   readonly totalKg: number | null
+  /** Picks this exercise's bar for per-side maths. */
+  readonly exerciseId: string | undefined
   readonly entry: WeightEntry
   readonly label: string
   readonly onChange: (totalKg: number | null) => void
@@ -16,8 +18,8 @@ type Props = {
  * Always the same bare <input>: wrapping it only when a value exists would remount it and drop focus
  * on the first digit. The per-side bar total is the row's job (PerSideTotal).
  */
-export const WeightInput = ({ totalKg, entry, label, onChange }: Props) => {
-  const prefs = useWeightPrefs()
+export const WeightInput = ({ totalKg, exerciseId, entry, label, onChange }: Props) => {
+  const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
   // While typing, keep the raw text so "20." or "132.5" aren't reformatted mid-keystroke.
   const [draft, setDraft] = useState<string | null>(null)
   const shown = totalKg === null ? '' : String(displayWeight(totalKg, entry, prefs))

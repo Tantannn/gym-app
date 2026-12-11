@@ -6,7 +6,7 @@ import { getActiveSession, setActiveSession } from '../session/activeSessionStor
 import { adjustRestBy, getRestTimer, skipRest, startRestAfterTick, useRestTimer } from '../session/restTimer'
 import { updateSet, upNext } from '../session/sessionLogic'
 import { REST_STEP_SEC, type ActiveSession } from '../types'
-import { entryFor } from '../weight/weightLogic'
+import { entryFor, prefsForExercise } from '../weight/weightLogic'
 import { useWeightPrefs } from '../weight/weightPrefs'
 import { setTargetLabel, workoutNotice, type NoticeActionId, type WorkoutNotice } from './workoutNotice'
 import { clearWorkoutNotification, onNoticeAction, showWorkoutNotification } from './workoutNotification'
@@ -44,7 +44,7 @@ export const useWorkoutNotification = (uid: string, session: ActiveSession | nul
   const next = session && upNext(session, focusExerciseId)
   const photo = next && resolveExerciseMedia(next.exercise, customs.data ?? []).photo
   const target =
-    next && setTargetLabel(next.set, trackFor(next.exercise.exerciseId), entryFor(next.exercise.exerciseId, prefs), prefs)
+    next && setTargetLabel(next.set, trackFor(next.exercise.exerciseId), entryFor(next.exercise.exerciseId, prefs), prefsForExercise(prefs, next.exercise.exerciseId))
   const notice: WorkoutNotice | null =
     session && workoutNotice(session.name, next, target, rest, photo ? thumbPath(photo) : null)
   // Every keystroke makes a new session object: compare by content so the plugin is called only on real changes.

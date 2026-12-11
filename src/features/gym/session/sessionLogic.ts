@@ -5,6 +5,7 @@ import { reorderById, type ExercisePick } from '../routines/routineLogic'
 import {
   DEFAULT_REST_SEC,
   MAX_REST_SEC,
+  MAX_WORKOUT_SEC,
   isWarmup,
   workingSets,
   type ActiveSession,
@@ -132,6 +133,12 @@ export const cleanEditedWorkout = (w: Workout): Workout => ({
     }))
     .filter((e) => e.sets.length > 0),
 })
+
+/** Edited total time; the finish time follows so the two never disagree. Clamped to 0..MAX_WORKOUT_SEC. */
+export const withDuration = (w: Workout, durationSec: number): Workout => {
+  const sec = Math.min(MAX_WORKOUT_SEC, Math.max(0, Math.round(durationSec)))
+  return { ...w, durationSec: sec, finishedAt: new Date(Date.parse(w.startedAt) + sec * 1000).toISOString() }
+}
 
 /** Keeps only done sets; exercises with none are dropped. */
 export const finishSession = (s: ActiveSession, now = new Date()): Workout => ({

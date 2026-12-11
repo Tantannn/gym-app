@@ -1,6 +1,8 @@
+import { Flame } from 'lucide-react'
 import { useState } from 'react'
-import { DayPicker, type ClassNames } from 'react-day-picker'
+import { DayPicker, type ClassNames, type WeekNumberProps } from 'react-day-picker'
 import { dayKey, workoutsByDay } from '../../../progress/calendarLogic'
+import { weekStart } from '../../../progress/progressLogic'
 import type { Workout } from '../../../types'
 import { WorkoutDetail } from '../../history/WorkoutDetail'
 
@@ -22,6 +24,8 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   day_button:
     'mx-auto flex size-10 items-center justify-center rounded-full text-muted tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-fg',
   today: '[&>button]:ring-2 [&>button]:ring-accent/60',
+  week_number_header: 'w-8 pb-1',
+  week_number: 'w-8 p-0.5',
 }
 const TRAINED_CLASS = '[&>button]:bg-accent [&>button]:font-semibold [&>button]:text-white'
 
@@ -29,7 +33,7 @@ const dayLabel = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short'
 const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** A month of training days; tapping a day opens its workout. */
+/** A month of training days, with a flame on each week that counts toward the streak; tap a day for its workout. */
 export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const now = new Date()
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
@@ -42,6 +46,28 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
   const trainedThisMonth = [...byDay.keys()].filter((k) => k.startsWith(monthPrefix)).length
   const picked = pickedDay ? (byDay.get(pickedDay) ?? []) : []
 
+  const thisWeek = weekStart(now).getTime()
+  const trainedWeek = (dates: readonly Date[]) => dates.some((d) => byDay.has(dayKey(d)))
+
+  // Week column: flame = trained that week; dashed ring = this week, still open.
+  const WeekFlame = ({ week, ...th }: WeekNumberProps) => {
+    const first = week.days[0].date
+    const trained = trainedWeek(week.days.map((d) => d.date))
+    const current = weekStart(first).getTime() === thisWeek
+    const label = `Week of ${dayLabel(weekStart(first))}: ${trained ? 'trained' : current ? 'not yet' : 'missed'}`
+    return (
+      <th {...th} scope="row" aria-label={label}>
+        <span
+          className={`mx-auto flex size-7 items-center justify-center rounded-full ${
+            trained ? 'bg-fire/15' : current ? 'border-2 border-dashed border-fire/50' : ''
+          }`}
+        >
+          {trained && <Flame className="size-4 fill-fire text-fire" strokeWidth={1.5} aria-hidden />}
+        </span>
+      </th>
+    )
+  }
+
   const pick = (date: Date) => {
     const list = byDay.get(dayKey(date)) ?? []
     if (list.length === 1) setOpenId(list[0].id)
@@ -50,7 +76,7 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
 
   return (
     <div>
-      <div className="rounded-xl bg-surface p-3">
+      <div>
         <DayPicker
           month={month}
           onMonthChange={(m) => {
@@ -59,6 +85,15 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
           }}
           endMonth={now}
           weekStartsOn={1}
+          showWeekNumber
+          components={{
+            WeekNumber: WeekFlame,
+            WeekNumberHeader: (th) => (
+              <th {...th} aria-label="Streak week">
+                <Flame className="mx-auto size-3.5 text-muted" aria-hidden />
+              </th>
+            ),
+          }}
           modifiers={{ trained: trainedDates }}
           modifiersClassNames={{ trained: TRAINED_CLASS }}
           onDayClick={(date, mods) => mods.trained && pick(date)}
