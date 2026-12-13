@@ -47,10 +47,12 @@ export const RoutineList = ({ routines, selected, adding, onCloseAdd, onOpenDay,
         renderItem={(r, _i, handle) => (
           <RoutineGroup
             routine={r}
+            otherRoutines={routines.filter((o) => o.id !== r.id)}
             handle={handle}
             selectedDayId={selected.routineId === r.id ? selected.dayId : undefined}
             collapsed={collapse.isCollapsed(r.id)}
             onCollapse={(value) => collapse.setCollapsed(r.id, value)}
+            onCollapseOther={collapse.setCollapsed}
             onOpenDay={(dayId, editing) => onOpenDay(r.id, dayId, editing)}
             onStart={(day) => onStart({ routine: r, day })}
           />

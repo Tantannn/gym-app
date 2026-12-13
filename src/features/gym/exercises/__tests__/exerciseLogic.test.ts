@@ -18,6 +18,13 @@ describe('filterExercises', () => {
     expect(names).not.toContain('Bench Press (Dumbbell)')
   })
 
+  it('matches aliases and the muscle group', () => {
+    const names = filterExercises(EXERCISE_LIBRARY, { query: 'shoulder fly', muscle: null, equipment: null }).map((e) => e.name)
+    expect(names).toContain('Lateral Raise (Dumbbell)')
+    expect(names).toContain('Rear Delt Fly (Dumbbell)')
+    expect(names).not.toContain('Chest Fly (Dumbbell)')
+  })
+
   it('filters by muscle and equipment', () => {
     const res = filterExercises(EXERCISE_LIBRARY, { query: '', muscle: 'biceps', equipment: 'cable' })
     expect(res.length).toBeGreaterThan(0)

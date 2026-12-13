@@ -2,33 +2,24 @@ import { displayWeight, formatTotal, prefsForExercise, type WeightEntry } from '
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 
 type Props = {
-  /** Null = no weight yet: the line stays (invisible) so rows don't jump when the first digit is typed. */
+  /** Null = no weight yet: nothing shows. */
   readonly totalKg: number | null
   /** What the box holds; the caption shows the other one. */
   readonly entry: WeightEntry
   readonly exerciseId: string | undefined
-  /** Grid column of the weight cell, e.g. `col-start-3`, so the caption sits under its box. */
-  readonly column: string
 }
 
 /**
- * Barbell/dumbbell caption under the weight box: the total when you type per side, per side when you type the
- * total. Its own line below the row (not inside the input's cell), so the input never remounts.
+ * Barbell/dumbbell caption inside the bottom of the weight box: the total when you type per side, per side
+ * when you type the total. No unit, the column header has it; the cell is too narrow for "kg total".
  */
-export const PerSideTotal = ({ totalKg, entry, exerciseId, column }: Props) => {
+export const PerSideTotal = ({ totalKg, entry, exerciseId }: Props) => {
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
-  const { unit } = prefs
+  if (totalKg === null) return null
   const text =
-    totalKg === null
-      ? '—'
-      : entry === 'perSide'
-        ? `${formatTotal(totalKg, unit)} ${unit} total`
-        : `${displayWeight(totalKg, 'perSide', prefs)} ${unit}/side`
+    entry === 'perSide' ? `${formatTotal(totalKg, prefs.unit)} total` : `${displayWeight(totalKg, 'perSide', prefs)}/side`
   return (
-    <span
-      aria-hidden={totalKg === null}
-      className={`${column} mt-1 text-center text-xs leading-none whitespace-nowrap text-muted tabular-nums ${totalKg === null ? 'invisible' : ''}`}
-    >
+    <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-normal whitespace-nowrap text-muted tabular-nums">
       {text}
     </span>
   )

@@ -8,6 +8,8 @@ const workout = (startedAt: string, dayId: string | null, kg: number, reps: numb
   routineId: dayId ? 'r1' : null,
   dayId,
   startedAt,
+  pausedAt: null,
+  pausedSec: 0,
   finishedAt: startedAt,
   durationSec,
   exercises: [

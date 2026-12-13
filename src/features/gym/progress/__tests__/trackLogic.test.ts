@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   displayToMetres,
   formatDuration,
+  formatPrevious,
   formatSetSummary,
   sideNote,
   metresToDisplay,
@@ -50,6 +51,19 @@ describe('formatSetSummary', () => {
     expect(formatSetSummary(s, 'reps', 'kg')).toBe('× 8')
     expect(formatSetSummary(s, 'duration', 'kg')).toBe('25:00')
     expect(formatSetSummary(s, 'distanceDuration', 'kg')).toBe('5 km · 25:00')
+  })
+})
+
+describe('formatPrevious', () => {
+  const prefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, barKgByExercise: {}, platesOff: { kg: [], lb: [] } } as const
+  const s = { weightKg: 110, reps: 5, durationSec: null, distanceM: null }
+  it('mirrors the weight box: what you type on top, the other value underneath', () => {
+    expect(formatPrevious(s, 'weightReps', true, 'perSide', prefs)).toEqual({ main: '45 × 5', sub: '110 total' })
+    expect(formatPrevious(s, 'weightReps', true, 'total', prefs)).toEqual({ main: '110 × 5', sub: '45/side' })
+  })
+  it('keeps the one-line summary for machines and non-weight tracks', () => {
+    expect(formatPrevious(s, 'weightReps', false, 'total', prefs)).toEqual({ main: '110 × 5', sub: null })
+    expect(formatPrevious(s, 'reps', true, 'perSide', prefs)).toEqual({ main: '× 5', sub: null })
   })
 })
 

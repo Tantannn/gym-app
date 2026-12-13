@@ -39,6 +39,8 @@ export const startSession = (source: SessionSource | null, now = new Date(), new
   routineId: source?.routine.id ?? null,
   dayId: source?.day.id ?? null,
   startedAt: now.toISOString(),
+  pausedAt: null,
+  pausedSec: 0,
   exercises: (source?.day.exercises ?? []).map((e) => ({
     id: newId(),
     exerciseId: e.exerciseId,
@@ -140,14 +142,32 @@ export const withDuration = (w: Workout, durationSec: number): Workout => {
   return { ...w, durationSec: sec, finishedAt: new Date(Date.parse(w.startedAt) + sec * 1000).toISOString() }
 }
 
-/** Keeps only done sets; exercises with none are dropped. */
+// --- Workout clock ---
+
+/** Seconds trained so far: wall time since start minus paused time; a paused clock stands still. */
+export const elapsedSec = (s: ActiveSession, nowMs: number): number => {
+  const endMs = s.pausedAt === null ? nowMs : Date.parse(s.pausedAt)
+  return Math.max(0, Math.floor((endMs - Date.parse(s.startedAt)) / 1000) - s.pausedSec)
+}
+
+export const pauseSession = (s: ActiveSession, now = new Date()): ActiveSession =>
+  s.pausedAt === null ? { ...s, pausedAt: now.toISOString() } : s
+
+export const resumeSession = (s: ActiveSession, now = new Date()): ActiveSession => {
+  if (s.pausedAt === null) return s
+  const pausedFor = Math.max(0, Math.round((now.getTime() - Date.parse(s.pausedAt)) / 1000))
+  return { ...s, pausedAt: null, pausedSec: s.pausedSec + pausedFor }
+}
+
+/** Keeps only done sets; exercises with none are dropped. Paused time doesn't count. */
 export const finishSession = (s: ActiveSession, now = new Date()): Workout => ({
   ...s,
   exercises: s.exercises
     .map((e) => ({ ...e, sets: e.sets.filter((set) => set.isDone) }))
     .filter((e) => e.sets.length > 0),
+  pausedAt: null,
   finishedAt: now.toISOString(),
-  durationSec: Math.max(0, Math.round((now.getTime() - new Date(s.startedAt).getTime()) / 1000)),
+  durationSec: elapsedSec(s, now.getTime()),
 })
 
 /** Sets from the most recent workout that included this exercise. Workouts must be newest-first. */
@@ -160,21 +180,20 @@ export const lastPerformance = (workouts: readonly Workout[], ref: ExerciseRef):
 }
 
 /**
- * "60 × 10" for the matching set last time, else null. Warm-ups match warm-ups and working sets
+ * The matching set last time, else null. Warm-ups match warm-ups and working sets
  * (normal, failure, drop) match working sets, so adding a warm-up doesn't shift every PREVIOUS by one.
  */
-export const previousLabel = (
+export const previousSet = (
   lastSets: readonly WorkoutSet[] | null,
   sets: readonly WorkoutSet[],
   index: number,
-  format: (set: WorkoutSet) => string = (s) => `${s.weightKg ?? 0} × ${s.reps ?? 0}`,
-): string | null => {
+): WorkoutSet | null => {
   const target = sets[index]
   if (!lastSets || !target) return null
   const group = isWarmup(target)
   const ordinal = sets.slice(0, index).filter((s) => isWarmup(s) === group).length
   const set = lastSets.filter((s) => isWarmup(s) === group)[ordinal]
-  return set ? format(set) : null
+  return set ?? null
 }
 
 // --- Rest timer: deadline-based so it survives backgrounding ---

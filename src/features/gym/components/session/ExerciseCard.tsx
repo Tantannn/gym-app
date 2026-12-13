@@ -1,10 +1,10 @@
 import { Check, Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
-import { previousLabel } from '../../session/sessionLogic'
+import { previousSet } from '../../session/sessionLogic'
 import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
-import { formatSetSummary, trackFor, trackHeaders } from '../../progress/trackLogic'
-import { entryFor, hasPerSide, isBarbell } from '../../weight/weightLogic'
+import { formatPrevious, trackFor, trackHeaders } from '../../progress/trackLogic'
+import { entryFor, hasPerSide, isBarbell, prefsForExercise } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
 import { barProps } from '../exercise-card/header/barProps'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
@@ -49,6 +49,11 @@ export const ExerciseCard = ({
   const barbell = track === 'weightReps' && isBarbell(id)
   const sided = track === 'weightReps' && hasPerSide(id)
   const labels = setLabels(exercise.sets)
+  const exPrefs = prefsForExercise(prefs, id)
+  const previousCell = (i: number) => {
+    const last = previousSet(lastSets, exercise.sets, i)
+    return last && formatPrevious(last, track, sided, entry, exPrefs)
+  }
   return (
   <section aria-label={exercise.name} className={CARD}>
     <ExerciseHeader
@@ -92,12 +97,11 @@ export const ExerciseCard = ({
             key={set.id}
             mode={mode}
             exerciseId={id}
-            sided={sided}
             index={i}
             label={labels[i]}
             set={set}
             isPr={set.id === prSetId}
-            previous={previousLabel(lastSets, exercise.sets, i, (s) => formatSetSummary(s, track, prefs.unit))}
+            previous={previousCell(i)}
             entry={entry}
             track={track}
             unit={prefs.unit}

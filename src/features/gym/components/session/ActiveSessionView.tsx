@@ -2,8 +2,9 @@ import { newId } from '@/core/newId'
 import { ChevronDown, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { prSetFor } from '../../progress/prLogic'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useInView } from '@/core/useInView'
 import { useBackHandler } from '@/core/backButton'
 import { askConfirm, showUndo } from '@/ui'
 import { getActiveSession, setActiveSession } from '../../session/activeSessionStore'
@@ -12,9 +13,11 @@ import {
   addExercises,
   addSet,
   countUndoneSets,
+  elapsedSec,
   finishSession,
-  formatDuration,
   lastPerformance,
+  pauseSession,
+  resumeSession,
   removeExercise,
   insertSet,
   removeSet,
@@ -37,10 +40,14 @@ import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
 import { RestBar } from './RestBar'
+import { WorkoutClock } from './WorkoutClock'
 import { BodyMap } from '../media/BodyMap'
 import { useCombinedMedia } from '../media/useWorkoutMuscles'
 
-type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: WorkoutExercise }
+/** Sticky header height (py-2 + 44px buttons + border): the stats row counts as hidden once under it. */
+const HEADER_PX = 61
+
+type Picking ={ readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: WorkoutExercise }
 
 type Props = {
   readonly session: ActiveSession
@@ -57,10 +64,18 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const { unit } = useWeightPrefs()
   const { rest } = useRestTimer()
   useBackHandler(onMinimize)
+  const statsRef = useRef<HTMLDListElement>(null)
+  const statsInView = useInView(statsRef, HEADER_PX)
   const [picking, setPicking] = useState<Picking | null>(null)
   const [pr, setPr] = useState<PrNotice | null>(null)
 
-  const elapsedSec = Math.max(0, Math.floor((now - new Date(session.startedAt).getTime()) / 1000))
+  const paused = session.pausedAt !== null
+  const clock = {
+    elapsedSec: elapsedSec(session, now),
+    startedAt: session.startedAt,
+    paused,
+    onTogglePause: () => update(paused ? resumeSession(session) : pauseSession(session)),
+  }
   const stats = sessionStats(session)
   const muscles = useCombinedMedia(session.exercises)
   // Every workout change goes through here, so the running rest always matches the workout.
@@ -141,23 +156,30 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           >
             <ChevronDown className="size-6" aria-hidden />
           </button>
-          <input
-            value={session.name}
-            onChange={(e) => update({ ...session, name: e.target.value })}
-            aria-label="Workout name"
-            className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"
-          />
+          {/* Once the stats row scrolls under the header, the time takes the name's place. */}
+          {statsInView ? (
+            <input
+              value={session.name}
+              onChange={(e) => update({ ...session, name: e.target.value })}
+              aria-label="Workout name"
+              className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"
+            />
+          ) : (
+            <div className="min-w-0 flex-1">
+              <WorkoutClock {...clock} className="h-10 rounded-lg pr-2 text-left text-lg font-semibold text-accent" />
+            </div>
+          )}
           <button type="button" onClick={() => void finish()} className="h-10 rounded-lg bg-accent px-4 font-semibold text-white">
             Finish
           </button>
         </header>
       </div>
 
-      <dl className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2 border-b border-line py-3">
+      <dl ref={statsRef} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2 border-b border-line py-3">
         <div>
           <dt className="text-sm text-muted">Duration</dt>
-          <dd className="text-lg text-accent tabular-nums" aria-label="Elapsed time">
-            {formatDuration(elapsedSec)}
+          <dd>
+            <WorkoutClock {...clock} className="text-lg text-accent" />
           </dd>
         </div>
         <div>

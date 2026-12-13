@@ -138,6 +138,10 @@ export const activeSessionSchema = z.object({
   routineId: z.string().nullable().default(null),
   dayId: z.string().nullable().default(null),
   startedAt: z.string(),
+  /** Set while the workout clock is paused; null when running. */
+  pausedAt: z.string().nullable().default(null),
+  /** Paused time already over, left out of the duration. */
+  pausedSec: z.number().int().min(0).default(0),
   exercises: z.array(workoutExerciseSchema),
 })
 export type ActiveSession = z.infer<typeof activeSessionSchema>

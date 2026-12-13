@@ -1,9 +1,9 @@
-import { ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Copy, FolderInput, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
 import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu } from '@/ui'
-import { deleteRoutine, updateRoutine } from '../../data/gymRepo'
-import { newDay, nextDayName, reorderById } from '../../routines/routineLogic'
+import { deleteRoutine, updateRoutine, writeDayMove } from '../../data/gymRepo'
+import { duplicateDay, moveDay, newDay, nextDayName, reorderById } from '../../routines/routineLogic'
 import type { Routine, RoutineDay } from '../../types'
 import { SortableList } from '../exercise-card/SortableList'
 import { FullScreenLayer } from '../shell/FullScreenLayer'
@@ -13,11 +13,15 @@ import { RoutineHeader } from './RoutineHeader'
 
 type Props = {
   readonly routine: Routine
+  /** Targets of the day menu's "Move to". */
+  readonly otherRoutines: readonly Routine[]
   readonly handle: ReactNode
   /** Day open in the right panel, if it belongs to this routine. */
   readonly selectedDayId: string | undefined
   readonly collapsed: boolean
   readonly onCollapse: (collapsed: boolean) => void
+  /** Opens the routine a day was moved into, so the day stays in sight. */
+  readonly onCollapseOther: (routineId: string, collapsed: boolean) => void
   /** Details page; `editing` opens its editor directly (the day menu's Edit). */
   readonly onOpenDay: (dayId: string, editing?: boolean) => void
   readonly onStart: (day: RoutineDay) => void
@@ -27,7 +31,7 @@ type Menu =
   | { readonly kind: 'routine'; readonly x: number; readonly y: number }
   | { readonly kind: 'day'; readonly day: RoutineDay; readonly x: number; readonly y: number }
 
-export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onCollapse, onOpenDay, onStart }: Props) => {
+export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, collapsed, onCollapse, onCollapseOther, onOpenDay, onStart }: Props) => {
   const uid = useUid()
   const listId = useId()
   // A new day lives only in its editor until Save.
@@ -48,6 +52,16 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
     const ok = await askConfirm({ title: `Delete day "${day.name}"?`, confirmLabel: 'Delete Day', tone: 'danger' })
     if (ok) saveDays(routine.days.filter((d) => d.id !== day.id))
   }
+  const copyOf = (day: RoutineDay) => {
+    const days = duplicateDay(routine.days, day.id)
+    if (days) saveDays(days)
+  }
+  const moveTo = (day: RoutineDay, target: Routine) => {
+    const move = moveDay(routine, target, day.id)
+    if (!move) return
+    writeDayMove(uid, routine.id, move.fromDays, target.id, move.toDays)
+    onCollapseOther(target.id, false)
+  }
   const run = (action: () => void) => () => {
     setMenu(null)
     action()
@@ -58,7 +72,6 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
       <RoutineHeader
         handle={handle}
         name={routine.name}
-        dayCount={routine.days.length}
         collapsed={collapsed}
         controlsId={listId}
         onToggle={() => onCollapse(!collapsed)}
@@ -130,6 +143,9 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
             >
               Edit
             </MenuItem>
+            <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => copyOf(menu.day))}>
+              Duplicate
+            </MenuItem>
             <MenuItem
               icon={<Trash2 className="size-4 shrink-0" aria-hidden />}
               danger
@@ -138,6 +154,15 @@ export const RoutineGroup = ({ routine, handle, selectedDayId, collapsed, onColl
               Delete
             </MenuItem>
           </MenuSection>
+          {otherRoutines.length > 0 && (
+            <MenuSection label="Move to">
+              {otherRoutines.map((r) => (
+                <MenuItem key={r.id} icon={<FolderInput className={MENU_ICON} aria-hidden />} onSelect={run(() => moveTo(menu.day, r))}>
+                  {r.name}
+                </MenuItem>
+              ))}
+            </MenuSection>
+          )}
         </PopupMenu>
       )}
     </section>

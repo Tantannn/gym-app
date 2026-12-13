@@ -72,6 +72,14 @@ export const updateRoutine = (uid: string, id: string, patch: Partial<Pick<Routi
   updateDoc(doc(routinesCol(uid), id), { ...patch, ...syncStamp() }).catch(logWriteError)
 }
 
+/** One batch, so the day is never in both routines or in neither. */
+export const writeDayMove = (uid: string, fromId: string, fromDays: RoutineDay[], toId: string, toDays: RoutineDay[]) => {
+  const batch = writeBatch(db)
+  batch.update(doc(routinesCol(uid), fromId), { days: fromDays, ...syncStamp() })
+  batch.update(doc(routinesCol(uid), toId), { days: toDays, ...syncStamp() })
+  batch.commit().catch(logWriteError)
+}
+
 /** One batch: sortOrder = position for every routine in `ids`. */
 export const writeRoutineOrder = (uid: string, ids: readonly string[]) => {
   const batch = writeBatch(db)

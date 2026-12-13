@@ -1,5 +1,5 @@
 import type { ExerciseRef } from '../types'
-import { EXERCISE_LIBRARY, type Equipment, type LibraryExercise, type Muscle } from './exerciseLibrary'
+import { EXERCISE_ALIASES, EXERCISE_LIBRARY, type Equipment, type LibraryExercise, type Muscle } from './exerciseLibrary'
 
 export const MUSCLE_LABEL = {
   chest: 'Chest',
@@ -42,14 +42,20 @@ export type ExerciseFilter = {
   readonly equipment: Equipment | null
 }
 
-/** Every query word must appear in the name; results sorted by name. */
+const ALIASES: Readonly<Record<string, string | undefined>> = EXERCISE_ALIASES
+
+/** Name, aliases and muscle group: what a query word may match. */
+const searchText = (e: LibraryExercise) =>
+  normalizeExerciseName(`${e.name} ${ALIASES[e.id] ?? ''} ${MUSCLE_LABEL[e.muscle]}`)
+
+/** Every query word must appear in the name, an alias or the muscle group; results sorted by name. */
 export const filterExercises = <T extends LibraryExercise,>(list: readonly T[], f: ExerciseFilter): T[] => {
   const words = normalizeExerciseName(f.query).split(/\s+/).filter(Boolean)
   return list
     .filter((e) => (f.muscle === null || e.muscle === f.muscle) && (f.equipment === null || e.equipment === f.equipment))
     .filter((e) => {
-      const name = normalizeExerciseName(e.name)
-      return words.every((w) => name.includes(w))
+      const text = searchText(e)
+      return words.every((w) => text.includes(w))
     })
     .sort((a, b) => a.name.localeCompare(b.name))
 }

@@ -45,6 +45,8 @@ export const EXERCISE_MEDIA: Readonly<Record<LibraryExerciseId, ExerciseMedia>> 
   'kettlebell-swing-kettlebell': { photo: 'One-Arm_Kettlebell_Swings', primary: ['hamstring'], secondary: ['calves', 'gluteal', 'lower-back', 'back-deltoids'] },
   'pullover-dumbbell': { photo: 'Bent-Arm_Dumbbell_Pullover', primary: ['chest'], secondary: ['upper-back', 'front-deltoids', 'triceps'] },
   'overhead-press-barbell': { photo: 'Standing_Military_Press', primary: ['front-deltoids'], secondary: ['triceps'] },
+  'seated-overhead-press-barbell': { photo: 'Seated_Barbell_Military_Press', primary: ['front-deltoids'], secondary: ['triceps'] },
+  'seated-overhead-press-dumbbell': { photo: 'Dumbbell_Shoulder_Press', primary: ['front-deltoids'], secondary: ['triceps'] },
   'shoulder-press-dumbbell': { photo: 'Dumbbell_Shoulder_Press', primary: ['front-deltoids'], secondary: ['triceps'] },
   'arnold-press-dumbbell': { photo: 'Arnold_Dumbbell_Press', primary: ['front-deltoids'], secondary: ['triceps'] },
   'shoulder-press-machine': { photo: 'Machine_Shoulder_Military_Press', primary: ['front-deltoids'], secondary: ['triceps'] },

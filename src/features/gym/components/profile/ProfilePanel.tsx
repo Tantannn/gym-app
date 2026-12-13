@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { useAuthState } from '@/features/auth'
+import { avatarUrl, useAuthState } from '@/features/auth'
 import { useWorkouts } from '../../data/useGymData'
 import { WorkoutFeed } from '../history/WorkoutFeed'
 import { ProgressSection } from '../progress/ProgressSection'
@@ -17,6 +17,7 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
   const workouts = useWorkouts()
   const user = auth.status === 'signedIn' ? auth.user : null
   const name = user?.displayName || user?.email?.split('@')[0] || 'You'
+  const photo = user && avatarUrl(user)
 
   return (
     <>
@@ -29,8 +30,9 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
         }
       />
       <div className="flex items-center gap-5 py-3">
-        {user?.photoURL ? (
-          <img src={user.photoURL} alt="" className="size-20 shrink-0 rounded-full object-cover" />
+        {photo ? (
+          // Google photo URLs can refuse requests that carry a referrer.
+          <img src={photo} alt="" referrerPolicy="no-referrer" className="size-20 shrink-0 rounded-full object-cover" />
         ) : (
           <span
             aria-hidden

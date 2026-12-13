@@ -5,13 +5,16 @@ import {
   cleanEditedWorkout,
   adjustRest,
   countUndoneSets,
+  elapsedSec,
   finishSession,
+  pauseSession,
+  resumeSession,
   formatDuration,
   formatWorkoutTime,
   insertSet,
   lastPerformance,
   parseBoundedNumber,
-  previousLabel,
+  previousSet,
   removeSet,
   reorderSessionExercises,
   replaceSessionExercise,
@@ -96,18 +99,39 @@ describe('session', () => {
     expect(w).toMatchObject({ routineId: 'r1', dayId: 'd1' })
   })
 
+  it('leaves paused time out of elapsed and the finished duration', () => {
+    const at = (t: string) => new Date(`2026-12-09T${t}Z`)
+    let s = startSession(SOURCE, at('10:00:00'), counterId())
+    s = pauseSession(s, at('10:10:00'))
+    expect(elapsedSec(s, at('10:30:00').getTime())).toBe(600)
+    expect(pauseSession(s, at('10:20:00'))).toBe(s)
+    s = resumeSession(s, at('10:30:00'))
+    expect(s).toMatchObject({ pausedAt: null, pausedSec: 1200 })
+    expect(elapsedSec(s, at('10:35:00').getTime())).toBe(900)
+    expect(finishSession(s, at('10:40:00')).durationSec).toBe(1200)
+  })
+
+  it('finishing while paused stops the clock at the pause', () => {
+    const s = pauseSession(startSession(SOURCE, new Date('2026-12-09T10:00:00Z'), counterId()), new Date('2026-12-09T10:05:00Z'))
+    const w = finishSession(s, new Date('2026-12-09T11:00:00Z'))
+    expect(w.durationSec).toBe(300)
+    expect(w.pausedAt).toBeNull()
+  })
+
   it('drops exercises with no done sets', () => {
     expect(finishSession(startSession(SOURCE, new Date(), counterId())).exercises).toEqual([])
   })
 })
 
-describe('lastPerformance / previousLabel', () => {
+describe('lastPerformance / previousSet', () => {
   const workout = (name: string, weightKg: number, exerciseId?: string): Workout => ({
     id: name + weightKg,
     name: 'w',
     routineId: null,
     dayId: null,
     startedAt: '',
+    pausedAt: null,
+    pausedSec: 0,
     finishedAt: '',
     durationSec: 0,
     exercises: [{ id: 'x', exerciseId, name, restSec: 90, sets: [{ id: 's', weightKg, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }] }],
@@ -125,16 +149,16 @@ describe('lastPerformance / previousLabel', () => {
     expect(lastPerformance(history, { exerciseId: 'bench', name: 'Bench' })?.[0].weightKg).toBe(60)
   })
 
-  it('labels by position within the set kind', () => {
+  it('matches by position within the set kind', () => {
     const mk = (id: string, weightKg: number, kind: 'normal' | 'warmup') => ({ id, weightKg, reps: 10, durationSec: null, distanceM: null, kind, isDone: true })
     const last = [mk('a', 60, 'normal')]
-    expect(previousLabel(last, last, 0)).toBe('60 × 10')
-    expect(previousLabel(last, [mk('x', 0, 'normal'), mk('y', 0, 'normal')], 1)).toBeNull()
-    expect(previousLabel(null, last, 0)).toBeNull()
+    expect(previousSet(last, last, 0)?.id).toBe('a')
+    expect(previousSet(last, [mk('x', 0, 'normal'), mk('y', 0, 'normal')], 1)).toBeNull()
+    expect(previousSet(null, last, 0)).toBeNull()
     // A warm-up added in front doesn't shift working set 1 onto it.
     const now = [mk('w', 20, 'warmup'), mk('n', 0, 'normal')]
-    expect(previousLabel(last, now, 1)).toBe('60 × 10')
-    expect(previousLabel(last, now, 0)).toBeNull()
+    expect(previousSet(last, now, 1)?.id).toBe('a')
+    expect(previousSet(last, now, 0)).toBeNull()
   })
 })
 

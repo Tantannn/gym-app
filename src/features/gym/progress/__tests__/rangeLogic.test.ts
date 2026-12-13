@@ -8,6 +8,8 @@ const w = (startedAt: string, durationSec = 600): Workout => ({
   routineId: null,
   dayId: null,
   startedAt,
+  pausedAt: null,
+  pausedSec: 0,
   finishedAt: startedAt,
   durationSec,
   exercises: [{ id: 'e', name: 'Bench', restSec: 90, sets: [{ id: 's', weightKg: 100, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }] }],

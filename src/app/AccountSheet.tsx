@@ -1,6 +1,7 @@
-import { signOut } from 'firebase/auth'
-import { LogOut, Moon, Sun } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { signOut, type User } from 'firebase/auth'
+import { Link2, LogOut, Moon, Sun } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { hasGoogle, linkGoogle, useAuthState } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
 import { auth } from '@/core/firestore/firebase'
 import { useTheme } from '@/core/useTheme'
@@ -10,8 +11,20 @@ const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left h
 /** Bottom sheet replacing the todo app's sidebar: the only app-level actions are theme and sign out. */
 export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
   const { theme, toggle } = useTheme()
+  const authState = useAuthState()
   const firstRef = useRef<HTMLButtonElement>(null)
+  const [linking, setLinking] = useState(false)
+  const [linkError, setLinkError] = useState<string | null>(null)
   useBackHandler(onClose)
+  const user = authState.status === 'signedIn' ? authState.user : null
+
+  const connectGoogle = async (u: User) => {
+    setLinking(true)
+    setLinkError(null)
+    const result = await linkGoogle(u)
+    setLinking(false)
+    if (!result.ok && !result.cancelled) setLinkError(result.message)
+  }
 
   useEffect(() => {
     const opener = document.activeElement
@@ -30,6 +43,16 @@ export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
           {theme === 'dark' ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
           {theme === 'dark' ? 'Light mode' : 'Dark mode'}
         </button>
+        {user && !hasGoogle(user) && (
+          <button type="button" disabled={linking} onClick={() => void connectGoogle(user)} className={`${ROW} disabled:opacity-60`}>
+            <Link2 className="size-5" aria-hidden /> {linking ? 'Connecting…' : 'Connect Google account (photo)'}
+          </button>
+        )}
+        {linkError && (
+          <p role="alert" className="px-3 py-1 text-sm text-danger">
+            {linkError}
+          </p>
+        )}
         <button type="button" onClick={() => void signOut(auth)} className={`${ROW} text-danger`}>
           <LogOut className="size-5" aria-hidden /> Sign out
         </button>

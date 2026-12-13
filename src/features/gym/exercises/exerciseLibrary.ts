@@ -69,6 +69,8 @@ export const EXERCISE_LIBRARY = [
   { id: 'pullover-dumbbell', name: 'Pullover (Dumbbell)', muscle: 'back', equipment: 'dumbbell' },
   // shoulders
   { id: 'overhead-press-barbell', name: 'Overhead Press (Barbell)', muscle: 'shoulders', equipment: 'barbell' },
+  { id: 'seated-overhead-press-barbell', name: 'Seated Overhead Press (Barbell)', muscle: 'shoulders', equipment: 'barbell' },
+  { id: 'seated-overhead-press-dumbbell', name: 'Seated Overhead Press (Dumbbell)', muscle: 'shoulders', equipment: 'dumbbell' },
   { id: 'shoulder-press-dumbbell', name: 'Shoulder Press (Dumbbell)', muscle: 'shoulders', equipment: 'dumbbell' },
   { id: 'arnold-press-dumbbell', name: 'Arnold Press (Dumbbell)', muscle: 'shoulders', equipment: 'dumbbell' },
   { id: 'shoulder-press-machine', name: 'Shoulder Press (Machine)', muscle: 'shoulders', equipment: 'machine' },
@@ -215,3 +217,21 @@ export const EXERCISE_LIBRARY = [
 ] as const satisfies readonly LibraryExercise[]
 
 export type LibraryExerciseId = (typeof EXERCISE_LIBRARY)[number]['id']
+
+const LATERAL = 'side raise fly flye flying delt'
+/** Other words people search with; matched like the name, so 'shoulder fly' finds the lateral raise. */
+export const EXERCISE_ALIASES: Readonly<Partial<Record<LibraryExerciseId, string>>> = {
+  'lateral-raise-dumbbell': LATERAL,
+  'lateral-raise-cable': LATERAL,
+  'lateral-raise-machine': LATERAL,
+  'rear-delt-fly-dumbbell': 'reverse flye flying raise',
+  'rear-delt-fly-machine': 'reverse flye flying pec deck',
+  'overhead-press-barbell': 'ohp military shoulder press standing',
+  'seated-overhead-press-barbell': 'ohp military shoulder press',
+  'seated-overhead-press-dumbbell': 'military shoulder press',
+  'shoulder-press-dumbbell': 'overhead press',
+  'shoulder-press-machine': 'overhead press',
+  'chest-fly-dumbbell': 'flye flying pec',
+  'incline-chest-fly-dumbbell': 'flye flying pec',
+  'chest-fly-machine': 'flye flying pec deck butterfly',
+}

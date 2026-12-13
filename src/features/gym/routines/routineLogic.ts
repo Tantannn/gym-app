@@ -51,6 +51,30 @@ export const newDay = (name: string, newId = defaultId): RoutineDay => ({ id: ne
 
 export const nextDayName = (days: readonly RoutineDay[]) => `Day ${days.length + 1}`
 
+/** A copy with fresh ids (day and exercises), so editing one never touches the other. */
+export const copyDay = (day: RoutineDay, name: string, newId = defaultId): RoutineDay => ({
+  id: newId(),
+  name,
+  exercises: day.exercises.map((e) => ({ ...e, id: newId(), sets: e.sets.map((s) => ({ ...s })) })),
+})
+
+/** Days with a copy of `dayId` right after it, named "<name> (copy)". Null when the day is gone. */
+export const duplicateDay = (days: readonly RoutineDay[], dayId: string, newId = defaultId): RoutineDay[] | null => {
+  const index = days.findIndex((d) => d.id === dayId)
+  if (index < 0) return null
+  const copy = copyDay(days[index], `${days[index].name} (copy)`, newId)
+  return [...days.slice(0, index + 1), copy, ...days.slice(index + 1)]
+}
+
+export type DayMove = { readonly fromDays: RoutineDay[]; readonly toDays: RoutineDay[] }
+
+/** Takes the day out of `from` and appends it to `to`, same id. Null when it isn't in `from` or both are one routine. */
+export const moveDay = (from: Routine, to: Routine, dayId: string): DayMove | null => {
+  const day = from.days.find((d) => d.id === dayId)
+  if (!day || from.id === to.id) return null
+  return { fromDays: from.days.filter((d) => d.id !== dayId), toDays: [...to.days, day] }
+}
+
 export const patchDay = (days: readonly RoutineDay[], dayId: string, patch: Partial<Omit<RoutineDay, 'id'>>) =>
   days.map((d) => (d.id === dayId ? { ...d, ...patch } : d))
 

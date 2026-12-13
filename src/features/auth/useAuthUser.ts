@@ -15,7 +15,14 @@ onAuthStateChanged(auth, (user) => {
   listeners.forEach((l) => l())
 })
 
-const subscribe = (l: () => void) => {
+/** After updateProfile: Firebase mutates the same User and fires no auth event, so re-emit it. */
+export const refreshAuthUser = () => {
+  if (!auth.currentUser) return
+  state = { status: 'signedIn', user: auth.currentUser }
+  listeners.forEach((l) => l())
+}
+
+const subscribe =(l: () => void) => {
   listeners.add(l)
   return () => {
     listeners.delete(l)

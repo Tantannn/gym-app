@@ -77,6 +77,22 @@ export const formatSetSummary = (s: SetValues, track: Track, unit: WeightUnit): 
   }
 }
 
+/** PREVIOUS cell: mirrors the weight box, e.g. "45 × 5" over "110 total", or "110 × 5" over "45/side". */
+export type PreviousCell = { readonly main: string; readonly sub: string | null }
+
+/** `sided` = barbell/dumbbell (hasPerSide). Pass prefs from prefsForExercise (per-exercise bar). */
+export const formatPrevious = (s: SetValues, track: Track, sided: boolean, entry: WeightEntry, prefs: WeightPrefs): PreviousCell => {
+  if (track !== 'weightReps' || !sided || s.weightKg === null) {
+    return { main: formatSetSummary(s, track, prefs.unit), sub: null }
+  }
+  const total = formatTotal(s.weightKg, prefs.unit)
+  const perSide = displayWeight(s.weightKg, 'perSide', prefs)
+  const reps = s.reps ?? 0
+  return entry === 'perSide'
+    ? { main: `${perSide} × ${reps}`, sub: `${total} total` }
+    : { main: `${total} × ${reps}`, sub: `${perSide}/side` }
+}
+
 /**
  * " (20 kg/side)" after a set of a per-side exercise (as the user enters it now, with the exercise's
  * current bar), else "". Pass prefs from prefsForExercise.

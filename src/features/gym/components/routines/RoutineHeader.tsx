@@ -11,7 +11,6 @@ type Props = {
   /** Drag handle for reordering routines. */
   readonly handle: ReactNode
   readonly name: string
-  readonly dayCount: number
   readonly collapsed: boolean
   readonly controlsId: string
   readonly onToggle: () => void
@@ -20,9 +19,9 @@ type Props = {
   readonly rename: Rename | null
 }
 
-/** Folder-style row: caret + "Name (n)" in muted text, "⋯" always visible. */
+/** Folder-style row: caret + name in muted text, "⋯" always visible. */
 export const RoutineHeader = (props: Props) => {
-  const { handle, name, dayCount, collapsed, controlsId, onToggle, onMenu, menuOpen, rename } = props
+  const { handle, name, collapsed, controlsId, onToggle, onMenu, menuOpen, rename } = props
   if (rename) {
     return (
       <div className="flex min-h-11 items-center pr-1">
@@ -45,7 +44,6 @@ export const RoutineHeader = (props: Props) => {
         >
           <Caret className="size-5 shrink-0" aria-hidden />
           <span className="truncate">{name}</span>
-          <span className="shrink-0 tabular-nums">({dayCount})</span>
         </button>
       </h2>
       <button

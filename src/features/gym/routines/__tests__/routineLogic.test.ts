@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   addRoutineSet,
   dayAfterWorkout,
+  duplicateDay,
   exercisesNotInDay,
   fromWorkoutExercises,
+  moveDay,
   moveItem,
   removeRoutineSet,
   reorderById,
@@ -151,5 +153,36 @@ describe('dayAfterWorkout', () => {
   it('is null when nothing changed or nothing was ticked', () => {
     expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(0, 0), set(0, 0)])])).toBeNull()
     expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(60, 8, false)])])).toBeNull()
+  })
+})
+
+describe('duplicateDay / moveDay', () => {
+  const day = (id: string, name = id) => ({ id, name, exercises: [ex([{ kg: 50, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const }])] })
+  const routine = (id: string, days: ReturnType<typeof day>[]): Routine => ({ id, name: id, days, createdAt: '2026-01-01T00:00:00Z', sortOrder: null })
+  let n = 0
+  const ids = () => `n${++n}`
+
+  it('inserts a copy with fresh ids right after the day', () => {
+    const next = duplicateDay([day('a', 'Push'), day('b')], 'a', ids)
+    expect(next?.map((d) => d.name)).toEqual(['Push', 'Push (copy)', 'b'])
+    expect(next?.[1].id).not.toBe('a')
+    expect(next?.[1].exercises[0].id).not.toBe('e')
+    expect(next?.[1].exercises[0].sets).toEqual(next?.[0].exercises[0].sets)
+  })
+
+  it('returns null for a missing day', () => {
+    expect(duplicateDay([day('a')], 'zz', ids)).toBeNull()
+  })
+
+  it('moves a day to the end of the other routine, keeping its id', () => {
+    const move = moveDay(routine('r1', [day('a'), day('b')]), routine('r2', [day('c')]), 'a')
+    expect(move?.fromDays.map((d) => d.id)).toEqual(['b'])
+    expect(move?.toDays.map((d) => d.id)).toEqual(['c', 'a'])
+  })
+
+  it('refuses a move within one routine or of a missing day', () => {
+    const r = routine('r1', [day('a')])
+    expect(moveDay(r, r, 'a')).toBeNull()
+    expect(moveDay(r, routine('r2', []), 'zz')).toBeNull()
   })
 })

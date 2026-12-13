@@ -10,6 +10,8 @@ const session = (exercises: WorkoutExercise[]): ActiveSession => ({
   routineId: null,
   dayId: null,
   startedAt: '2026-12-10T10:00:00Z',
+  pausedAt: null,
+  pausedSec: 0,
   exercises,
 })
 

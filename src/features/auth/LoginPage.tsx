@@ -3,6 +3,7 @@ import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { auth } from '@/core/firestore/firebase'
 import { authErrorMessage } from './authErrors'
+import { signInWithGoogle } from './googleSignIn'
 
 type Mode = 'signIn' | 'signUp'
 
@@ -29,7 +30,15 @@ export const LoginPage = () => {
     }
   }
 
-  const submitLabel = mode === 'signIn' ? 'Sign in' : 'Sign up'
+  const google = async () => {
+    setBusy(true)
+    setError(null)
+    const result = await signInWithGoogle()
+    setBusy(false)
+    if (!result.ok && !result.cancelled) setError(result.message)
+  }
+
+  const submitLabel =mode === 'signIn' ? 'Sign in' : 'Sign up'
 
   return (
     <main className="pt-safe pb-safe flex min-h-full items-center justify-center p-4">
@@ -72,6 +81,14 @@ export const LoginPage = () => {
           className="h-11 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-60"
         >
           {busy ? 'Please wait…' : submitLabel}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void google()}
+          className="h-11 w-full rounded-lg border border-line font-medium hover:bg-surface-2 disabled:opacity-60"
+        >
+          Continue with Google
         </button>
         <button
           type="button"

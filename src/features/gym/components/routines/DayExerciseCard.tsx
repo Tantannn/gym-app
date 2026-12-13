@@ -10,7 +10,6 @@ import { SetFields } from '../exercise-card/set-inputs/SetFields'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
 import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
-import { PerSideTotal } from '../exercise-card/set-inputs/PerSideTotal'
 import { SetBadge } from '../exercise-card/SetBadge'
 import { SwipeReveal } from '../exercise-card/SwipeReveal'
 import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, TABLE_HEAD } from '../exercise-card/styles'
@@ -80,11 +79,6 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                   <X className="size-4" aria-hidden />
                 </button>
               </div>
-              {track === 'weightReps' && hasPerSide(ex.exerciseId) && (
-                <div className={`${GRID} pb-1.5`}>
-                  <PerSideTotal totalKg={s.kg} entry={entry} exerciseId={ex.exerciseId} column="col-start-2" />
-                </div>
-              )}
             </SwipeReveal>
           </motion.li>
         ))}

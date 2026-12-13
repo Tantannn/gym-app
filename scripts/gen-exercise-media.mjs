@@ -48,6 +48,8 @@ const PHOTO = {
   'kettlebell-swing-kettlebell': 'One-Arm_Kettlebell_Swings',
   'pullover-dumbbell': 'Bent-Arm_Dumbbell_Pullover',
   'overhead-press-barbell': 'Standing_Military_Press',
+  'seated-overhead-press-barbell': 'Seated_Barbell_Military_Press',
+  'seated-overhead-press-dumbbell': 'Dumbbell_Shoulder_Press',
   'shoulder-press-dumbbell': 'Dumbbell_Shoulder_Press',
   'arnold-press-dumbbell': 'Arnold_Dumbbell_Press',
   'shoulder-press-machine': 'Machine_Shoulder_Military_Press',

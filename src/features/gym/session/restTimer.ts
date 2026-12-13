@@ -22,10 +22,50 @@ const set = (next: RestTimerState) => {
   listeners.forEach((l) => l())
 }
 
+// --- Quiet while the app is open ---
+// The alarm is always scheduled (JS may not run once the app is in the background), then dropped just
+// before the end if the app is on screen: RestBar's animation is the signal there. Leaving the app in
+// that last moment schedules it again.
+const QUIET_LEAD_MS = 1500
+let quietTimer: ReturnType<typeof setTimeout> | undefined
+let alarmDropped = false
+
+const scheduleAlarm = (rest: Rest, upNextLabel: string | null) => {
+  alarmDropped = false
+  scheduleRestEnd({ exerciseName: rest.exerciseName, endsAt: rest.endsAt, upNext: upNextLabel ?? undefined }, getAlertPrefs())
+}
+
+const stopQuietTimer = () => {
+  clearTimeout(quietTimer)
+  quietTimer = undefined
+}
+
+const armQuietTimer = (endsAt: number) => {
+  stopQuietTimer()
+  quietTimer = setTimeout(() => {
+    if (document.visibilityState !== 'visible') return
+    alarmDropped = true
+    clearRestEnd()
+  }, Math.max(0, endsAt - QUIET_LEAD_MS - Date.now()))
+}
+
+let listening = false
+const listenForBackground = () => {
+  if (listening) return
+  listening = true
+  // App-lifetime store, so the listener is never removed.
+  document.addEventListener('visibilitychange', () => {
+    const { rest, upNextLabel } = state
+    if (document.visibilityState === 'hidden' && alarmDropped && rest && rest.endsAt > Date.now()) scheduleAlarm(rest, upNextLabel)
+  })
+}
+
 // The Android alarm follows the timer: start/adjust reschedule it, skip/close removes it.
 const runRest = (rest: Rest, upNextLabel: string | null) => {
   set({ ...state, rest, upNextLabel })
-  scheduleRestEnd({ exerciseName: rest.exerciseName, endsAt: rest.endsAt, upNext: upNextLabel ?? undefined }, getAlertPrefs())
+  listenForBackground()
+  scheduleAlarm(rest, upNextLabel)
+  armQuietTimer(rest.endsAt)
 }
 
 export const adjustRestBy = (deltaSec: number): void => {
@@ -34,6 +74,7 @@ export const adjustRestBy = (deltaSec: number): void => {
 
 export const skipRest = (): void => {
   set({ ...state, rest: null, upNextLabel: null })
+  stopQuietTimer()
   clearRestEnd()
 }
 
@@ -70,6 +111,7 @@ export const startRestAfterTick = (session: ActiveSession, ex: WorkoutExercise):
 
 /** Workout finished or discarded. */
 export const resetRestTimer = (): void => {
+  stopQuietTimer()
   clearRestEnd()
   set(IDLE)
 }

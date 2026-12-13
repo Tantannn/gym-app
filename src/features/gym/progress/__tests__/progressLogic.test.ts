@@ -17,6 +17,8 @@ const workout = (startedAt: string, exercises: Ex[]): Workout => ({
   routineId: null,
   dayId: null,
   startedAt,
+  pausedAt: null,
+  pausedSec: 0,
   finishedAt: startedAt,
   durationSec: 0,
   exercises: exercises.map(([name, kgs, exerciseId], i) => ({

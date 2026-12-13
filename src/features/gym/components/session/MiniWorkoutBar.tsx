@@ -4,7 +4,7 @@ import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../../session/activeSessionStore'
-import { formatDuration } from '../../session/sessionLogic'
+import { elapsedSec, formatDuration } from '../../session/sessionLogic'
 import type { ActiveSession } from '../../types'
 
 type Props = { readonly session: ActiveSession; readonly onOpen: () => void }
@@ -17,7 +17,7 @@ const currentExercise = (session: ActiveSession) =>
 export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
   const uid = useUid()
   const now = useTick()
-  const elapsedSec = Math.max(0, Math.floor((now - new Date(session.startedAt).getTime()) / 1000))
+  const elapsed = elapsedSec(session, now)
   const current = currentExercise(session)
 
   return (
@@ -40,7 +40,7 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
             <span className="flex items-center gap-2 font-semibold">
               <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden />
               <span className="truncate">{session.name}</span>
-              <span className="shrink-0 tabular-nums">{formatDuration(elapsedSec)}</span>
+              <span className="shrink-0 tabular-nums">{formatDuration(elapsed)}</span>
             </span>
             <span className="block truncate text-sm text-muted">{current ?? 'No exercises yet'}</span>
           </span>

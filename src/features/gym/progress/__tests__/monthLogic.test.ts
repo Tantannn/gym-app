@@ -10,6 +10,8 @@ const w = (startedAt: string, name: string, sets: ReturnType<typeof set>[]): Wor
   routineId: null,
   dayId: null,
   startedAt,
+  pausedAt: null,
+  pausedSec: 0,
   finishedAt: startedAt,
   durationSec: 600,
   exercises: [{ id: `e-${startedAt}`, name, restSec: 90, sets }],
