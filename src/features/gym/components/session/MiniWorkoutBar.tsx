@@ -4,6 +4,7 @@ import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../../session/activeSessionStore'
+import { resetRestTimer } from '../../session/restTimer'
 import { elapsedSec, formatDuration } from '../../session/sessionLogic'
 import type { ActiveSession } from '../../types'
 
@@ -47,7 +48,11 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
         </button>
         <button
           type="button"
-          onClick={async () => (await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' })) && setActiveSession(uid, null)}
+          onClick={async () => {
+            if (!(await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' }))) return
+            resetRestTimer()
+            setActiveSession(uid, null)
+          }}
           aria-label="Discard workout"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-danger"
         >

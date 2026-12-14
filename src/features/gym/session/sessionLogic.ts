@@ -27,6 +27,7 @@ const emptySet = (newId: NewId): WorkoutSet => ({
   durationSec: null,
   distanceM: null,
   kind: 'normal',
+  rir: null,
   isDone: false,
 })
 
@@ -205,6 +206,10 @@ export type Rest = {
   readonly endsAt: number
   readonly totalSec: number
 }
+
+/** Warm-ups need less recovery: half the exercise's rest. */
+export const restSecAfter = (ex: Pick<WorkoutExercise, 'restSec'>, set: Pick<WorkoutSet, 'kind'>): number =>
+  isWarmup(set) ? Math.round(ex.restSec / 2) : ex.restSec
 
 export const startRest = (exerciseId: string, exerciseName: string, seconds: number, now = Date.now()): Rest => ({
   exerciseId,

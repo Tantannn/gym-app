@@ -1,6 +1,8 @@
 import { Check, Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
+import { STEP, suggestBumps, type WeightBump } from '../../session/progressionLogic'
+import { toggleRir, useRirExercises } from '../../session/rirPrefs'
 import { previousSet } from '../../session/sessionLogic'
 import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatPrevious, trackFor, trackHeaders } from '../../progress/trackLogic'
@@ -8,11 +10,13 @@ import { entryFor, hasPerSide, isBarbell, prefsForExercise } from '../../weight/
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
 import { barProps } from '../exercise-card/header/barProps'
 import { ExerciseHeader } from '../exercise-card/header/ExerciseHeader'
+import type { ExerciseNoteData } from '../exercise-card/header/ExerciseNote'
+import { STALL_SESSIONS } from '../../progress/stallLogic'
 import type { ExerciseMenuActions } from '../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../exercise-card/SortableList'
 import { ADD_SET_BTN, CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../exercise-card/styles'
 import { PlateCalculator } from '../plates/PlateCalculator'
-import { SetRow } from './SetRow'
+import { SetRow } from './set-row/SetRow'
 
 type Props = {
   readonly mode: SetRowMode
@@ -26,6 +30,10 @@ type Props = {
   readonly onRestChange: (seconds: number) => void
   readonly onAddSet: () => void
   readonly onRemoveSet: (setId: string) => void
+  /** Live workouts: fill the suggested weights in. Without it, no RIR or suggestion UI. */
+  readonly onBumpWeights?: (bumps: readonly WeightBump[]) => void
+  /** Sessions in a row without a new best (live workouts). */
+  readonly stalled?: number
 }
 
 export const ExerciseCard = ({
@@ -39,8 +47,11 @@ export const ExerciseCard = ({
   onRestChange,
   onAddSet,
   onRemoveSet,
+  onBumpWeights,
+  stalled,
 }: Props) => {
   const prefs = useWeightPrefs()
+  const rirIds = useRirExercises()
   const entry = entryFor(exercise.exerciseId, prefs)
   const id = exercise.exerciseId
   const track = trackFor(id)
@@ -50,6 +61,15 @@ export const ExerciseCard = ({
   const sided = track === 'weightReps' && hasPerSide(id)
   const labels = setLabels(exercise.sets)
   const exPrefs = prefsForExercise(prefs, id)
+  const rirCapable = onBumpWeights !== undefined && id !== undefined && (track === 'weightReps' || track === 'reps')
+  const asksRir = rirCapable && rirIds.includes(id)
+  const bumps = asksRir && track === 'weightReps' ? suggestBumps(lastSets, exercise.sets, prefs.unit) : []
+  // The suggestion wins over the stall: it is something to act on.
+  const noteFor = (): ExerciseNoteData | undefined => {
+    if (bumps.length > 0 && onBumpWeights) return { kind: 'bump', label: `+${STEP[prefs.unit]} ${prefs.unit}`, onApply: () => onBumpWeights(bumps) }
+    if (stalled !== undefined && stalled >= STALL_SESSIONS) return { kind: 'stalled', sessions: stalled }
+    return undefined
+  }
   const previousCell = (i: number) => {
     const last = previousSet(lastSets, exercise.sets, i)
     return last && formatPrevious(last, track, sided, entry, exPrefs)
@@ -65,6 +85,8 @@ export const ExerciseCard = ({
       actions={actions}
       perSide={id && sided ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
       bar={id && barbell ? barProps(id, prefs) : undefined}
+      rir={rirCapable ? { on: asksRir, onToggle: () => toggleRir(id) } : undefined}
+      note={noteFor()}
     />
     <div className={`${SET_GRID[mode]} ${TABLE_HEAD}`}>
       <span aria-hidden>Set</span>
@@ -105,6 +127,7 @@ export const ExerciseCard = ({
             entry={entry}
             track={track}
             unit={prefs.unit}
+            asksRir={asksRir}
             onChange={(patch) => onSetChange(set.id, patch)}
             onRemove={() => onRemoveSet(set.id)}
           />

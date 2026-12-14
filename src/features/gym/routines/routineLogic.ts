@@ -58,6 +58,9 @@ export const copyDay = (day: RoutineDay, name: string, newId = defaultId): Routi
   exercises: day.exercises.map((e) => ({ ...e, id: newId(), sets: e.sets.map((s) => ({ ...s })) })),
 })
 
+/** Every day copied with fresh ids, names kept: the days of a duplicated routine. */
+export const copyDays = (days: readonly RoutineDay[], newId = defaultId): RoutineDay[] => days.map((d) => copyDay(d, d.name, newId))
+
 /** Days with a copy of `dayId` right after it, named "<name> (copy)". Null when the day is gone. */
 export const duplicateDay = (days: readonly RoutineDay[], dayId: string, newId = defaultId): RoutineDay[] | null => {
   const index = days.findIndex((d) => d.id === dayId)

@@ -1,5 +1,6 @@
 import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
+import { ExerciseNote, type ExerciseNoteData } from './ExerciseNote'
 import { BarChip } from './BarChip'
 import type { BarProps } from './barProps'
 import { RestChip } from './RestChip'
@@ -18,9 +19,13 @@ type Props = {
   readonly perSide?: { readonly on: boolean; readonly onToggle: () => void }
   /** Barbells only: this exercise's bar weight. */
   readonly bar?: BarProps
+  /** Live workouts only: ask reps in reserve after each tick. */
+  readonly rir?: { readonly on: boolean; readonly onToggle: () => void }
+  /** Information line under the chips (weight suggestion, stall). */
+  readonly note?: ExerciseNoteData
 }
 
-export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar }: Props) => (
+export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar, rir, note }: Props) => (
   <header className="space-y-3">
     <div className="flex items-center gap-2">
       {handle}
@@ -43,6 +48,18 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
         </button>
       )}
       {bar && <BarChip name={name} {...bar} />}
+      {rir && (
+        <button
+          type="button"
+          aria-pressed={rir.on}
+          onClick={rir.onToggle}
+          title="Ask how many reps you had left after each set"
+          className={`${CHIP} transition-colors ${rir.on ? 'bg-accent/15 text-accent' : ''}`}
+        >
+          RIR
+        </button>
+      )}
     </div>
+    {note && <ExerciseNote note={note} />}
   </header>
 )

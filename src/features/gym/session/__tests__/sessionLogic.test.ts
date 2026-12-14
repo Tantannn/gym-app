@@ -20,6 +20,7 @@ import {
   replaceSessionExercise,
   restFraction,
   restRemainingSec,
+  restSecAfter,
   startRest,
   sessionStats,
   startSession,
@@ -78,9 +79,9 @@ describe('session', () => {
     const newId = counterId()
     let s = startSession(SOURCE, new Date(), newId)
     const ex = s.exercises[0]
-    s = updateSet(s, ex.id, ex.sets[1].id, { durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true })
+    s = updateSet(s, ex.id, ex.sets[1].id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     s = addSet(s, ex.id, newId)
-    expect(s.exercises[0].sets[2]).toMatchObject({ weightKg: 70, reps: 6, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: false })
+    expect(s.exercises[0].sets[2]).toMatchObject({ weightKg: 70, reps: 6, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: false })
   })
 
   it('adds picked exercises with one empty set', () => {
@@ -91,7 +92,7 @@ describe('session', () => {
   it('finish keeps only done sets, counts undone and computes duration', () => {
     let s = startSession(SOURCE, new Date('2026-12-09T10:00:00Z'), counterId())
     const ex = s.exercises[0]
-    s = updateSet(s, ex.id, ex.sets[0].id, { durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true })
+    s = updateSet(s, ex.id, ex.sets[0].id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     expect(countUndoneSets(s)).toBe(1)
     const w = finishSession(s, new Date('2026-12-09T10:45:30Z'))
     expect(w.durationSec).toBe(2730)
@@ -134,7 +135,7 @@ describe('lastPerformance / previousSet', () => {
     pausedSec: 0,
     finishedAt: '',
     durationSec: 0,
-    exercises: [{ id: 'x', exerciseId, name, restSec: 90, sets: [{ id: 's', weightKg, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }] }],
+    exercises: [{ id: 'x', exerciseId, name, restSec: 90, sets: [{ id: 's', weightKg, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true }] }],
   })
 
   it('falls back to name matching for legacy workouts, newest first', () => {
@@ -150,7 +151,7 @@ describe('lastPerformance / previousSet', () => {
   })
 
   it('matches by position within the set kind', () => {
-    const mk = (id: string, weightKg: number, kind: 'normal' | 'warmup') => ({ id, weightKg, reps: 10, durationSec: null, distanceM: null, kind, isDone: true })
+    const mk = (id: string, weightKg: number, kind: 'normal' | 'warmup') => ({ id, weightKg, reps: 10, durationSec: null, distanceM: null, kind, rir: null, isDone: true })
     const last = [mk('a', 60, 'normal')]
     expect(previousSet(last, last, 0)?.id).toBe('a')
     expect(previousSet(last, [mk('x', 0, 'normal'), mk('y', 0, 'normal')], 1)).toBeNull()
@@ -168,6 +169,13 @@ describe('rest timer', () => {
     expect(restRemainingSec(rest, 30_000)).toBe(60)
     expect(restRemainingSec(adjustRest(rest, 15, 30_000), 30_000)).toBe(75)
     expect(restRemainingSec(adjustRest(rest, -120, 30_000), 30_000)).toBe(0)
+  })
+
+  it('rests half as long after a warm-up set', () => {
+    expect(restSecAfter({ restSec: 300 }, { kind: 'warmup' })).toBe(150)
+    expect(restSecAfter({ restSec: 75 }, { kind: 'warmup' })).toBe(38)
+    expect(restSecAfter({ restSec: 300 }, { kind: 'normal' })).toBe(300)
+    expect(restSecAfter({ restSec: 300 }, { kind: 'drop' })).toBe(300)
   })
 
   it('never shows more than the total when the clock lags behind the start', () => {
@@ -205,11 +213,11 @@ describe('formatDuration', () => {
 describe('replaceSessionExercise', () => {
   it('swaps the exercise, keeps ticked sets, and PREVIOUS follows the new exercise', () => {
     const base = addExercises(startSession(null, new Date(), counterId()), [{ exerciseId: 'a', name: 'A' }], () => 'e1')
-    const s = updateSet(base, 'e1', 'e1', { durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true })
+    const s = updateSet(base, 'e1', 'e1', { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     const next = replaceSessionExercise(s, 'e1', { exerciseId: 'b', name: 'B' })
     expect(next.exercises[0]).toEqual({ ...s.exercises[0], exerciseId: 'b', name: 'B' })
     const history = [
-      { exercises: [{ exerciseId: 'b', name: 'B', sets: [{ id: 'x', weightKg: 50, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }] }] },
+      { exercises: [{ exerciseId: 'b', name: 'B', sets: [{ id: 'x', weightKg: 50, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true }] }] },
     ] as unknown as Workout[]
     expect(lastPerformance(history, next.exercises[0])?.[0]?.weightKg).toBe(50)
   })
@@ -249,7 +257,7 @@ describe('formatWorkoutTime', () => {
 
 describe('cleanEditedWorkout', () => {
   it('drops blank sets and empty exercises, marks the rest done', () => {
-    const blank = { id: 'b', weightKg: null, reps: null, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: false }
+    const blank = { id: 'b', weightKg: null, reps: null, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: false }
     const filled = { ...blank, id: 'f', weightKg: 60, reps: 5 }
     const w = {
       exercises: [

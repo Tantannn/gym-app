@@ -9,6 +9,7 @@ const set = (weightKg: number, reps: number): WorkoutSet => ({
   durationSec: null,
   distanceM: null,
   kind: 'normal',
+  rir: null,
   isDone: true,
 })
 

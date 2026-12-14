@@ -12,6 +12,7 @@ const set = (id: string, weightKg: number, kind: SetKind = 'normal', isDone = tr
   durationSec: null,
   distanceM: null,
   kind,
+  rir: null,
   isDone,
 })
 

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { getAlertPrefs } from '../alerts/alertPrefs'
 import { clearRestEnd, scheduleRestEnd } from '../alerts/notifications'
-import type { ActiveSession, WorkoutExercise } from '../types'
-import { adjustRest, setPosition, startRest, upNext, type Rest } from './sessionLogic'
+import type { ActiveSession, WorkoutExercise, WorkoutSet } from '../types'
+import { adjustRest, restSecAfter, setPosition, startRest, upNext, type Rest } from './sessionLogic'
 
 // Running rest + the exercise being worked on. A store, not component state: it outlives the
 // minimized workout screen and feeds the system notification. Memory only: an app restart drops it.
@@ -102,11 +102,12 @@ export const focusExercise = (exerciseId: string): void => {
   if (state.focusExerciseId !== exerciseId) set({ ...state, focusExerciseId: exerciseId })
 }
 
-/** After ticking a set of `ex`; `session` is the state with the tick applied. */
-export const startRestAfterTick = (session: ActiveSession, ex: WorkoutExercise): void => {
+/** After ticking `set` of `ex`; `session` is the state with the tick applied. */
+export const startRestAfterTick = (session: ActiveSession, ex: WorkoutExercise, set: WorkoutSet): void => {
   focusExercise(ex.id)
-  if (ex.restSec <= 0) return
-  runRest(startRest(ex.id, ex.name, ex.restSec), upNextLabelFor(session, ex.id))
+  const seconds = restSecAfter(ex, set)
+  if (seconds <= 0) return
+  runRest(startRest(ex.id, ex.name, seconds), upNextLabelFor(session, ex.id))
 }
 
 /** Workout finished or discarded. */

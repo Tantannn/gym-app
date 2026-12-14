@@ -3,7 +3,7 @@ import { combinedMedia, groupSets, heatLevels, muscleDistribution } from '../mus
 import type { WorkoutSet } from '../../types'
 
 const sets = (n: number): WorkoutSet[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, weightKg: 60, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: true }))
+  Array.from({ length: n }, (_, i) => ({ id: `s${i}`, weightKg: 60, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true }))
 
 // From the dataset: bench = chest (+ front delts, triceps); air squat = quads (+ glutes, hamstrings).
 const bench = { exerciseId: 'bench-press-barbell', name: 'Bench Press (Barbell)' }

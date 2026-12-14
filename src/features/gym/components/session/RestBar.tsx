@@ -26,7 +26,8 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
       animate={{ y: 0 }}
       exit={{ y: '100%' }}
       transition={{ type: 'spring', stiffness: 400, damping: 36 }}
-      className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors duration-300 ${done ? 'border-accent bg-accent/20' : 'border-line bg-surface'}`}
+      // Tint mixed into the surface so it stays opaque: bg-accent/20 let the workout list show through.
+      className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors duration-300 ${done ? 'border-accent bg-[color-mix(in_oklab,var(--color-accent)_20%,var(--color-surface))]' : 'border-line bg-surface'}`}
     >
       {/* Ticks once a second; the 1s linear transition makes it glide between ticks. */}
       <div className="h-1 bg-surface-2" aria-hidden>

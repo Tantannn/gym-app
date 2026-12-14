@@ -2,8 +2,8 @@ import { Copy, FolderInput, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
 import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu } from '@/ui'
-import { deleteRoutine, updateRoutine, writeDayMove } from '../../data/gymRepo'
-import { duplicateDay, moveDay, newDay, nextDayName, reorderById } from '../../routines/routineLogic'
+import { createRoutine, deleteRoutine, updateRoutine, writeDayMove } from '../../data/gymRepo'
+import { copyDays, duplicateDay, moveDay, newDay, nextDayName, reorderById } from '../../routines/routineLogic'
 import type { Routine, RoutineDay } from '../../types'
 import { SortableList } from '../exercise-card/SortableList'
 import { FullScreenLayer } from '../shell/FullScreenLayer'
@@ -127,6 +127,9 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
             </MenuItem>
             <MenuItem icon={<ListPlus className={MENU_ICON} aria-hidden />} onSelect={run(openAddDay)}>
               Add Day
+            </MenuItem>
+            <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => createRoutine(uid, `${routine.name} (copy)`, copyDays(routine.days)))}>
+              Duplicate
             </MenuItem>
             <MenuItem icon={<Trash2 className="size-4 shrink-0" aria-hidden />} danger onSelect={run(() => void removeRoutine())}>
               Delete

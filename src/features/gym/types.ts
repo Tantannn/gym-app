@@ -20,6 +20,8 @@ export type GymLocation = {
 export const MAX_WEIGHT_KG = 1000
 export const MAX_REPS = 999
 export const MAX_SETS = 20
+/** Reps in reserve; the top value means "4 or more". */
+export const MAX_RIR = 4
 export const MAX_REST_SEC = 600
 export const DEFAULT_REST_SEC = 90
 export const REST_STEP_SEC = 15
@@ -32,6 +34,8 @@ const repsSchema = z.number().int().min(0).max(MAX_REPS).nullable()
 // Added later: default so older docs still parse. Seconds / metres.
 const durationSchema = z.number().int().min(0).max(MAX_DURATION_SEC).nullable().default(null)
 const distanceSchema = z.number().min(0).max(1_000_000).nullable().default(null)
+// Added later: optional effort rating, null until picked after ticking.
+const rirSchema = z.number().int().min(0).max(MAX_RIR).nullable().catch(null).default(null)
 
 // --- Set kinds: warm-ups are logged but never count toward stats, PRs or volume; failure and drop sets do ---
 
@@ -117,6 +121,7 @@ export const setSchema = z.object({
   durationSec: durationSchema,
   distanceM: distanceSchema,
   kind: setKindSchema,
+  rir: rirSchema,
   isDone: z.boolean(),
 })
 export type WorkoutSet = z.infer<typeof setSchema>

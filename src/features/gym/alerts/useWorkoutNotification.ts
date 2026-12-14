@@ -19,7 +19,7 @@ const completeShownSet = (uid: string) => {
   const after = updateSet(session, next.exercise.id, next.set.id, { isDone: true })
   setActiveSession(uid, after)
   const ex = after.exercises.find((e) => e.id === next.exercise.id)
-  if (ex) startRestAfterTick(after, ex)
+  if (ex) startRestAfterTick(after, ex, next.set)
 }
 
 const runAction = (uid: string, id: NoticeActionId): void => {

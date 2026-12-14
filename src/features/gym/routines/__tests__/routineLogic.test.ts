@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addRoutineSet,
   dayAfterWorkout,
+  copyDays,
   duplicateDay,
   exercisesNotInDay,
   fromWorkoutExercises,
@@ -94,7 +95,7 @@ const workoutEx = (exerciseId: string | undefined, name: string): WorkoutExercis
   exerciseId,
   name,
   restSec: 60,
-  sets: [{ id: 's1', weightKg: 40, reps: 12, durationSec: null, distanceM: null, kind: 'normal' as const, isDone: false }],
+  sets: [{ id: 's1', weightKg: 40, reps: 12, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: false }],
 })
 
 describe('workout back into a routine', () => {
@@ -128,7 +129,7 @@ describe('sortRoutines', () => {
 })
 
 describe('dayAfterWorkout', () => {
-  const set = (weightKg: number, reps: number, isDone = true) => ({ id: `s${weightKg}-${reps}`, weightKg, reps, durationSec: null, distanceM: null, kind: 'normal' as const, isDone })
+  const set = (weightKg: number, reps: number, isDone = true) => ({ id: `s${weightKg}-${reps}`, weightKg, reps, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone })
   const did = (exerciseId: string, name: string, sets: WorkoutExercise['sets']): WorkoutExercise => ({ id: `w-${name}`, exerciseId, name, restSec: 60, sets })
   const target = (kg: number | null, reps: number | null) => ({ kg, reps, durationSec: null, distanceM: null, kind: 'normal' as const })
   const day = {
@@ -168,6 +169,15 @@ describe('duplicateDay / moveDay', () => {
     expect(next?.[1].id).not.toBe('a')
     expect(next?.[1].exercises[0].id).not.toBe('e')
     expect(next?.[1].exercises[0].sets).toEqual(next?.[0].exercises[0].sets)
+  })
+
+  it('copies every day of a routine with fresh ids, names and sets kept', () => {
+    const src = [day('a', 'Push'), day('b', 'Pull')]
+    const copy = copyDays(src, ids)
+    expect(copy.map((d) => d.name)).toEqual(['Push', 'Pull'])
+    expect(copy.map((d) => d.id)).not.toContain('a')
+    expect(copy[0].exercises[0].id).not.toBe(src[0].exercises[0].id)
+    expect(copy[0].exercises[0].sets).toEqual(src[0].exercises[0].sets)
   })
 
   it('returns null for a missing day', () => {

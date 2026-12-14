@@ -1,6 +1,7 @@
 import { newId } from '@/core/newId'
 import { ChevronDown, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
+import { sessionsSinceBest } from '../../progress/stallLogic'
 import { prSetFor } from '../../progress/prLogic'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
@@ -91,8 +92,9 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     update(next)
     focusExercise(ex.id)
     const after = next.exercises.find((e) => e.id === ex.id)
-    if (!patch.isDone || !after) return
-    startRestAfterTick(next, after)
+    const set = after?.sets.find((s) => s.id === setId)
+    if (!patch.isDone || !after || !set) return
+    startRestAfterTick(next, after, set)
     // Celebrate only when this tick is what made the set the record.
     const record = prFor(after)
     if (record?.setId === setId && prFor(ex)?.setId !== setId)
@@ -210,6 +212,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
               mode="live"
               exercise={ex}
               lastSets={lastPerformance(history, ex)}
+              stalled={sessionsSinceBest(history, ex)}
               prSetId={prFor(ex)?.setId ?? null}
               handle={handle}
               actions={{
@@ -222,6 +225,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
               onSetChange={(setId, patch) => changeSet(ex, setId, patch)}
               onRestChange={(sec) => changeRestSec(ex, sec)}
               onAddSet={() => update(addSet(session, ex.id))}
+              onBumpWeights={(bumps) => update(bumps.reduce((s, b) => updateSet(s, ex.id, b.setId, { weightKg: b.weightKg }), session))}
               onRemoveSet={(setId) => {
                 const index = ex.sets.findIndex((s) => s.id === setId)
                 const removed = ex.sets[index]
