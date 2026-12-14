@@ -12,10 +12,10 @@ const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left h
 export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
   const { theme, toggle } = useTheme()
   const authState = useAuthState()
+  useBackHandler(onClose)
   const firstRef = useRef<HTMLButtonElement>(null)
   const [linking, setLinking] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
-  useBackHandler(onClose)
   const user = authState.status === 'signedIn' ? authState.user : null
 
   const connectGoogle = async (u: User) => {

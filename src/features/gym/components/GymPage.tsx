@@ -1,13 +1,12 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { assertNever } from '@/core/assertNever'
 import { useUid } from '@/features/auth'
-import { askConfirm } from '@/ui'
 import { useFinishReminder } from '../alerts/useFinishReminder'
 import { useWorkoutNotification } from '../alerts/useWorkoutNotification'
-import { ensureNotificationPermission } from '../alerts/notifications'
 import { keepPhotosDownloaded } from '../exercises/photoCache'
-import { getActiveSession, setActiveSession, useActiveSession } from '../session/activeSessionStore'
-import { startSession, type SessionSource } from '../session/sessionLogic'
+import { useActiveSession } from '../session/activeSessionStore'
+import type { SessionSource } from '../session/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
 import { GymPanel } from './GymPanel'
 import { WorkoutDetail } from './log/history/WorkoutDetail'
@@ -16,6 +15,7 @@ import { ProfilePanel } from './profile/ProfilePanel'
 import { MonthReport } from './profile/report/MonthReport'
 import { MiniWorkoutBar } from './workout/session/MiniWorkoutBar'
 import { BottomNav } from './shell/BottomNav'
+import { useStartWorkout } from './useStartWorkout'
 import { WorkoutPanel } from './WorkoutPanel'
 
 type Props = {
@@ -34,33 +34,22 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
   const session = useActiveSession(uid)
   useFinishReminder(session)
   useWorkoutNotification(uid, session)
-  // Full-size exercise photos for offline use: once, on Wi-Fi, in the background.
-  useEffect(() => keepPhotosDownloaded(), [])
+  const startWorkout = useStartWorkout(uid)
+
   // Not in the URL on purpose: after a reload the running workout opens full screen again.
   const [sessionOpen, setSessionOpen] = useState(true)
-  const minimized = session !== null && !sessionOpen
   // The workout just finished: shown as that day's page over Home.
   const [finishedId, setFinishedId] = useState<string | null>(null)
 
+  const minimized = session !== null && !sessionOpen
+
+  // Full-size exercise photos for offline use: once, on Wi-Fi, in the background.
+  useEffect(() => keepPhotosDownloaded(), [])
+
   const start = async (source: SessionSource | null) => {
-    const busy =
-      getActiveSession(uid) &&
-      !(await askConfirm({
-        title: 'Workout in progress',
-        message: 'Discard it and start a new one?',
-        confirmLabel: 'Discard and Start New',
-        cancelLabel: 'Keep Current Workout',
-        tone: 'danger',
-      }))
-    if (busy) {
-      setSessionOpen(true)
-      return
-    }
-    // Ask now, before the first rest alert needs it (Android 13+ prompt, once).
-    void ensureNotificationPermission()
-    setActiveSession(uid, startSession(source))
+    const result = await startWorkout(source)
     setSessionOpen(true)
-    onNavigate('workout')
+    if (result === 'started') onNavigate('workout')
   }
 
   const panel = (() => {
@@ -79,6 +68,8 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
         ) : (
           <ProfilePanel onSettings={onMenu} onOpenReport={(m) => onNavigate('profile', { reportMonth: m })} />
         )
+      default:
+        return assertNever(tab)
     }
   })()
 
