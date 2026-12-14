@@ -3,8 +3,8 @@ import { setCells, trackFor, trackHeaders } from '../../../progress/trackLogic'
 import { setLabels, type RoutineExercise } from '../../../types'
 import { entryFor, prefsForExercise } from '../../../weight/weightLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
-import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
-import { SET_KIND_TEXT } from '../../exercise-card/styles'
+import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
+import { SET_KIND_TEXT } from '../../exercise/exercise-card/styles'
 
 // Fixed layout: a narrow Set column, the two value columns share the rest equally. Same in every card,
 // so tables line up whatever their headers say ("KG/SIDE" vs "KG").

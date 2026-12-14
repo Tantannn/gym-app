@@ -1,6 +1,6 @@
 import { MoreHorizontal } from 'lucide-react'
 import type { RoutineDay } from '../../types'
-import type { DragHandle } from '../exercise-card/SortableList'
+import type { DragHandle } from '../exercise/exercise-card/SortableList'
 
 type Props = {
   readonly day: RoutineDay

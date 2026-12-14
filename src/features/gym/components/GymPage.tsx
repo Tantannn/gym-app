@@ -10,11 +10,11 @@ import { getActiveSession, setActiveSession, useActiveSession } from '../session
 import { startSession, type SessionSource } from '../session/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
 import { GymPanel } from './GymPanel'
-import { WorkoutDetail } from './history/WorkoutDetail'
+import { WorkoutDetail } from './log/history/WorkoutDetail'
 import { HomePanel } from './HomePanel'
 import { ProfilePanel } from './profile/ProfilePanel'
 import { MonthReport } from './profile/report/MonthReport'
-import { MiniWorkoutBar } from './session/MiniWorkoutBar'
+import { MiniWorkoutBar } from './workout/session/MiniWorkoutBar'
 import { BottomNav } from './shell/BottomNav'
 import { WorkoutPanel } from './WorkoutPanel'
 

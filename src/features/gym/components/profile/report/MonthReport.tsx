@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
 import { useWorkouts } from '../../../data/useGymData'
 import { monthKey, monthLabel, monthReport, shiftMonth, workoutsInMonth, type MonthKey } from '../../../progress/monthLogic'
-import { MuscleCompare } from '../../progress/muscles/MuscleCompare'
+import { MuscleCompare } from '../../log/progress/muscles/MuscleCompare'
 import { MonthStats } from './MonthStats'
 
 type Props = {

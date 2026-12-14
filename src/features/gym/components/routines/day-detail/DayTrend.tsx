@@ -4,9 +4,9 @@ import { useWorkouts } from '../../../data/useGymData'
 import { DAY_METRIC_INFO, DAY_METRICS, daySeries, type DayMetric } from '../../../progress/progressLogic'
 import { rangeStartMs, TIME_RANGE_KEYS, TIME_RANGES, type TimeRange } from '../../../progress/rangeLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
-import { formatMetric } from '../../progress/formatMetric'
-import { MetricToggle } from '../../progress/MetricToggle'
-import { TrendChart } from '../../progress/TrendChart'
+import { formatMetric } from '../../log/progress/formatMetric'
+import { MetricToggle } from '../../log/progress/MetricToggle'
+import { TrendChart } from '../../log/progress/TrendChart'
 
 type Props = { readonly routineId: string; readonly dayId: string; readonly dayName: string }
 

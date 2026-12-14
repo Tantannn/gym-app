@@ -1,6 +1,6 @@
 import { changeVs, type MonthTotals } from '../../../progress/monthLogic'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
-import { formatMetric } from '../../progress/formatMetric'
+import { formatMetric } from '../../log/progress/formatMetric'
 
 type Props = { readonly totals: MonthTotals; readonly previous: MonthTotals }
 

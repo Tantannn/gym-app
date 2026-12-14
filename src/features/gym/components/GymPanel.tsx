@@ -5,7 +5,7 @@ import type { GymLocation } from '../types'
 import { useRoutines, useWorkouts } from '../data/useGymData'
 import { DayDetail } from './routines/day-detail/DayDetail'
 import { DayEditor } from './routines/DayEditor'
-import { ActiveSessionView } from './session/ActiveSessionView'
+import { ActiveSessionView } from './workout/session/ActiveSessionView'
 
 type Props = {
   readonly location: GymLocation

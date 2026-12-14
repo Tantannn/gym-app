@@ -6,8 +6,8 @@ import { askConfirm } from '@/ui'
 import { updateRoutine } from '../../data/gymRepo'
 import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise } from '../../routines/routineLogic'
 import type { Routine, RoutineDay, RoutineExercise } from '../../types'
-import { SortableList } from '../exercise-card/SortableList'
-import { ExercisePicker } from '../picker/ExercisePicker'
+import { SortableList } from '../exercise/exercise-card/SortableList'
+import { ExercisePicker } from '../exercise/picker/ExercisePicker'
 import { DayExerciseCard } from './DayExerciseCard'
 
 type Props = {
