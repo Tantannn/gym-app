@@ -1,7 +1,7 @@
-import { Flame } from 'lucide-react'
+import { Flame, Snowflake } from 'lucide-react'
 import { useState } from 'react'
 import { DayPicker, type ClassNames, type WeekNumberProps } from 'react-day-picker'
-import { dayKey, workoutsByDay } from '../../../../progress/calendarLogic'
+import { dayKey, weekIndex, weekStreak, workoutsByDay } from '../../../../progress/calendarLogic'
 import { weekStart } from '../../../../progress/progressLogic'
 import type { Workout } from '../../../../types'
 import { WorkoutDetail } from '../../history/WorkoutDetail'
@@ -48,21 +48,24 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
 
   const thisWeek = weekStart(now).getTime()
   const trainedWeek = (dates: readonly Date[]) => dates.some((d) => byDay.has(dayKey(d)))
+  const frozenWeeks = new Set(weekStreak(workouts, now).frozenWeeks)
 
-  // Week column: flame = trained that week; dashed ring = this week, still open.
+  // Week column: flame = trained; snowflake = missed but a freeze held the streak; dashed ring = this week, still open.
   const WeekFlame = ({ week, ...th }: WeekNumberProps) => {
     const first = week.days[0].date
     const trained = trainedWeek(week.days.map((d) => d.date))
     const current = weekStart(first).getTime() === thisWeek
-    const label = `Week of ${dayLabel(weekStart(first))}: ${trained ? 'trained' : current ? 'not yet' : 'missed'}`
+    const frozen = !trained && frozenWeeks.has(weekIndex(first))
+    const label = `Week of ${dayLabel(weekStart(first))}: ${trained ? 'trained' : frozen ? 'freeze used' : current ? 'not yet' : 'missed'}`
     return (
       <th {...th} scope="row" aria-label={label}>
         <span
           className={`mx-auto flex size-7 items-center justify-center rounded-full ${
-            trained ? 'bg-fire/15' : current ? 'border-2 border-dashed border-fire/50' : ''
+            trained ? 'bg-fire/15' : frozen ? 'bg-accent/15' : current ? 'border-2 border-dashed border-fire/50' : ''
           }`}
         >
           {trained && <Flame className="size-4 fill-fire text-fire" strokeWidth={1.5} aria-hidden />}
+          {frozen && <Snowflake className="size-4 text-accent" strokeWidth={1.75} aria-hidden />}
         </span>
       </th>
     )

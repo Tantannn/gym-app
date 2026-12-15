@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { SessionSource } from '../session/sessionLogic'
 import type { GymLocation } from '../types'
 import { useRoutines } from '../data/useGymData'
+import { NewRoutineSheet } from './routines/NewRoutineSheet'
 import { RoutineList } from './routines/RoutineList'
 import { PageHeader } from './shell/PageHeader'
 
@@ -20,7 +21,7 @@ const BIG_BUTTON =
 /** Workout tab: start empty, then routines. Days and the running workout open in GymPanel. */
 export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
   const routines = useRoutines()
-  const [addingRoutine, setAddingRoutine] = useState(false)
+  const [creatingRoutine, setCreatingRoutine] = useState(false)
 
   return (
     <>
@@ -35,7 +36,7 @@ export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
           <h2 id="routines-heading" className="text-xl font-semibold">
             Routines
           </h2>
-          <button type="button" onClick={() => setAddingRoutine(true)} className={BIG_BUTTON}>
+          <button type="button" onClick={() => setCreatingRoutine(true)} className={BIG_BUTTON}>
             <ClipboardList className="size-6" aria-hidden />
             New Routine
           </button>
@@ -50,14 +51,17 @@ export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
             <RoutineList
               routines={routines.data}
               selected={location}
-              adding={addingRoutine}
-              onCloseAdd={() => setAddingRoutine(false)}
               onOpenDay={(routineId, dayId, editing) => onOpen({ routineId, dayId, editing })}
               onStart={onStart}
             />
           )}
         </section>
       </div>
+      <NewRoutineSheet
+        open={creatingRoutine}
+        onClose={() => setCreatingRoutine(false)}
+        onCreated={(routineId, dayId) => onOpen({ routineId, dayId, editing: true })}
+      />
     </>
   )
 }

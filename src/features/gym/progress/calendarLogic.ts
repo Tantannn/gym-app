@@ -17,30 +17,54 @@ export const workoutsByDay = (workouts: readonly Workout[]): Map<string, Workout
 
 /** lit: trained this week. atRisk: streak alive but this week still empty. none: no streak. */
 export type StreakStatus = 'lit' | 'atRisk' | 'none'
-export type WeekStreak = { readonly current: number; readonly best: number; readonly status: StreakStatus }
+export type WeekStreak = {
+  readonly current: number
+  readonly best: number
+  readonly status: StreakStatus
+  /** Freezes banked for the running streak. */
+  readonly freezes: number
+  /** Week indexes (see `weekIndex`) where a freeze covered a missed week. */
+  readonly frozenWeeks: readonly number[]
+}
 
 const WEEK_MS = 7 * 24 * 3600 * 1000
+export const FREEZE_EVERY_WEEKS = 8
+export const MAX_FREEZES = 3
 
 /** Index of a Monday-start week; rounding absorbs the DST hour. */
-const weekIndex = (d: Date) => Math.round(weekStart(d).getTime() / WEEK_MS)
+export const weekIndex = (d: Date) => Math.round(weekStart(d).getTime() / WEEK_MS)
 
 /**
- * Weeks in a row with at least one workout. The current week still counts as "alive" while it
- * has none yet: the streak only breaks once a whole week passes empty.
+ * Weeks in a row with at least one workout. Every 8 trained weeks earn a freeze (max 3); a missed
+ * week spends one and the streak holds (count unchanged). The current week never breaks it: it is
+ * still open. Derived from history only, so nothing is stored.
  */
 export const weekStreak = (workouts: readonly Workout[], now: Date): WeekStreak => {
-  const weeks = [...new Set(workouts.map((w) => weekIndex(new Date(w.startedAt))))].sort((a, b) => a - b)
-  let best = 0
-  let run = 0
-  for (let i = 0; i < weeks.length; i++) {
-    run = i > 0 && weeks[i] === weeks[i - 1] + 1 ? run + 1 : 1
-    best = Math.max(best, run)
-  }
-  const last = weeks.at(-1)
+  const trained = new Set(workouts.map((w) => weekIndex(new Date(w.startedAt))))
   const thisWeek = weekIndex(now)
-  const alive = last !== undefined && thisWeek - last <= 1
-  if (!alive) return { current: 0, best, status: 'none' }
-  return { current: run, best, status: last === thisWeek ? 'lit' : 'atRisk' }
+  const first = Math.min(...trained)
+  let run = 0
+  let best = 0
+  let freezes = 0
+  let frozenWeeks: number[] = []
+  for (let wk = first; wk <= thisWeek; wk++) {
+    if (trained.has(wk)) {
+      run++
+      best = Math.max(best, run)
+      if (run % FREEZE_EVERY_WEEKS === 0) freezes = Math.min(MAX_FREEZES, freezes + 1)
+    } else if (wk === thisWeek) {
+      break
+    } else if (run > 0 && freezes > 0) {
+      freezes--
+      frozenWeeks.push(wk)
+    } else {
+      run = 0
+      freezes = 0
+      frozenWeeks = []
+    }
+  }
+  const status: StreakStatus = run === 0 ? 'none' : trained.has(thisWeek) ? 'lit' : 'atRisk'
+  return { current: run, best, status, freezes: run === 0 ? 0 : freezes, frozenWeeks }
 }
 
 /** Workouts in the same Monday-start week as `now`. */
@@ -49,12 +73,14 @@ export const workoutsThisWeek = (workouts: readonly Workout[], now: Date): Worko
   return workouts.filter((w) => weekStart(new Date(w.startedAt)).getTime() === start)
 }
 
-/** Flame levels by streak length: it grows, then turns red, then blue-hot. */
+/** Flame levels by streak length: it grows, then turns red, then blue, purple and white-hot. */
 export const FLAME_TIERS = [
   { tier: 'spark', minWeeks: 0, label: 'Spark' },
   { tier: 'blaze', minWeeks: 4, label: 'Blaze' },
   { tier: 'inferno', minWeeks: 12, label: 'Inferno' },
   { tier: 'blue', minWeeks: 26, label: 'Blue flame' },
+  { tier: 'purple', minWeeks: 52, label: 'Purple flame' },
+  { tier: 'white', minWeeks: 104, label: 'White-hot' },
 ] as const
 export type FlameTier = (typeof FLAME_TIERS)[number]['tier']
 

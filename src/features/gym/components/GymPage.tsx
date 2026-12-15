@@ -93,7 +93,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
         </div>
         <div className="relative shrink-0">
           {minimized && (
-            <div className="absolute inset-x-0 bottom-full">
+            <div className="absolute inset-x-0 bottom-full z-20">
               <MiniWorkoutBar session={session} onOpen={() => setSessionOpen(true)} />
             </div>
           )}

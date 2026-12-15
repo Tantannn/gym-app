@@ -14,6 +14,8 @@
   --success: #1fa855;
   --gold: #d99a00;
   --fire: #f2600c;
+  --flame-purple: #8b3dff;
+  --flame-white: #9aa8c2;
   --danger: #e5484d;
 }
 .dark {
@@ -28,6 +30,8 @@
   --success: #30d158;
   --gold: #ffc21a;
   --fire: #ff6a1a;
+  --flame-purple: #b06bff;
+  --flame-white: #f2f5ff;
   --danger: #ff453a;
 }
 
@@ -42,6 +46,8 @@
   --color-success: var(--success);
   --color-gold: var(--gold);
   --color-fire: var(--fire);
+  --color-flame-purple: var(--flame-purple);
+  --color-flame-white: var(--flame-white);
   --color-danger: var(--danger);
 }
 
