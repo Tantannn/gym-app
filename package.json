@@ -1,12 +1,14 @@
 {
   "name": "lift-log",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "version": "1.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "fix": "eslint src --fix",
     "preview": "vite preview",
     "test": "vitest run",
     "android": "npm run build && cap sync android",
