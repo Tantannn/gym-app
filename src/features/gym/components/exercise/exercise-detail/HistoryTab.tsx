@@ -7,7 +7,7 @@ import { entryFor, prefsForExercise } from '../../../weight/weightLogic'
 import { setLabels, type ExerciseRef, type Workout } from '../../../types'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { WorkoutDetail } from '../../log/history/WorkoutDetail'
-import { SET_KIND_TEXT } from '../exercise-card/styles'
+import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 type Props = { readonly exercise: ExerciseRef; readonly workouts: readonly Workout[] }
 

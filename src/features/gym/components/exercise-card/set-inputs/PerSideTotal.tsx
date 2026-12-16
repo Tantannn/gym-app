@@ -1,5 +1,5 @@
-import { displayWeight, formatTotal, prefsForExercise, type WeightEntry } from '../../../../weight/weightLogic'
-import { useWeightPrefs } from '../../../../weight/weightPrefs'
+import { displayWeight, formatTotal, prefsForExercise, type WeightEntry } from '../../../weight/weightLogic'
+import { useWeightPrefs } from '../../../weight/weightPrefs'
 
 type Props = {
   /** Null = no weight yet: nothing shows. */

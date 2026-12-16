@@ -1,4 +1,4 @@
-import { ExerciseInfoButton } from '../../media/ExerciseInfoButton'
+import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
 import { ExerciseNote, type ExerciseNoteData } from './ExerciseNote'
 import { BarChip } from './BarChip'

@@ -21,7 +21,7 @@ import {
   withDuration,
 } from '../../../session/sessionLogic'
 import type { Workout, WorkoutExercise } from '../../../types'
-import { SortableList } from '../../exercise/exercise-card/SortableList'
+import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { ExerciseCard } from '../../workout/session/ExerciseCard'
 import { DurationField } from './DurationField'

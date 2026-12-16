@@ -1,5 +1,5 @@
-import { prefsForExercise, type WeightPrefs } from '../../../../weight/weightLogic'
-import { setExerciseBar } from '../../../../weight/weightPrefs'
+import { prefsForExercise, type WeightPrefs } from '../../../weight/weightLogic'
+import { setExerciseBar } from '../../../weight/weightPrefs'
 
 export type BarProps = {
   readonly unit: WeightPrefs['unit']

@@ -1,6 +1,6 @@
 import { Minus, Plus, Timer } from 'lucide-react'
-import { formatDuration } from '../../../../session/sessionLogic'
-import { MAX_REST_SEC, REST_STEP_SEC } from '../../../../types'
+import { formatDuration } from '../../../session/sessionLogic'
+import { MAX_REST_SEC, REST_STEP_SEC } from '../../../types'
 import { AnchoredPopover } from './AnchoredPopover'
 import { CHIP } from '../styles'
 

@@ -1,5 +1,5 @@
 import { parseBoundedNumber } from '../../../session/sessionLogic'
-import { NUM_INPUT } from '../../exercise/exercise-card/styles'
+import { NUM_INPUT } from '../../exercise-card/styles'
 
 type Props = {
   readonly durationSec: number

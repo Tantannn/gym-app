@@ -1,5 +1,5 @@
-import { BARS } from '../../../../weight/plateLogic'
-import { formatTotal, unitToKg, type WeightUnit } from '../../../../weight/weightLogic'
+import { BARS } from '../../../weight/plateLogic'
+import { formatTotal, unitToKg, type WeightUnit } from '../../../weight/weightLogic'
 import { CHIP } from '../styles'
 import { AnchoredPopover } from './AnchoredPopover'
 

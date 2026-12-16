@@ -16,7 +16,7 @@ import { formatMetric } from '../progress/formatMetric'
 import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { MuscleSplit } from '../../exercise/media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
-import { SET_KIND_TEXT } from '../../exercise/exercise-card/styles'
+import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })

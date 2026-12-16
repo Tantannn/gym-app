@@ -2,7 +2,7 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
-import type { SetKind } from '../../../types'
+import type { SetKind } from '../../types'
 import { SET_BADGE, SET_KIND_TEXT } from './styles'
 
 type Props = {

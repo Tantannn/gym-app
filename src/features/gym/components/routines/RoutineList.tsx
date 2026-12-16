@@ -3,7 +3,7 @@ import { writeRoutineOrder } from '../../data/gymRepo'
 import { reorderById } from '../../routines/routineLogic'
 import type { SessionSource } from '../../session/sessionLogic'
 import type { GymLocation, Routine } from '../../types'
-import { SortableList } from '../exercise/exercise-card/SortableList'
+import { SortableList } from '../exercise-card/SortableList'
 import { RoutineGroup } from './RoutineGroup'
 import { useCollapsedRoutines } from './useCollapsedRoutines'
 

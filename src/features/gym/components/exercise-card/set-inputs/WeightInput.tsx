@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { MAX_WEIGHT_KG } from '../../../../types'
-import { displayWeight, hasPerSide, prefsForExercise, storedWeight, type WeightEntry } from '../../../../weight/weightLogic'
-import { useWeightPrefs } from '../../../../weight/weightPrefs'
+import { MAX_WEIGHT_KG } from '../../../types'
+import { displayWeight, hasPerSide, prefsForExercise, storedWeight, type WeightEntry } from '../../../weight/weightLogic'
+import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { NUM_INPUT } from '../styles'
 import { PerSideTotal } from './PerSideTotal'
 
