@@ -51,7 +51,7 @@ export const StreakFlame = ({ status, tier }: Props) => {
         <Flame className={`size-full ${lit ? look.flame : COLD_FLAME[status === 'none' ? 'none' : 'atRisk']}`} strokeWidth={1.5} />
         {lit && (
           <motion.span
-            className="absolute bottom-[8%] left-1/2 size-[45%] -translate-x-1/2 origin-bottom"
+            className="absolute bottom-[8%] left-1/2 size-[45%] origin-bottom -translate-x-1/2"
             animate={burning ? { scaleY: [1, 1.15, 0.9, 1] } : undefined}
             transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
           >

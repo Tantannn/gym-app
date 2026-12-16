@@ -28,7 +28,7 @@ export const WeightSettings = () => {
           onChange={(e) => setBar(e.target.value)}
           onBlur={() => setDraft(null)}
           aria-label={`Default bar weight in ${prefs.unit}`}
-          className="h-8 w-14 rounded-md bg-surface-2 text-center text-fg tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="h-8 w-14 [appearance:textfield] rounded-md bg-surface-2 text-center text-fg tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
         />
       </label>
       <div role="group" aria-label="Weight unit" className="inline-flex rounded-md bg-surface-2 p-0.5">

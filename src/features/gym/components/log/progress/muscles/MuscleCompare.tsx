@@ -72,7 +72,7 @@ export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props
                 {muscles.length === 0 ? (
                   <p className="pb-2 pl-9 text-sm text-muted">Not trained</p>
                 ) : (
-                  <ul className="pb-2 pr-3 pl-9">
+                  <ul className="pr-3 pb-2 pl-9">
                     {muscles.map((m) => (
                       <li key={m.region} className="flex items-center gap-2 py-1 text-sm">
                         <span className="flex-1 text-muted">{REGION_LABEL[m.region]}</span>

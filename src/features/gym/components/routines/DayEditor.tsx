@@ -75,7 +75,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
           >
             <X className="size-6" aria-hidden />
           </button>
-          <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 hover:bg-surface-2 focus-within:bg-surface-2">
+          <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 focus-within:bg-surface-2 hover:bg-surface-2">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xs text-muted">
                 {isNew ? 'New day' : 'Editing'} · {routine.name}

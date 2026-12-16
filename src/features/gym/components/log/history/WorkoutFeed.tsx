@@ -47,7 +47,7 @@ export const WorkoutFeed = () => {
         ))}
       </ul>
       {remaining > 0 && (
-        <div ref={moreRef} className="pb-6 pt-4">
+        <div ref={moreRef} className="pt-4 pb-6">
           <button type="button" onClick={showMore} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
             Show more
           </button>
