@@ -46,6 +46,7 @@ export const OverallProgress = ({ workouts }: { readonly workouts: readonly Work
       <TrendChart
         points={totals.map((t) => ({ time: t.time, value: t[metric] }))}
         kind={bucket}
+        shape="area"
         format={(v) => formatMetric(kind, v, unit)}
         title={`${label} per ${PER[bucket]}`}
       />

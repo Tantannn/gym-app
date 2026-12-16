@@ -1,7 +1,10 @@
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useId } from 'react'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { SeriesPoint } from '../../../progress/progressLogic'
 import type { Bucket } from '../../../progress/rangeLogic'
 
+/** Beyond this many points the dots blur into the line. */
+const MAX_DOTS = 31
 const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 }
 
 const formatShortDate = (time: number) =>
@@ -20,6 +23,8 @@ type Props = {
   readonly points: readonly SeriesPoint[]
   /** 'line' for per-session values (time-scaled); a bucket draws one bar per day / week / month. */
   readonly kind: 'line' | Bucket
+  /** A bucket series draws bars unless told to draw a filled area through the bucket totals. */
+  readonly shape?: 'area' | 'bar'
   readonly format: (value: number) => string
   /** Used for the screen-reader table caption and column header. */
   readonly title: string
@@ -49,7 +54,8 @@ const ChartTooltip = ({ active, payload, format, prefix, formatTime }: TooltipPr
 }
 
 /** Recharts SVG is aria-hidden; the <details> table is the accessible version of the data. */
-export const TrendChart = ({ points, kind, format, title }: Props) => {
+export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props) => {
+  const fillId = useId()
   const data = [...points]
   const labels = kind === 'line' ? LINE_LABELS : BAR_LABELS[kind]
   const tooltip = <ChartTooltip format={format} prefix={labels.prefix} formatTime={labels.tick} />
@@ -67,42 +73,78 @@ export const TrendChart = ({ points, kind, format, title }: Props) => {
     </>
   )
 
+  const margin = { top: 8, right: 12, bottom: 0, left: -8 }
+  const timeAxis = (
+    <XAxis
+      dataKey="time"
+      type="number"
+      scale="time"
+      domain={['dataMin', 'dataMax']}
+      tickFormatter={labels.tick}
+      tick={AXIS_TICK}
+      stroke="var(--border)"
+      minTickGap={24}
+      padding={{ left: 8, right: 8 }}
+    />
+  )
+
+  const renderChart = () => {
+    if (kind === 'line')
+      return (
+        <LineChart data={data} margin={margin}>
+          {axes}
+          {timeAxis}
+          <Tooltip content={tooltip} cursor={{ stroke: 'var(--border)' }} />
+          <Line
+            type="monotone"
+            dataKey="value"
+            stroke="var(--accent)"
+            strokeWidth={2}
+            dot={data.length <= MAX_DOTS ? { r: 3, fill: 'var(--accent)', stroke: 'var(--accent)' } : false}
+            activeDot={{ r: 5 }}
+            isAnimationActive={false}
+          />
+        </LineChart>
+      )
+    if (shape === 'area')
+      return (
+        <AreaChart data={data} margin={margin}>
+          <defs>
+            <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          {axes}
+          {timeAxis}
+          <Tooltip content={tooltip} cursor={{ stroke: 'var(--border)' }} />
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke="var(--accent)"
+            strokeWidth={2}
+            fill={`url(#${fillId})`}
+            activeDot={{ r: 5 }}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      )
+    return (
+      <BarChart data={data} margin={margin}>
+        {axes}
+        <XAxis dataKey="time" tickFormatter={labels.tick} tick={AXIS_TICK} stroke="var(--border)" minTickGap={12} />
+        <Tooltip content={tooltip} cursor={{ fill: 'var(--surface-2)' }} />
+        <Bar dataKey="value" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+      </BarChart>
+    )
+  }
+  const chart = renderChart()
+
   return (
     <div className="space-y-2">
       <div className="h-56 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          {kind === 'line' ? (
-            <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
-              {axes}
-              <XAxis
-                dataKey="time"
-                type="number"
-                scale="time"
-                domain={['dataMin', 'dataMax']}
-                tickFormatter={formatShortDate}
-                tick={AXIS_TICK}
-                stroke="var(--border)"
-                padding={{ left: 8, right: 8 }}
-              />
-              <Tooltip content={tooltip} cursor={{ stroke: 'var(--border)' }} />
-              <Line
-                type="monotone"
-                dataKey="value"
-                stroke="var(--accent)"
-                strokeWidth={2}
-                dot={{ r: 3, fill: 'var(--accent)', stroke: 'var(--accent)' }}
-                activeDot={{ r: 5 }}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          ) : (
-            <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
-              {axes}
-              <XAxis dataKey="time" tickFormatter={labels.tick} tick={AXIS_TICK} stroke="var(--border)" minTickGap={12} />
-              <Tooltip content={tooltip} cursor={{ fill: 'var(--surface-2)' }} />
-              <Bar dataKey="value" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-            </BarChart>
-          )}
+          {chart}
         </ResponsiveContainer>
       </div>
       <details className="text-sm">

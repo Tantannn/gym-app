@@ -1,4 +1,4 @@
-import { PartyPopper } from 'lucide-react'
+import { ArrowUp, PartyPopper } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
@@ -14,6 +14,7 @@ const PAGE_SIZE = 20
 export const WorkoutFeed = () => {
   const uid = useUid()
   const workouts = useWorkouts()
+  const topRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(PAGE_SIZE)
   const showMore = () => setShown((n) => n + PAGE_SIZE)
@@ -32,7 +33,7 @@ export const WorkoutFeed = () => {
 
   return (
     <>
-      <ul className="-mx-4 divide-y-8 divide-surface">
+      <ul ref={topRef} className="-mx-4 divide-y-8 divide-surface">
         {workouts.data.slice(0, shown).map((w) => (
           <li key={w.id} className="px-4">
             <WorkoutCard
@@ -48,7 +49,19 @@ export const WorkoutFeed = () => {
       {remaining > 0 && (
         <div ref={moreRef} className="pb-6 pt-4">
           <button type="button" onClick={showMore} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
-            Show more ({remaining} left)
+            Show more
+          </button>
+        </div>
+      )}
+      {shown > PAGE_SIZE && (
+        <div className="pointer-events-none sticky bottom-4 flex justify-end">
+          <button
+            type="button"
+            aria-label="Back to top of history"
+            onClick={() => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-surface-2 text-accent shadow-lg"
+          >
+            <ArrowUp className="size-5" aria-hidden />
           </button>
         </div>
       )}
