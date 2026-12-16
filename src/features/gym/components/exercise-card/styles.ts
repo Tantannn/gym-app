@@ -32,6 +32,6 @@ export type SetRowMode = 'live' | 'history'
  * hover-only remove button (touch: swipe left, or the set-number menu).
  */
 export const SET_GRID = {
-  live: 'grid grid-cols-[2.25rem_minmax(0,1fr)_4.5rem_4.5rem_2.5rem_2rem] items-center gap-1.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem_2.5rem_2rem] sm:gap-2',
-  history: 'grid grid-cols-[2.25rem_minmax(0,1fr)_4.5rem_4.5rem_2rem] items-center gap-1.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem_2rem] sm:gap-2',
+  live: 'grid grid-cols-[2.25rem_minmax(0,1fr)_4.5rem_4.5rem_2.5rem_2rem] items-center gap-1.5 px-2 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem_2.5rem_2rem] sm:gap-2',
+  history: 'grid grid-cols-[2.25rem_minmax(0,1fr)_4.5rem_4.5rem_2rem] items-center gap-1.5 px-2 sm:grid-cols-[2.25rem_minmax(0,1fr)_5.5rem_5.5rem_2rem] sm:gap-2',
 } as const satisfies Record<SetRowMode, string>

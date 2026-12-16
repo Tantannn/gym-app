@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, TriangleAlert, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import type { PreviousCell, Track } from '../../../../progress/trackLogic'
@@ -19,6 +19,8 @@ type Props = {
   readonly label: string
   readonly set: WorkoutSet
   readonly isPr: boolean
+  /** Weight far above last time's top set: shows a warning in place of the remove button. */
+  readonly implausible: boolean
   readonly previous: PreviousCell | null
   readonly entry: WeightEntry
   readonly track: Track
@@ -29,13 +31,14 @@ type Props = {
   readonly onRemove: () => void
 }
 
-export const SetRow = ({ mode, index, exerciseId, label, set, isPr, previous, entry, track, unit, asksRir, onChange, onRemove }: Props) => {
+export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible, previous, entry, track, unit, asksRir, onChange, onRemove }: Props) => {
   const [rirAnchor, setRirAnchor] = useState<DOMRect | null>(null)
+  const [whyOpen, setWhyOpen] = useState(false)
   const name = `Set ${index + 1}`
   const rated = set.isDone && set.rir !== null
 
   return (
-    <motion.li {...ROW_MOTION} className="group">
+    <motion.li {...ROW_MOTION} className="group pb-1">
       <SwipeReveal onDelete={onRemove}>
         <div className={`${SET_GRID[mode]} rounded-lg py-1 transition-colors duration-300 ${set.isDone ? 'bg-success/15 [&_input]:border-transparent [&_input]:font-semibold' : ''}`}>
           <SetBadge
@@ -81,6 +84,16 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, previous, en
           )}
           {isPr ? (
             <PrMedal label={`${name}, personal record`} />
+          ) : implausible ? (
+            <button
+              type="button"
+              onClick={() => setWhyOpen((o) => !o)}
+              aria-expanded={whyOpen}
+              aria-label={`${name}: weight looks too high, check for a typo`}
+              className="mx-auto flex size-7 items-center justify-center rounded text-gold"
+            >
+              <TriangleAlert className="size-5" aria-hidden />
+            </button>
           ) : (
             <button type="button" onClick={onRemove} aria-label={`Remove set ${index + 1}`} className={ROW_REMOVE}>
               <X className="size-4" aria-hidden />
@@ -88,6 +101,9 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, previous, en
           )}
         </div>
       </SwipeReveal>
+      {implausible && whyOpen && (
+        <p className="px-2 pt-1 text-xs text-gold">Far above your last top set for this exercise. Typo?</p>
+      )}
       {rirAnchor && (
         <RirPicker anchor={rirAnchor} label={name} rir={set.rir} onPick={(rir) => onChange({ rir })} onClose={() => setRirAnchor(null)} />
       )}

@@ -35,9 +35,14 @@ const scheduleAlarm = (rest: Rest, upNextLabel: string | null) => {
   scheduleRestEnd({ exerciseName: rest.exerciseName, endsAt: rest.endsAt, upNext: upNextLabel ?? undefined }, getAlertPrefs())
 }
 
+const REST_END_VIBRATION_MS = [200, 100, 200, 100, 200]
+let vibrateTimer: ReturnType<typeof setTimeout> | undefined
+
 const stopQuietTimer = () => {
   clearTimeout(quietTimer)
+  clearTimeout(vibrateTimer)
   quietTimer = undefined
+  vibrateTimer = undefined
 }
 
 const armQuietTimer = (endsAt: number) => {
@@ -46,6 +51,10 @@ const armQuietTimer = (endsAt: number) => {
     if (document.visibilityState !== 'visible') return
     alarmDropped = true
     clearRestEnd()
+    // The dropped alarm carried the vibration, so the page vibrates at the end itself.
+    if (getAlertPrefs().restVibrate) {
+      vibrateTimer = setTimeout(() => navigator.vibrate?.(REST_END_VIBRATION_MS), Math.max(0, endsAt - Date.now()))
+    }
   }, Math.max(0, endsAt - QUIET_LEAD_MS - Date.now()))
 }
 
