@@ -34,6 +34,11 @@ export const MAX_FREEZES = 3
 /** Index of a Monday-start week; rounding absorbs the DST hour. */
 export const weekIndex = (d: Date) => Math.round(weekStart(d).getTime() / WEEK_MS)
 
+const streakStatus = (run: number, trainedThisWeek: boolean): StreakStatus => {
+  if (run === 0) return 'none'
+  return trainedThisWeek ? 'lit' : 'atRisk'
+}
+
 /**
  * Weeks in a row with at least one workout. Every 8 trained weeks earn a freeze (max 3); a missed
  * week spends one and the streak holds (count unchanged). The current week never breaks it: it is
@@ -63,7 +68,7 @@ export const weekStreak = (workouts: readonly Workout[], now: Date): WeekStreak 
       frozenWeeks = []
     }
   }
-  const status: StreakStatus = run === 0 ? 'none' : trained.has(thisWeek) ? 'lit' : 'atRisk'
+  const status = streakStatus(run, trained.has(thisWeek))
   return { current: run, best, status, freezes: run === 0 ? 0 : freezes, frozenWeeks }
 }
 

@@ -31,16 +31,18 @@ export const WorkoutDetail = ({ workoutId, onClose }: Props) => {
 
   return (
     <FullScreenLayer label={workout?.name ?? 'Workout'} onEscape={editing ? undefined : onClose}>
-      {!workout ? (
+      {!workout && (
         <div className="p-4">
           <button type="button" onClick={onClose} className="h-11 rounded-lg bg-surface-2 px-4">
             Back
           </button>
           <p className="mt-4 text-muted">{workouts.isPending ? 'Loading…' : 'This workout no longer exists.'}</p>
         </div>
-      ) : editing ? (
+      )}
+      {workout && editing && (
         <WorkoutEditor workout={workout} history={workouts.data ?? []} onDone={() => setEditing(false)} />
-      ) : (
+      )}
+      {workout && !editing && (
         <WorkoutView workout={workout} history={workouts.data ?? []} onClose={onClose} onEdit={() => setEditing(true)} />
       )}
     </FullScreenLayer>

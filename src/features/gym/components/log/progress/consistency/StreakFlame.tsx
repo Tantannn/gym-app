@@ -10,6 +10,11 @@ const COLD_FLAME = {
 
 type Props = { readonly status: StreakStatus; readonly tier: FlameTier }
 
+const glowFor = (lit: boolean, burning: boolean) => {
+  if (burning) return { opacity: [0.5, 0.95, 0.5], scale: [0.85, 1.15, 0.85] }
+  return lit ? { opacity: [0.45, 0.9, 0.45] } : undefined
+}
+
 /** Big streak flame: burns (flicker + glow + hot core) when this week is done, cools down otherwise. */
 export const StreakFlame = ({ status, tier }: Props) => {
   const reduceMotion = useReducedMotion()
@@ -17,11 +22,7 @@ export const StreakFlame = ({ status, tier }: Props) => {
   const lit = status === 'lit'
   const burning = lit && !reduceMotion
   // Phones with "Remove animations" on still get a living flame: a glow that only fades, nothing moves.
-  const glow = burning
-    ? { opacity: [0.5, 0.95, 0.5], scale: [0.85, 1.15, 0.85] }
-    : lit
-      ? { opacity: [0.45, 0.9, 0.45] }
-      : undefined
+  const glow = glowFor(lit, burning)
 
   return (
     <motion.span

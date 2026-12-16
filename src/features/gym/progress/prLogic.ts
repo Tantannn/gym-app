@@ -25,12 +25,14 @@ export const setScore = (s: WorkoutSet, track: Track): number => {
   }
 }
 
+/** Working sets of this exercise across `workouts`, in the order given. */
+const setsOfExercise = (workouts: readonly Workout[], ref: ExerciseRef): WorkoutSet[] =>
+  workouts.flatMap((w) => w.exercises.filter((e) => matchesExercise(e, ref)).flatMap((e) => workingSets(e.sets)))
+
 /** Best score for this exercise across finished workouts; null when never logged. */
 export const bestScore = (workouts: readonly Workout[], ref: ExerciseRef): number | null => {
   const track = trackFor(ref.exerciseId)
-  let best = 0
-  for (const w of workouts)
-    for (const e of w.exercises) if (matchesExercise(e, ref)) for (const s of workingSets(e.sets)) best = Math.max(best, setScore(s, track))
+  const best = setsOfExercise(workouts, ref).reduce((top, s) => Math.max(top, setScore(s, track)), 0)
   return best > 0 ? best : null
 }
 
@@ -72,8 +74,5 @@ export const recordSetId = (workouts: readonly Workout[], ref: ExerciseRef): str
   if (best === null) return null
   const track = trackFor(ref.exerciseId)
   const oldestFirst = [...workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-  for (const w of oldestFirst)
-    for (const e of w.exercises)
-      if (matchesExercise(e, ref)) for (const s of workingSets(e.sets)) if (setScore(s, track) === best) return s.id
-  return null
+  return setsOfExercise(oldestFirst, ref).find((s) => setScore(s, track) === best)?.id ?? null
 }

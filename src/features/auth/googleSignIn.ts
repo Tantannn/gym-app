@@ -22,10 +22,12 @@ export type GoogleResult = { readonly ok: true } | { readonly ok: false; readonl
 
 const CANCEL_CODES = new Set(['CANCELLED', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request'])
 
+const errorText = (err: unknown) => (err instanceof FirebaseError ? authErrorMessage(err) : String(err))
+
 const failure = (err: unknown): GoogleResult => {
   const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : ''
   const cancelled = CANCEL_CODES.has(code)
-  return { ok: false, cancelled, message: cancelled ? '' : err instanceof FirebaseError ? authErrorMessage(err) : String(err) }
+  return { ok: false, cancelled, message: cancelled ? '' : errorText(err) }
 }
 
 /** Android: the native account picker; web: Google's popup. */

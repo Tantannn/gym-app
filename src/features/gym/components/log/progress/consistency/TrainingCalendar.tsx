@@ -27,6 +27,24 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   week_number_header: 'w-8 pb-1',
   week_number: 'w-8 p-0.5',
 }
+type WeekState = 'trained' | 'frozen' | 'current' | 'missed'
+const WEEK_LABEL = {
+  trained: 'trained',
+  frozen: 'freeze used',
+  current: 'not yet',
+  missed: 'missed',
+} as const satisfies Record<WeekState, string>
+const WEEK_RING = {
+  trained: 'bg-fire/15',
+  frozen: 'bg-accent/15',
+  current: 'border-2 border-dashed border-fire/50',
+  missed: '',
+} as const satisfies Record<WeekState, string>
+const weekState = (trained: boolean, frozen: boolean, current: boolean): WeekState => {
+  if (trained) return 'trained'
+  if (frozen) return 'frozen'
+  return current ? 'current' : 'missed'
+}
 const TRAINED_CLASS = '[&>button]:bg-accent [&>button]:font-semibold [&>button]:text-white'
 
 const dayLabel = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
@@ -56,13 +74,12 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
     const trained = trainedWeek(week.days.map((d) => d.date))
     const current = weekStart(first).getTime() === thisWeek
     const frozen = !trained && frozenWeeks.has(weekIndex(first))
-    const label = `Week of ${dayLabel(weekStart(first))}: ${trained ? 'trained' : frozen ? 'freeze used' : current ? 'not yet' : 'missed'}`
+    const state = weekState(trained, frozen, current)
+    const label = `Week of ${dayLabel(weekStart(first))}: ${WEEK_LABEL[state]}`
     return (
       <th {...th} scope="row" aria-label={label}>
         <span
-          className={`mx-auto flex size-7 items-center justify-center rounded-full ${
-            trained ? 'bg-fire/15' : frozen ? 'bg-accent/15' : current ? 'border-2 border-dashed border-fire/50' : ''
-          }`}
+          className={`mx-auto flex size-7 items-center justify-center rounded-full ${WEEK_RING[state]}`}
         >
           {trained && <Flame className="size-4 fill-fire text-fire" strokeWidth={1.5} aria-hidden />}
           {frozen && <Snowflake className="size-4 text-accent" strokeWidth={1.75} aria-hidden />}
