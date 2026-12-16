@@ -1,3 +1,4 @@
+import { APP_VERSION_LABEL } from '@/core/appVersion'
 import { forgetSyncMarkers } from '@/core/firestore/deltaSync'
 import { askConfirm } from '@/ui'
 
@@ -22,6 +23,7 @@ export const DataSettings = () => {
       <button type="button" onClick={() => void resync()} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
         Re-download all data
       </button>
+      <p className="text-center text-xs text-muted">Version {APP_VERSION_LABEL}</p>
     </div>
   )
 }
