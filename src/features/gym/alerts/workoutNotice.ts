@@ -1,6 +1,6 @@
 // Pure: what the ongoing workout notification says. No Capacitor here.
-import { formatSetSummary, type Track } from '../progress/trackLogic'
-import { setPosition, setPositionParts, type Rest, type UpNext } from '../session/sessionLogic'
+import { formatSetSummary, type Track } from '../log/trackLogic'
+import { setPosition, setPositionParts, type Rest, type UpNext } from '../workout/sessionLogic'
 import { REST_STEP_SEC, type WorkoutSet } from '../types'
 import { displayWeight, type WeightEntry, type WeightPrefs } from '../weight/weightLogic'
 

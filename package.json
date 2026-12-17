@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "android": "npm run build && cap sync android",
-    "apk": "npm run android && node scripts/gradle.mjs assembleRelease"
+    "apk": "npm run android && node scripts/gradle.mjs assembleRelease",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",

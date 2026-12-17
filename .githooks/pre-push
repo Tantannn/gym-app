@@ -1,0 +1,24 @@
+#!/bin/sh
+# Block pushing a package.json version bump from any branch except master.
+# Bump with `npm version patch` on master only. Bypass: git push --no-verify
+base_branch=origin/master
+git rev-parse --verify -q "$base_branch" >/dev/null || exit 0
+
+version_at() {
+  git show "$1:package.json" 2>/dev/null | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -n 1
+}
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  [ "$remote_ref" = "refs/heads/master" ] && continue
+  base=$(git merge-base "$local_sha" "$base_branch") || continue
+  ours=$(version_at "$local_sha")
+  theirs=$(version_at "$base")
+  if [ "$ours" != "$theirs" ]; then
+    echo "pre-push: ${remote_ref#refs/heads/} changes package.json version ($theirs -> $ours)." >&2
+    echo "Bump the version on master only (npm version patch). Revert it here or push with --no-verify." >&2
+    exit 1
+  fi
+done
+exit 0
