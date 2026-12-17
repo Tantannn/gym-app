@@ -7,7 +7,7 @@ import { useWorkouts } from '../../../data/useGymData'
 import { workoutVolume } from '../../../progress/progressLogic'
 import { prSetIdsIn } from '../../../progress/prLogic'
 import { formatSetSummary, sideNote, trackFor } from '../../../progress/trackLogic'
-import { entryFor, prefsForExercise } from '../../../weight/weightLogic'
+import { hasPerSide, prefsForExercise } from '../../../weight/weightLogic'
 import { formatWorkoutTime } from '../../../session/sessionLogic'
 import { setLabels, workingSets, type Workout } from '../../../types'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
@@ -95,7 +95,6 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
         <ul className="space-y-5 border-t border-line pt-5">
           {w.exercises.map((e) => {
             const track = trackFor(e.exerciseId)
-            const entry = entryFor(e.exerciseId, prefs)
             const exPrefs = prefsForExercise(prefs, e.exerciseId)
             return (
               <li key={e.id} className="space-y-2">
@@ -110,7 +109,7 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
                       </span>
                       <span>
                         {formatSetSummary(s, track, unit)}
-                        <span className="text-muted">{sideNote(s.weightKg, entry, exPrefs)}</span>
+                        <span className="text-muted">{sideNote(s.weightKg, hasPerSide(e.exerciseId), exPrefs)}</span>
                       </span>
                     </li>
                   ))}

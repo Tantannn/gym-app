@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   displayToMetres,
   formatDuration,
+  formatFeedSet,
   formatPrevious,
   formatSetSummary,
   sideNote,
@@ -69,9 +70,21 @@ describe('formatPrevious', () => {
 
 describe('sideNote', () => {
   const prefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, barKgByExercise: {}, platesOff: { kg: [], lb: [] } } as const
-  it('adds per-side plates only for per-side sets with a weight', () => {
-    expect(sideNote(60, 'perSide', prefs)).toBe(' (20 kg/side)')
-    expect(sideNote(60, 'total', prefs)).toBe('')
-    expect(sideNote(null, 'perSide', prefs)).toBe('')
+  it('adds per-side plates only for barbell/dumbbell sets with a weight', () => {
+    expect(sideNote(60, true, prefs)).toBe(' (20 kg/side)')
+    expect(sideNote(60, false, prefs)).toBe('')
+    expect(sideNote(null, true, prefs)).toBe('')
+  })
+})
+
+describe('formatFeedSet', () => {
+  const BARBELL = 'bench-press-barbell'
+  const MACHINE = 'chest-fly-machine'
+  const prefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false, barKgByExercise: {}, platesOff: { kg: [], lb: [] } } as const
+  const set = { weightKg: 100, reps: 5, durationSec: null, distanceM: null }
+  it('shows per side only for barbell/dumbbell weight sets when the feed is per side', () => {
+    expect(formatFeedSet(set, BARBELL, 'perSide', prefs)).toBe('40/side × 5')
+    expect(formatFeedSet(set, BARBELL, 'total', prefs)).toBe('100 × 5')
+    expect(formatFeedSet(set, MACHINE, 'perSide', prefs)).toBe('100 × 5')
   })
 })

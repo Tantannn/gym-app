@@ -1,11 +1,12 @@
 import { EXERCISE_LIBRARY } from '../exercises/exerciseLibrary'
-import { displayWeight, formatTotal, type WeightEntry, type WeightPrefs, type WeightUnit } from '../weight/weightLogic'
+import { displayWeight, formatTotal, hasPerSide, prefsForExercise, type WeightEntry, type WeightPrefs, type WeightUnit } from '../weight/weightLogic'
 
 /** Which fields a set records. Storage units: kg, seconds, metres. */
 export type Track = 'weightReps' | 'reps' | 'duration' | 'distanceDuration'
 
 // Exceptions to the equipment/muscle rule below.
-const TRACK_OVERRIDES: Readonly<Record<string, Track>> = {
+// Partial: most ids have no override, so a lookup can miss.
+const TRACK_OVERRIDES: Readonly<Partial<Record<string, Track>>> = {
   plank: 'duration',
   'side-plank': 'duration',
   'hollow-hold': 'duration',
@@ -77,6 +78,23 @@ export const formatSetSummary = (s: SetValues, track: Track, unit: WeightUnit): 
   }
 }
 
+/**
+ * One set in the history feed: "28 × 5" as a total, or "14/side × 5" when the feed shows per side and the
+ * exercise is a barbell/dumbbell (with that exercise's own bar).
+ */
+export const formatFeedSet = (
+  s: SetValues,
+  exerciseId: string | undefined,
+  view: WeightEntry,
+  prefs: WeightPrefs,
+): string => {
+  const track = trackFor(exerciseId)
+  if (view !== 'perSide' || !hasPerSide(exerciseId) || track !== 'weightReps' || s.weightKg === null) {
+    return formatSetSummary(s, track, prefs.unit)
+  }
+  return `${displayWeight(s.weightKg, 'perSide', prefsForExercise(prefs, exerciseId))}/side × ${s.reps ?? 0}`
+}
+
 /** PREVIOUS cell: mirrors the weight box, e.g. "45 × 5" over "110 total", or "110 × 5" over "45/side". */
 export type PreviousCell = { readonly main: string; readonly sub: string | null }
 
@@ -94,11 +112,11 @@ export const formatPrevious = (s: SetValues, track: Track, sided: boolean, entry
 }
 
 /**
- * " (20 kg/side)" after a set of a per-side exercise (as the user enters it now, with the exercise's
- * current bar), else "". Pass prefs from prefsForExercise.
+ * " (20 kg/side)" after a set of a barbell/dumbbell exercise (with the exercise's current bar), whatever
+ * the per-side toggle says, else "". Pass sided from hasPerSide, prefs from prefsForExercise.
  */
-export const sideNote = (weightKg: number | null, entry: WeightEntry, prefs: WeightPrefs): string =>
-  entry === 'perSide' && weightKg !== null ? ` (${displayWeight(weightKg, 'perSide', prefs)} ${prefs.unit}/side)` : ''
+export const sideNote = (weightKg: number | null, sided: boolean, prefs: WeightPrefs): string =>
+  sided && weightKg !== null ? ` (${displayWeight(weightKg, 'perSide', prefs)} ${prefs.unit}/side)` : ''
 
 /** Column headers matching the two value cells of a set row. */
 export const trackHeaders = (track: Track, entry: WeightEntry, unit: WeightUnit): readonly [string, string] => {

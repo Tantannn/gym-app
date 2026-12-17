@@ -4,6 +4,8 @@ import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
 import { deleteWorkout } from '../../../data/gymRepo'
 import { useWorkouts } from '../../../data/useGymData'
+import { MetricToggle } from '../progress/MetricToggle'
+import { WEIGHT_VIEWS, type WeightView } from './weightView'
 import { useDragUpToLoadMore } from './useDragUpToLoadMore'
 import { WorkoutCard } from './WorkoutCard'
 
@@ -17,7 +19,12 @@ export const WorkoutFeed = () => {
   const topRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(PAGE_SIZE)
+  const [view, setView] = useState<WeightView>('total')
   const showMore = () => setShown((n) => n + PAGE_SIZE)
+  const confirmDelete = async (id: string, name: string) => {
+    const ok = await askConfirm({ title: `Delete "${name}"?`, message: 'It will be removed from your history.', confirmLabel: 'Delete Workout', tone: 'danger' })
+    if (ok) deleteWorkout(uid, id)
+  }
   useDragUpToLoadMore(moreRef, (workouts.data?.length ?? 0) > shown, showMore)
 
   if (workouts.isPending) return <p className="text-muted">Loading…</p>
@@ -33,15 +40,16 @@ export const WorkoutFeed = () => {
 
   return (
     <>
+      <div className="pb-3">
+        <MetricToggle label="Show weights as" options={WEIGHT_VIEWS} value={view} onChange={setView} />
+      </div>
       <ul ref={topRef} className="-mx-4 divide-y-8 divide-surface">
         {workouts.data.slice(0, shown).map((w) => (
           <li key={w.id} className="px-4">
             <WorkoutCard
               workout={w}
-              onDelete={async () => {
-                const ok = await askConfirm({ title: `Delete "${w.name}"?`, message: 'It will be removed from your history.', confirmLabel: 'Delete Workout', tone: 'danger' })
-                if (ok) deleteWorkout(uid, w.id)
-              }}
+              view={view}
+              onDelete={() => void confirmDelete(w.id, w.name)}
             />
           </li>
         ))}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { recordSetId } from '../../../progress/prLogic'
 import { exerciseHistory } from '../../../progress/recordsLogic'
 import { formatSetSummary, sideNote, trackFor } from '../../../progress/trackLogic'
-import { entryFor, prefsForExercise } from '../../../weight/weightLogic'
+import { hasPerSide, prefsForExercise } from '../../../weight/weightLogic'
 import { setLabels, type ExerciseRef, type Workout } from '../../../types'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
 import { WorkoutDetail } from '../../log/history/WorkoutDetail'
@@ -17,10 +17,9 @@ const formatDate = (iso: string) =>
 /** Every workout with this exercise, newest first; the all-time best set gets a trophy. Tap one to view/edit it. */
 export const HistoryTab = ({ exercise, workouts }: Props) => {
   const prefs = useWeightPrefs()
-  const { unit } = prefs
   const [openId, setOpenId] = useState<string | null>(null)
+  const { unit } = prefs
   const track = trackFor(exercise.exerciseId)
-  const entry = entryFor(exercise.exerciseId, prefs)
   const exPrefs = prefsForExercise(prefs, exercise.exerciseId)
   const sessions = exerciseHistory(workouts, exercise)
   const bestSetId = recordSetId(workouts, exercise)
@@ -55,7 +54,7 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
                   </span>
                   <span>
                     {formatSetSummary(set, track, unit)}
-                    <span className="text-muted">{sideNote(set.weightKg, entry, exPrefs)}</span>
+                    <span className="text-muted">{sideNote(set.weightKg, hasPerSide(exercise.exerciseId), exPrefs)}</span>
                   </span>
                 </li>
               ))}

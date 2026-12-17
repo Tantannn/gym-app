@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { workoutVolume } from '../../../progress/progressLogic'
-import { formatSetSummary, trackFor } from '../../../progress/trackLogic'
+import { formatFeedSet } from '../../../progress/trackLogic'
 import { formatWorkoutTime } from '../../../session/sessionLogic'
 import { workingSets, type Workout, type WorkoutExercise } from '../../../types'
 import { useWeightPrefs } from '../../../weight/weightPrefs'
@@ -9,18 +9,20 @@ import { ExerciseDetail } from '../../exercise/exercise-detail/ExerciseDetail'
 import { ExerciseThumb } from '../../exercise/media/ExerciseThumb'
 import { useExerciseMedia } from '../../exercise/media/useExerciseMedia'
 import { formatMetric } from '../progress/formatMetric'
+import type { WeightView } from './weightView'
 import { WorkoutDetail } from './WorkoutDetail'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
 
-const ExerciseLine = ({ exercise }: { readonly exercise: WorkoutExercise }) => {
-  const { unit } = useWeightPrefs()
+type LineProps = { readonly exercise: WorkoutExercise; readonly view: WeightView }
+
+const ExerciseLine = ({ exercise, view }: LineProps) => {
+  const prefs = useWeightPrefs()
   const media = useExerciseMedia(exercise)
-  const track = trackFor(exercise.exerciseId)
+  const [open, setOpen] = useState(false)
   const working = workingSets(exercise.sets)
   const count = working.length
-  const [open, setOpen] = useState(false)
   return (
     <li>
       <button
@@ -36,7 +38,7 @@ const ExerciseLine = ({ exercise }: { readonly exercise: WorkoutExercise }) => {
             {count} set{count === 1 ? '' : 's'} {exercise.name}
           </span>
           <span className="block truncate text-sm text-muted">
-            {working.map((s) => formatSetSummary(s, track, unit)).join(', ')}
+            {working.map((s) => formatFeedSet(s, exercise.exerciseId, view, prefs)).join(', ')}
           </span>
         </span>
       </button>
@@ -45,7 +47,12 @@ const ExerciseLine = ({ exercise }: { readonly exercise: WorkoutExercise }) => {
   )
 }
 
-type Props = { readonly workout: Workout; readonly onDelete: () => void }
+type Props = {
+  readonly workout: Workout
+  /** Barbell/dumbbell sets as totals or per side. */
+  readonly view: WeightView
+  readonly onDelete: () => void
+}
 
 const Stat = ({ label, value }: { readonly label: string; readonly value: string }) => (
   <span className="block">
@@ -55,7 +62,7 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 )
 
 /** Feed entry: tap the top part to open the workout (view/edit); exercise lines open the exercise page. */
-export const WorkoutCard = ({ workout: w, onDelete }: Props) => {
+export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
   const { unit } = useWeightPrefs()
   const [open, setOpen] = useState(false)
   return (
@@ -85,7 +92,7 @@ export const WorkoutCard = ({ workout: w, onDelete }: Props) => {
       {open && <WorkoutDetail workoutId={w.id} onClose={() => setOpen(false)} />}
       <ul className="mt-3 space-y-3 border-t border-line pt-3">
         {w.exercises.map((e) => (
-          <ExerciseLine key={e.id} exercise={e} />
+          <ExerciseLine key={e.id} exercise={e} view={view} />
         ))}
       </ul>
     </article>
