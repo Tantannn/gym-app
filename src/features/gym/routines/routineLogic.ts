@@ -1,5 +1,5 @@
 import { newId } from '@/core/newId'
-import { findLibraryExercise, legacyExerciseId, matchesExercise } from '../exercises/exerciseLogic'
+import { findLibraryExercise, legacyExerciseId, matchesExercise } from '../exercise/exerciseLogic'
 import {
   DEFAULT_REST_SEC,
   MAX_SETS,
