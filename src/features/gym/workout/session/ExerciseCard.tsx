@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { STEP, suggestBumps, type WeightBump } from '../progressionLogic'
 import { toggleRir, useRirExercises } from '../rirPrefs'
+import { isImplausibleJump } from '../plausibilityLogic'
 import { previousSet } from '../sessionLogic'
 import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatPrevious, trackFor, trackHeaders } from '../../log/trackLogic'
@@ -123,6 +124,7 @@ export const ExerciseCard = ({
             label={labels[i]}
             set={set}
             isPr={set.id === prSetId}
+            implausible={track === 'weightReps' && isImplausibleJump(set, lastSets)}
             previous={previousCell(i)}
             entry={entry}
             track={track}

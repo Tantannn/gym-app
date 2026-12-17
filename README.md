@@ -1,4 +1,4 @@
-# Gym
+# Lift Log
 
 Phone-only gym tracker (routines, live sessions, rest timer, history, progress). Copied from the
 gym feature of `todo-list`; the two apps share one Firebase project, so workouts logged in either show in both.
