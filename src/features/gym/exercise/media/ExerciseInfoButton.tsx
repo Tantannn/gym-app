@@ -1,8 +1,7 @@
-import { useState } from 'react'
 import type { ExerciseRef } from '../../types'
-import { ExerciseDetail } from '../detail/ExerciseDetail'
 import { ExerciseThumb } from './ExerciseThumb'
 import { useExerciseMedia } from './useExerciseMedia'
+import { openExerciseDetail } from '../detail/exerciseDetailStore'
 
 type Props = {
   readonly exercise: ExerciseRef
@@ -13,13 +12,12 @@ type Props = {
 /** Opens the exercise page: summary, history and how-to. */
 export const ExerciseInfoButton = ({ exercise, withName = false }: Props) => {
   const media = useExerciseMedia(exercise)
-  const [open, setOpen] = useState(false)
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => openExerciseDetail(exercise)}
         aria-label={withName ? undefined : `About ${exercise.name}`}
         className={`flex min-w-0 items-center gap-3 rounded-full text-left focus-visible:outline-2 focus-visible:outline-accent ${withName ? 'max-w-full pr-2' : 'shrink-0'}`}
       >
@@ -28,7 +26,6 @@ export const ExerciseInfoButton = ({ exercise, withName = false }: Props) => {
         </span>
         {withName && <span className="truncate text-lg font-semibold text-accent">{exercise.name}</span>}
       </button>
-      {open && <ExerciseDetail exercise={exercise} onClose={() => setOpen(false)} />}
     </>
   )
 }

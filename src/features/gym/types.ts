@@ -50,10 +50,11 @@ export const workingSets = <S extends HasKind,>(sets: readonly S[]): S[] => sets
 const KIND_LETTER = { warmup: 'W', failure: 'F', drop: 'D' } as const satisfies Record<Exclude<SetKind, 'normal'>, string>
 
 /** Badge text per set: a letter for warm-up / failure / drop, normal sets numbered 1..n (like Hevy). */
-export const setLabels = (sets: readonly HasKind[]): string[] => {
+export const labelSets = <S extends HasKind,>(sets: readonly S[]): { set: S; label: string }[] => {
   let n = 0
-  return sets.map((s) => (s.kind === 'normal' ? String(++n) : KIND_LETTER[s.kind]))
+  return sets.map((set) => ({ set, label: set.kind === 'normal' ? String(++n) : KIND_LETTER[set.kind] }))
 }
+export const setLabels = (sets: readonly HasKind[]): string[] => labelSets(sets).map((s) => s.label)
 
 // --- Routines: users/{uid}/routines/{id} ---
 

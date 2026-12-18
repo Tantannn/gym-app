@@ -15,6 +15,7 @@ type Props = { readonly onSettings: () => void; readonly onOpenReport: (month: s
 export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
   const auth = useAuthState()
   const workouts = useWorkouts()
+
   const user = auth.status === 'signedIn' ? auth.user : null
   const name = user?.displayName || user?.email?.split('@')[0] || 'You'
   const photo = user && avatarUrl(user)

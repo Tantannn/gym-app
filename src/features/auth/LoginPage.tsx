@@ -38,11 +38,11 @@ export const LoginPage = () => {
     if (!result.ok && !result.cancelled) setError(result.message)
   }
 
-  const submitLabel =mode === 'signIn' ? 'Sign in' : 'Sign up'
+  const submitLabel = mode === 'signIn' ? 'Sign in' : 'Sign up'
 
   return (
     <main className="pt-safe pb-safe flex min-h-full items-center justify-center p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-surface p-6 shadow-sm">
+      <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-4 rounded-2xl bg-surface p-6 shadow-sm">
         <div className="flex items-center gap-2 text-xl font-semibold">
           <Dumbbell className="text-accent" aria-hidden /> Gym
         </div>

@@ -16,6 +16,7 @@ const FIELD = 'h-11 min-w-0 rounded-lg bg-surface-2 px-2 text-fg outline-none fo
 /** Collapsed by default; opening it seeds the name from the current search. */
 export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
   const uid = useUid()
+
   const [name, setName] = useState<string | null>(null)
   const [muscle, setMuscle] = useState<Muscle>('chest')
   const [equipment, setEquipment] = useState<Equipment>('other')

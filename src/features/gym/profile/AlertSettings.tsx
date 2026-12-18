@@ -43,6 +43,7 @@ const useNotificationAccess = () => {
 /** Without permission nothing alerts and the workout notification never shows: say so instead of failing silently. */
 const AccessNotice = () => {
   const [access, setAccess] = useNotificationAccess()
+
   if (access === 'ask')
     return (
       <button

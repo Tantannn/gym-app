@@ -11,6 +11,7 @@ type Props = { readonly exercises: readonly (ExerciseRef & { readonly sets: read
 export const MuscleSplit = ({ exercises }: Props) => {
   const media = useCombinedMedia(exercises)
   const split = useMuscleDistribution(exercises)
+
   if (split.length === 0) return null
 
   return (

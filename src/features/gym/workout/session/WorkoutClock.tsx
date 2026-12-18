@@ -17,6 +17,7 @@ const startLabel = (iso: string) => new Date(iso).toLocaleTimeString([], { hour:
 /** Elapsed time as a button; tapping it opens duration, local start time and Pause/Resume. */
 export const WorkoutClock = ({ elapsedSec, startedAt, paused, onTogglePause, className }: Props) => {
   const [anchor, setAnchor] = useState<{ readonly x: number; readonly y: number } | null>(null)
+
   const time = formatDuration(elapsedSec)
   return (
     <>

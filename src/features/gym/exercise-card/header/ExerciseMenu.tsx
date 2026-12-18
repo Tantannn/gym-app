@@ -34,9 +34,9 @@ export const ExerciseMenu = ({ name, actions }: Props) => (
         <button
           type="button"
           {...close}
-          onClick={async () => {
-            if (await askConfirm({ title: `Remove ${name}?`, confirmLabel: 'Remove', tone: 'danger' })) actions.onRemove()
-          }}
+          onClick={() =>
+            void askConfirm({ title: `Remove ${name}?`, confirmLabel: 'Remove', tone: 'danger' }).then((ok) => ok && actions.onRemove())
+          }
           className={`${ITEM} text-danger`}
         >
           <Trash2 className="size-4" aria-hidden /> Remove

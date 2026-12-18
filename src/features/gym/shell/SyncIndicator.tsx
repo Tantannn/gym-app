@@ -25,7 +25,9 @@ const RESULT_MS = 2500
 /** Title-row status: quiet when synced, visible when uploading or offline. Tap to sync now. */
 export const SyncIndicator = () => {
   const state = useSyncState()
+
   const [result, setResult] = useState<ForceSyncResult | null>(null)
+
   const { Icon, text, label, tone } = STATE[state]
 
   useEffect(() => {

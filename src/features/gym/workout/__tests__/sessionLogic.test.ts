@@ -29,6 +29,13 @@ import {
 } from '../sessionLogic'
 import { MAX_WORKOUT_SEC, type Routine, type Workout } from '../../types'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const counterId = () => {
   let n = 0
   return () => `id${++n}`
@@ -58,14 +65,14 @@ const ROUTINE: Routine = {
     },
   ],
 }
-const SOURCE = { routine: ROUTINE, day: ROUTINE.days[0] }
+const SOURCE = { routine: ROUTINE, day: nth(ROUTINE.days, 0) }
 
 describe('session', () => {
   it('starts from a routine day with per-set targets prefilled', () => {
     const s = startSession(SOURCE, new Date(), counterId())
     expect(s).toMatchObject({ name: 'PPL · Push', routineId: 'r1', dayId: 'd1' })
     expect(s.exercises[0]).toMatchObject({ exerciseId: 'bench-press-barbell', restSec: 120 })
-    expect(s.exercises[0].sets.map((x) => [x.weightKg, x.reps, x.isDone])).toEqual([
+    expect(s.exercises[0]?.sets.map((x) => [x.weightKg, x.reps, x.isDone])).toEqual([
       [60, 10, false],
       [70, 6, false],
     ])
@@ -78,10 +85,10 @@ describe('session', () => {
   it('new set copies previous weight/reps but not done', () => {
     const newId = counterId()
     let s = startSession(SOURCE, new Date(), newId)
-    const ex = s.exercises[0]
-    s = updateSet(s, ex.id, ex.sets[1].id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
+    const ex = nth(s.exercises, 0)
+    s = updateSet(s, ex.id, nth(ex.sets, 1).id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     s = addSet(s, ex.id, newId)
-    expect(s.exercises[0].sets[2]).toMatchObject({ weightKg: 70, reps: 6, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: false })
+    expect(s.exercises[0]?.sets[2]).toMatchObject({ weightKg: 70, reps: 6, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: false })
   })
 
   it('adds picked exercises with one empty set', () => {
@@ -91,12 +98,12 @@ describe('session', () => {
 
   it('finish keeps only done sets, counts undone and computes duration', () => {
     let s = startSession(SOURCE, new Date('2026-12-09T10:00:00Z'), counterId())
-    const ex = s.exercises[0]
-    s = updateSet(s, ex.id, ex.sets[0].id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
+    const ex = nth(s.exercises, 0)
+    s = updateSet(s, ex.id, nth(ex.sets, 0).id, { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     expect(countUndoneSets(s)).toBe(1)
     const w = finishSession(s, new Date('2026-12-09T10:45:30Z'))
     expect(w.durationSec).toBe(2730)
-    expect(w.exercises[0].sets).toHaveLength(1)
+    expect(w.exercises[0]?.sets).toHaveLength(1)
     expect(w).toMatchObject({ routineId: 'r1', dayId: 'd1' })
   })
 
@@ -140,14 +147,14 @@ describe('lastPerformance / previousSet', () => {
 
   it('falls back to name matching for legacy workouts, newest first', () => {
     const history = [workout('Squat', 100), workout('bench', 70), workout('Bench', 60)]
-    expect(lastPerformance(history, { name: ' BENCH ' })?.[0].weightKg).toBe(70)
-    expect(lastPerformance(history, { exerciseId: 'bench', name: 'Bench' })?.[0].weightKg).toBe(70)
+    expect(lastPerformance(history, { name: ' BENCH ' })?.[0]?.weightKg).toBe(70)
+    expect(lastPerformance(history, { exerciseId: 'bench', name: 'Bench' })?.[0]?.weightKg).toBe(70)
     expect(lastPerformance(history, { name: 'Deadlift' })).toBeNull()
   })
 
   it('matches by id when both sides have one', () => {
     const history = [workout('Bench', 80, 'other'), workout('Bench', 60, 'bench')]
-    expect(lastPerformance(history, { exerciseId: 'bench', name: 'Bench' })?.[0].weightKg).toBe(60)
+    expect(lastPerformance(history, { exerciseId: 'bench', name: 'Bench' })?.[0]?.weightKg).toBe(60)
   })
 
   it('matches by position within the set kind', () => {
@@ -219,7 +226,7 @@ describe('replaceSessionExercise', () => {
     const history = [
       { exercises: [{ exerciseId: 'b', name: 'B', sets: [{ id: 'x', weightKg: 50, reps: 5, durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true }] }] },
     ] as unknown as Workout[]
-    expect(lastPerformance(history, next.exercises[0])?.[0]?.weightKg).toBe(50)
+    expect(lastPerformance(history, nth(next.exercises, 0))?.[0]?.weightKg).toBe(50)
   })
 })
 
@@ -230,17 +237,17 @@ describe('reorderSessionExercises', () => {
       { exerciseId: 'b', name: 'B' },
     ]
     const s = addExercises(startSession(null), picks, counterId())
-    const [first, second] = s.exercises.map((e) => e.id)
-    expect(reorderSessionExercises(s, second, first).exercises.map((e) => e.name)).toEqual(['B', 'A'])
+    const ids = s.exercises.map((e) => e.id)
+    expect(reorderSessionExercises(s, nth(ids, 1), nth(ids, 0)).exercises.map((e) => e.name)).toEqual(['B', 'A'])
   })
 })
 
 describe('sessionStats', () => {
   it('counts only ticked sets toward volume and set count', () => {
     const s = addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], counterId())
-    const ex = s.exercises[0]
+    const ex = nth(s.exercises, 0)
     const withTwo = addSet(s, ex.id, () => 'extra')
-    const [first, second] = withTwo.exercises[0].sets
+    const [first, second] = [nth(nth(withTwo.exercises, 0).sets, 0), nth(nth(withTwo.exercises, 0).sets, 1)]
     let next = updateSet(withTwo, ex.id, first.id, { weightKg: 50, reps: 5, isDone: true })
     next = updateSet(next, ex.id, second.id, { weightKg: 100, reps: 5, isDone: false })
     expect(sessionStats(next)).toEqual({ volumeKg: 250, doneSets: 1 })
@@ -276,18 +283,18 @@ describe('insertSet (undo a set delete)', () => {
 
   it('puts the set back where it was', () => {
     const s = base()
-    const ids = s.exercises[0].sets.map((x) => x.id)
-    const second = s.exercises[0].sets[1]
+    const ids = nth(s.exercises, 0).sets.map((x) => x.id)
+    const second = nth(nth(s.exercises, 0).sets, 1)
     const removed = removeSet(s, 'id1', second.id)
-    expect(insertSet(removed, 'id1', 1, second).exercises[0].sets.map((x) => x.id)).toEqual(ids)
+    expect(nth(insertSet(removed, 'id1', 1, second).exercises, 0).sets.map((x) => x.id)).toEqual(ids)
   })
 
   it('does not duplicate a set that is already there, and clamps the position', () => {
     const s = base()
-    const [first] = s.exercises[0].sets
+    const first = nth(nth(s.exercises, 0).sets, 0)
     expect(insertSet(s, 'id1', 0, first)).toEqual(s)
     const removed = removeSet(s, 'id1', first.id)
-    expect(insertSet(removed, 'id1', 9, first).exercises[0].sets.at(-1)?.id).toBe(first.id)
+    expect(insertSet(removed, 'id1', 9, first).exercises[0]?.sets.at(-1)?.id).toBe(first.id)
   })
 })
 

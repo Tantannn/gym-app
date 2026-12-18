@@ -26,7 +26,9 @@ type Props = { readonly workoutId: string; readonly onClose: () => void }
 /** Mount to open: one past workout, with Edit and Delete. Reads live data, so a save shows at once. */
 export const WorkoutDetail = ({ workoutId, onClose }: Props) => {
   const workouts = useWorkouts()
+
   const [editing, setEditing] = useState(false)
+
   const workout = workouts.data?.find((w) => w.id === workoutId)
 
   return (
@@ -59,6 +61,7 @@ type ViewProps = {
 const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
   const uid = useUid()
   const prefs = useWeightPrefs()
+
   const { unit } = prefs
   const prIds = prSetIdsIn(history, w)
   const setCount = w.exercises.reduce((n, e) => n + workingSets(e.sets).length, 0)

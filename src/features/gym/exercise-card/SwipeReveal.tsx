@@ -18,6 +18,7 @@ export const SwipeReveal = ({ onDelete, children }: Props) => {
   const deleteRef = useRef<HTMLButtonElement>(null)
   const drag = useRef<Drag | null>(null)
   const swallowClick = useRef(false)
+
   const [open, setOpen] = useState(false)
 
   const place = (x: number, animate: boolean) => {

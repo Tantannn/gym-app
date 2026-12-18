@@ -10,6 +10,7 @@ import type { SessionSource } from '../workout/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
 import { GymPanel } from './GymPanel'
 import { WorkoutDetail } from '../log/history/WorkoutDetail'
+import { ExerciseDetailHost } from '../exercise/detail/ExerciseDetailHost'
 import { HomePanel } from './HomePanel'
 import { ProfilePanel } from '../profile/ProfilePanel'
 import { MonthReport } from '../profile/report/MonthReport'
@@ -114,6 +115,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
         }}
       />
       {finishedId && <WorkoutDetail workoutId={finishedId} onClose={() => setFinishedId(null)} />}
+      <ExerciseDetailHost />
     </MotionConfig>
   )
 }

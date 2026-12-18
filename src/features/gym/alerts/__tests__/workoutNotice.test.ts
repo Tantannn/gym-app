@@ -3,6 +3,13 @@ import type { WorkoutExercise, WorkoutSet } from '../../types'
 import type { WeightPrefs } from '../../weight/weightLogic'
 import { setTargetLabel, workoutNotice } from '../workoutNotice'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const prefs: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false,
   barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
 const set = (weightKg: number | null, reps: number | null): WorkoutSet => ({
@@ -36,7 +43,7 @@ describe('workoutNotice', () => {
     restSec: 300,
     sets: [{ ...set(32.5, 5), id: 's1', isDone: true }, set(32.5, 5), set(32.5, 5)],
   }
-  const next = { exercise, set: exercise.sets[1], setIndex: 1 }
+  const next = { exercise, set: nth(exercise.sets, 1), setIndex: 1 }
   const rest = { exerciseId: 'ex1', exerciseName: 'Bench Press (Barbell)', endsAt: 300_000, totalSec: 300 }
 
   it('names the set to do, with a Complete Set button', () => {

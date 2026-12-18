@@ -14,9 +14,10 @@ type Props = {
  * askConfirm bottom sheet (portaled to body) inert. Later layers stack on top by DOM order.
  */
 export const FullScreenLayer = ({ label, onEscape, children }: Props) => {
-  const ref = useRef<HTMLDivElement>(null)
   // Android back does what Escape does; without onEscape the content handles back itself.
   useBackHandler(() => onEscape?.(), onEscape !== undefined)
+
+  const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const opener = document.activeElement

@@ -12,6 +12,7 @@ type Props<T extends string> = {
 /** Chip row (Volume, Workouts, …); the blue pill slides to the picked chip. */
 export const MetricToggle = <T extends string,>({ label, options, value, onChange }: Props<T>) => {
   const pillId = useId()
+
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (

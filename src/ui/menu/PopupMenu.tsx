@@ -45,8 +45,9 @@ type Props = {
 
 /** Portal menu at (x, y): backdrop closes it, focus goes in and comes back to the opener. */
 export const PopupMenu = ({ x, y, direction = 'down', label, onClose, children }: Props) => {
-  const menuRef = useRef<HTMLDivElement>(null)
   useBackHandler(onClose)
+
+  const menuRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     if (menuRef.current) place(menuRef.current, x, y, direction)
@@ -86,6 +87,7 @@ export const PopupMenu = ({ x, y, direction = 'down', label, onClose, children }
       <div
         ref={menuRef}
         role="menu"
+        tabIndex={-1}
         aria-label={label}
         onKeyDown={onKeyDown}
         className="fixed z-50 w-52 rounded-lg border border-line bg-surface p-1 shadow-xl"
@@ -142,9 +144,10 @@ type SubmenuProps = {
 export const MenuSubmenu = ({ icon, label, children }: SubmenuProps) => {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const subRef = useRef<HTMLDivElement>(null)
+  const focusFirst = useRef(false)
+
   const [open, setOpen] = useState(false)
   const [flip, setFlip] = useState(false)
-  const focusFirst = useRef(false)
 
   useLayoutEffect(() => {
     const sub = subRef.current
@@ -196,6 +199,7 @@ export const MenuSubmenu = ({ icon, label, children }: SubmenuProps) => {
         <div
           ref={subRef}
           role="menu"
+          tabIndex={-1}
           aria-label={label}
           onKeyDown={(e) => {
             // In a search/new-tag box, Left/Home/End edit the text instead of navigating.

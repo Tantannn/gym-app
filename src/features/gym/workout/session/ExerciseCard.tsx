@@ -5,7 +5,7 @@ import { STEP, suggestBumps, type WeightBump } from '../progressionLogic'
 import { toggleRir, useRirExercises } from '../rirPrefs'
 import { isImplausibleJump } from '../plausibilityLogic'
 import { previousSet } from '../sessionLogic'
-import { setLabels, type WorkoutExercise, type WorkoutSet } from '../../types'
+import { labelSets, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatPrevious, trackFor, trackHeaders } from '../../log/trackLogic'
 import { entryFor, hasPerSide, isBarbell, prefsForExercise } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
@@ -53,14 +53,15 @@ export const ExerciseCard = ({
 }: Props) => {
   const prefs = useWeightPrefs()
   const rirIds = useRirExercises()
+  
+  const [platesOpen, setPlatesOpen] = useState(false)
+  
   const entry = entryFor(exercise.exerciseId, prefs)
   const id = exercise.exerciseId
   const track = trackFor(id)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
-  const [platesOpen, setPlatesOpen] = useState(false)
   const barbell = track === 'weightReps' && isBarbell(id)
   const sided = track === 'weightReps' && hasPerSide(id)
-  const labels = setLabels(exercise.sets)
   const exPrefs = prefsForExercise(prefs, id)
   const rirCapable = onBumpWeights !== undefined && id !== undefined && (track === 'weightReps' || track === 'reps')
   const asksRir = rirCapable && rirIds.includes(id)
@@ -115,13 +116,13 @@ export const ExerciseCard = ({
     </div>
     <ul>
       <AnimatePresence initial={false}>
-        {exercise.sets.map((set, i) => (
+        {labelSets(exercise.sets).map(({ set, label }, i) => (
           <SetRow
             key={set.id}
             mode={mode}
             exerciseId={id}
             index={i}
-            label={labels[i]}
+            label={label}
             set={set}
             isPr={set.id === prSetId}
             implausible={track === 'weightReps' && isImplausibleJump(set, lastSets)}

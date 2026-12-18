@@ -34,6 +34,7 @@ type Menu =
 export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, collapsed, onCollapse, onCollapseOther, onOpenDay, onStart }: Props) => {
   const uid = useUid()
   const listId = useId()
+
   // A new day lives only in its editor until Save.
   const [draftDay, setDraftDay] = useState<RoutineDay | null>(null)
   const [renaming, setRenaming] = useState(false)

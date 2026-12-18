@@ -4,6 +4,7 @@ import { AppLoader } from './AppLoader'
 
 export const RootGate = ({ children }: { readonly children: ReactNode }) => {
   const auth = useAuthState()
+
   switch (auth.status) {
     case 'loading':
       return <AppLoader />

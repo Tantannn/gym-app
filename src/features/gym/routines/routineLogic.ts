@@ -25,6 +25,7 @@ export const moveItem = <T,>(items: readonly T[], index: number, delta: number):
   if (index < 0 || index >= items.length || to < 0 || to >= items.length) return [...items]
   const next = [...items]
   const [item] = next.splice(index, 1)
+  if (item === undefined) return next
   next.splice(to, 0, item)
   return next
 }
@@ -64,8 +65,9 @@ export const copyDays = (days: readonly RoutineDay[], newId = defaultId): Routin
 /** Days with a copy of `dayId` right after it, named "<name> (copy)". Null when the day is gone. */
 export const duplicateDay = (days: readonly RoutineDay[], dayId: string, newId = defaultId): RoutineDay[] | null => {
   const index = days.findIndex((d) => d.id === dayId)
-  if (index < 0) return null
-  const copy = copyDay(days[index], `${days[index].name} (copy)`, newId)
+  const day = days[index]
+  if (!day) return null
+  const copy = copyDay(day, `${day.name} (copy)`, newId)
   return [...days.slice(0, index + 1), copy, ...days.slice(index + 1)]
 }
 
@@ -157,7 +159,10 @@ const tickedTargets = (e: WorkoutExercise): RoutineSet[] =>
 
 const sameSets = (a: readonly RoutineSet[], b: readonly RoutineSet[]) =>
   a.length === b.length &&
-  a.every((s, i) => s.kg === b[i].kg && s.reps === b[i].reps && s.durationSec === b[i].durationSec && s.distanceM === b[i].distanceM && s.kind === b[i].kind)
+  a.every((s, i) => {
+    const o = b[i]
+    return o !== undefined && s.kg === o.kg && s.reps === o.reps && s.durationSec === o.durationSec && s.distanceM === o.distanceM && s.kind === o.kind
+  })
 
 /**
  * The day with what was actually done: ticked sets become the new targets (set count included) and
@@ -178,7 +183,7 @@ export const dayAfterWorkout = (
     return { ...d, sets }
   })
   const fresh = exercisesNotInDay(day, exercises).filter((e) => e.exerciseId !== undefined && e.sets.some((s) => s.isDone))
-  const appended = fresh.map((e) => ({ ...fromWorkoutExercises([e], newId)[0], sets: tickedTargets(e) }))
+  const appended = fresh.flatMap((e) => fromWorkoutExercises([e], newId).map((r) => ({ ...r, sets: tickedTargets(e) })))
   if (updated.length === 0 && appended.length === 0) return null
   return {
     day: { ...day, exercises: [...nextExercises, ...appended] },

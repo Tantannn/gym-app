@@ -66,9 +66,11 @@ export const rangeTotals = (workouts: readonly Workout[], now: Date, range: Time
   for (const w of workouts) {
     const i = index.get(BUCKET_START[bucket](new Date(w.startedAt)).getTime())
     if (i === undefined) continue
-    totals[i].workouts += 1
-    totals[i].volumeKg += Math.round(workoutVolume(w))
-    totals[i].durationSec += w.durationSec
+    const t = totals[i]
+    if (!t) continue
+    t.workouts += 1
+    t.volumeKg += Math.round(workoutVolume(w))
+    t.durationSec += w.durationSec
   }
   return totals
 }

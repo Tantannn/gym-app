@@ -25,6 +25,7 @@ const GRID = 'grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2rem] items-ce
 
 export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Props) => {
   const prefs = useWeightPrefs()
+
   const entry = entryFor(ex.exerciseId, prefs)
   const track = trackFor(ex.exerciseId)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
@@ -58,7 +59,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
           <motion.li key={i} {...ROW_MOTION} className="group">
             <SwipeReveal onDelete={() => onChange(removeRoutineSet(ex, i))}>
               <div className={`${GRID} py-1`}>
-                <SetBadge label={labels[i]} kind={s.kind} position={i + 1} onKindChange={(kind) => onChange(patchRoutineSet(ex, i, { kind }))} onRemove={() => onChange(removeRoutineSet(ex, i))} />
+                <SetBadge label={labels[i] ?? String(i + 1)} kind={s.kind} position={i + 1} onKindChange={(kind) => onChange(patchRoutineSet(ex, i, { kind }))} onRemove={() => onChange(removeRoutineSet(ex, i))} />
                 <SetFields
                   track={track}
                   exerciseId={ex.exerciseId}

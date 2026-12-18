@@ -23,6 +23,7 @@ const restLabel = (sec: number): string => {
 
 const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) => {
   const prefs = useWeightPrefs()
+
   const track = trackFor(exercise.exerciseId)
   const entry = entryFor(exercise.exerciseId, prefs)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)

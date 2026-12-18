@@ -33,6 +33,7 @@ const setsOf = (shares: readonly MuscleShare[], region: MuscleShare['region']) =
 export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props) => {
   const shares = useMuscleDistribution(current)
   const before = useMuscleDistribution(previous ?? [])
+
   const groups = groupSets(shares)
   const beforeGroups = previous ? groupSets(before) : null
 
@@ -65,7 +66,7 @@ export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props
                   <span className="font-semibold tabular-nums">{setsLabel(g.sets)}</span>
                   {beforeGroups && (
                     <span className="w-9 text-right text-xs font-medium">
-                      <Delta now={g.sets} before={beforeGroups[i].sets} />
+                      <Delta now={g.sets} before={beforeGroups[i]?.sets ?? 0} />
                     </span>
                   )}
                 </summary>

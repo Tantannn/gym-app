@@ -15,6 +15,7 @@ type Props = {
  */
 export const PerSideTotal = ({ totalKg, entry, exerciseId }: Props) => {
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
+
   if (totalKg === null) return null
   const text =
     entry === 'perSide' ? `${formatTotal(totalKg, prefs.unit)} total` : `${displayWeight(totalKg, 'perSide', prefs)}/side`

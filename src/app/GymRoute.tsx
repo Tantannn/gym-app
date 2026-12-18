@@ -10,6 +10,7 @@ export const GymRoute = () => {
   const { tab, routine, day, edit, month } = route.useSearch()
   const navigate = route.useNavigate()
   const { history } = useRouter()
+
   const [accountOpen, setAccountOpen] = useState(false)
 
   return (
@@ -18,7 +19,7 @@ export const GymRoute = () => {
         tab={tab}
         location={{ routineId: routine, dayId: day, editing: edit, reportMonth: month }}
         onNavigate={(nextTab, loc, opts) =>
-          navigate({
+          void navigate({
             search: { tab: nextTab, routine: loc?.routineId, day: loc?.dayId, edit: loc?.editing || undefined, month: loc?.reportMonth },
             replace: opts?.replace,
           })

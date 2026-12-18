@@ -7,6 +7,7 @@ import { MuscleCompare } from './MuscleCompare'
 /** Where the work went over a chosen period, against the same length of time just before it. */
 export const MuscleDistribution = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const [range, setRange] = useState<TimeRange>('30d')
+
   const now = new Date()
   const recent = inRange(workouts, now, range)
   const before = inPreviousRange(workouts, now, range)

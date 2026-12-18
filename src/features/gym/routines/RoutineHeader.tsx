@@ -22,6 +22,7 @@ type Props = {
 /** Folder-style row: caret + name in muted text, "⋯" always visible. */
 export const RoutineHeader = (props: Props) => {
   const { handle, name, collapsed, controlsId, onToggle, onMenu, menuOpen, rename } = props
+
   if (rename) {
     return (
       <div className="flex min-h-11 items-center pr-1">

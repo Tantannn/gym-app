@@ -27,10 +27,12 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 
 export const OverallProgress = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const { unit } = useWeightPrefs()
+
   const [metric, setMetric] = useState<BarMetric>('volumeKg')
   const [range, setRange] = useState<TimeRange>('3m')
+
   const now = new Date()
-  const thisWeek = weeklyTotals(workouts, now, 1)[0]
+  const thisWeek = weeklyTotals(workouts, now, 1)[0] ?? { time: now.getTime(), workouts: 0, volumeKg: 0, durationSec: 0 }
   const totals = rangeTotals(workouts, now, range)
   const stats = rangeStats(totals)
   const { bucket } = TIME_RANGES[range]

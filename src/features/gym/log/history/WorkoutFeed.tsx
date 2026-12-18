@@ -16,10 +16,13 @@ const PAGE_SIZE = 20
 export const WorkoutFeed = () => {
   const uid = useUid()
   const workouts = useWorkouts()
+
   const topRef = useRef<HTMLUListElement>(null)
   const moreRef = useRef<HTMLDivElement>(null)
+
   const [shown, setShown] = useState(PAGE_SIZE)
   const [view, setView] = useState<WeightView>('total')
+
   const showMore = () => setShown((n) => n + PAGE_SIZE)
   const confirmDelete = async (id: string, name: string) => {
     const ok = await askConfirm({ title: `Delete "${name}"?`, message: 'It will be removed from your history.', confirmLabel: 'Delete Workout', tone: 'danger' })

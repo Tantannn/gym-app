@@ -13,9 +13,12 @@ export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
   const { theme, toggle } = useTheme()
   const authState = useAuthState()
   useBackHandler(onClose)
+
   const firstRef = useRef<HTMLButtonElement>(null)
+
   const [linking, setLinking] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
+
   const user = authState.status === 'signedIn' ? authState.user : null
 
   const connectGoogle = async (u: User) => {
@@ -35,9 +38,9 @@ export const AccountSheet = ({ onClose }: { readonly onClose: () => void }) => {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-30" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <div className="fixed inset-0 z-30">
       <button type="button" aria-label="Close menu" onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div role="dialog" aria-modal="true" aria-label="Menu" className="pb-safe absolute inset-x-0 bottom-0 rounded-t-2xl bg-surface p-2 shadow-lg">
+      <div role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={(e) => e.key === 'Escape' && onClose()} className="pb-safe absolute inset-x-0 bottom-0 rounded-t-2xl bg-surface p-2 shadow-lg">
         <p className="truncate px-3 py-2 text-sm text-muted">{auth.currentUser?.email}</p>
         <button ref={firstRef} type="button" onClick={toggle} className={ROW}>
           {theme === 'dark' ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}

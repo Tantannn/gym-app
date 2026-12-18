@@ -21,6 +21,7 @@ const BIG_BUTTON =
 /** Workout tab: start empty, then routines. Days and the running workout open in GymPanel. */
 export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
   const routines = useRoutines()
+
   const [creatingRoutine, setCreatingRoutine] = useState(false)
 
   return (

@@ -65,8 +65,11 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const { unit } = useWeightPrefs()
   const { rest } = useRestTimer()
   useBackHandler(onMinimize)
+  const muscles = useCombinedMedia(session.exercises)
+  
   const statsRef = useRef<HTMLDListElement>(null)
   const statsInView = useInView(statsRef, HEADER_PX)
+  
   const [picking, setPicking] = useState<Picking | null>(null)
   const [pr, setPr] = useState<PrNotice | null>(null)
 
@@ -78,7 +81,6 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     onTogglePause: () => update(paused ? resumeSession(session) : pauseSession(session)),
   }
   const stats = sessionStats(session)
-  const muscles = useCombinedMedia(session.exercises)
   // Every workout change goes through here, so the running rest always matches the workout.
   const update = (next: ActiveSession) => {
     setActiveSession(uid, next)

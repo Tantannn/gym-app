@@ -17,6 +17,7 @@ type Props = {
  */
 export const AnchoredPopover = ({ label, trigger, triggerClassName, children }: Props) => {
   const id = useId()
+
   const anchor = useRef<DOMRect | null>(null)
 
   return (

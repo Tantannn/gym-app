@@ -4,9 +4,10 @@ import type { Workout } from '../../types'
 import { ExerciseChart } from './ExerciseChart'
 
 export const ExerciseProgress = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
-  const options = exerciseOptions(workouts)
   const [pickedKey, setPickedKey] = useState<string | null>(null)
-  const selected = options.find((o) => o.key === pickedKey) ?? options[0]
+
+  const options = exerciseOptions(workouts)
+  const selected = options.find((o) => o.key === pickedKey) ?? options.at(0)
   if (!selected) return null
 
   return (

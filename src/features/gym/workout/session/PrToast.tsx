@@ -39,9 +39,11 @@ type Props = { readonly notice: PrNotice; readonly onDone: () => void }
 export const PrToast = ({ notice, onDone }: Props) => {
   const { unit } = useWeightPrefs()
   const media = useExerciseMedia(notice)
+
   const { label, kind } = PR_INFO[trackFor(notice.exerciseId)]
 
   const done = useEffectEvent(onDone)
+
   useEffect(() => {
     void burst()
     const t = setTimeout(done, SHOW_MS)

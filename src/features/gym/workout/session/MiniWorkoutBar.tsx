@@ -18,8 +18,15 @@ const currentExercise = (session: ActiveSession) =>
 export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
   const uid = useUid()
   const now = useTick()
+
   const elapsed = elapsedSec(session, now)
   const current = currentExercise(session)
+
+  const discard = async () => {
+    if (!(await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' }))) return
+    resetRestTimer()
+    setActiveSession(uid, null)
+  }
 
   return (
     <motion.div
@@ -48,11 +55,7 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
         </button>
         <button
           type="button"
-          onClick={async () => {
-            if (!(await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' }))) return
-            resetRestTimer()
-            setActiveSession(uid, null)
-          }}
+          onClick={() => void discard()}
           aria-label="Discard workout"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-danger"
         >

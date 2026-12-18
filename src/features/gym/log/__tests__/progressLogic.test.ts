@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { estimate1rm, exerciseOptions, exerciseSeries, weeklyTotals } from '../progressLogic'
 import type { Workout, WorkoutSet } from '../../types'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const set = (weightKg: number | null, reps = 5): WorkoutSet => ({
   id: `s${weightKg}`,
   weightKg,
@@ -60,8 +67,8 @@ describe('progress series', () => {
     ]
     const options = exerciseOptions(mixed)
     expect(options).toHaveLength(1)
-    expect(options[0].exerciseId).toBe('bench-press-barbell')
-    expect(exerciseSeries(mixed, options[0], 'topKg').map((p) => p.value)).toEqual([70, 80])
+    expect(options[0]?.exerciseId).toBe('bench-press-barbell')
+    expect(exerciseSeries(mixed, nth(options, 0), 'topKg').map((p) => p.value)).toEqual([70, 80])
   })
 
   it('keeps different ids apart even with the same name', () => {
@@ -87,8 +94,8 @@ describe('weekly totals', () => {
   it('buckets by local Monday week, oldest first, with empty weeks', () => {
     const weeks = weeklyTotals(h, now, 3)
     expect(weeks.map((w) => w.workouts)).toEqual([0, 1, 2])
-    expect(weeks[2].volumeKg).toBe(100 * 5 * 2 + 50 * 5)
-    expect(new Date(weeks[2].time).getDay()).toBe(1)
+    expect(weeks[2]?.volumeKg).toBe(100 * 5 * 2 + 50 * 5)
+    expect(new Date(nth(weeks, 2).time).getDay()).toBe(1)
   })
 
 })

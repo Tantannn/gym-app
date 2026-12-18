@@ -16,6 +16,13 @@ import {
 } from '../routineLogic'
 import { MAX_SETS, legacyTemplateSchema, type Routine, type RoutineExercise, type WorkoutExercise } from '../../types'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const ex = (sets: RoutineExercise['sets']): RoutineExercise => ({
   id: 'e',
   exerciseId: 'x',
@@ -62,9 +69,9 @@ describe('templateToRoutine', () => {
     const r = templateToRoutine(template, () => 'day')
     expect(r).toMatchObject({ id: 't1', name: 'Push', createdAt: '2026-01-01' })
     expect(r.days).toHaveLength(1)
-    const [bench, odd] = r.days[0].exercises
+    const [bench, odd] = nth(r.days, 0).exercises
     expect(bench).toMatchObject({ exerciseId: 'bench-press-barbell', restSec: 120 })
-    expect(bench.sets).toEqual([
+    expect(bench?.sets).toEqual([
       { kg: 60, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
       { kg: 60, reps: 8, durationSec: null, distanceM: null, kind: 'normal' as const },
     ])
@@ -166,9 +173,10 @@ describe('duplicateDay / moveDay', () => {
   it('inserts a copy with fresh ids right after the day', () => {
     const next = duplicateDay([day('a', 'Push'), day('b')], 'a', ids)
     expect(next?.map((d) => d.name)).toEqual(['Push', 'Push (copy)', 'b'])
-    expect(next?.[1].id).not.toBe('a')
-    expect(next?.[1].exercises[0].id).not.toBe('e')
-    expect(next?.[1].exercises[0].sets).toEqual(next?.[0].exercises[0].sets)
+    const [orig, dup] = [nth(next ?? [], 0), nth(next ?? [], 1)]
+    expect(dup.id).not.toBe('a')
+    expect(nth(dup.exercises, 0).id).not.toBe('e')
+    expect(nth(dup.exercises, 0).sets).toEqual(nth(orig.exercises, 0).sets)
   })
 
   it('copies every day of a routine with fresh ids, names and sets kept', () => {
@@ -176,8 +184,9 @@ describe('duplicateDay / moveDay', () => {
     const copy = copyDays(src, ids)
     expect(copy.map((d) => d.name)).toEqual(['Push', 'Pull'])
     expect(copy.map((d) => d.id)).not.toContain('a')
-    expect(copy[0].exercises[0].id).not.toBe(src[0].exercises[0].id)
-    expect(copy[0].exercises[0].sets).toEqual(src[0].exercises[0].sets)
+    const [copied, original] = [nth(nth(copy, 0).exercises, 0), nth(nth(src, 0).exercises, 0)]
+    expect(copied.id).not.toBe(original.id)
+    expect(copied.sets).toEqual(original.sets)
   })
 
   it('returns null for a missing day', () => {

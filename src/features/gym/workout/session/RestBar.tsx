@@ -17,6 +17,7 @@ const STEP = 'h-11 w-16 rounded-lg bg-surface-2 text-sm font-medium tabular-nums
  */
 export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
   const now = useTick(true, rest.endsAt)
+
   const remaining = restRemainingSec(rest, now)
   const done = remaining === 0
 

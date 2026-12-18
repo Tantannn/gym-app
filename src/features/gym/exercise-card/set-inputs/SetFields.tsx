@@ -42,6 +42,7 @@ const DraftInput = ({
   readonly placeholder?: string
 }) => {
   const [draft, setDraft] = useState<string | null>(null)
+
   return (
     <input
       type="text"

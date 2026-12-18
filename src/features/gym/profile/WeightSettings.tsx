@@ -7,6 +7,7 @@ const UNITS = ['kg', 'lb'] as const satisfies readonly WeightUnit[]
 /** kg/lb switch + default bar weight (exercises can pick their own). Values convert; nothing stored changes. */
 export const WeightSettings = () => {
   const prefs = useWeightPrefs()
+
   const [draft, setDraft] = useState<string | null>(null)
 
   const setBar = (text: string) => {

@@ -8,10 +8,12 @@ const BTN = 'h-12 w-full rounded-xl font-semibold focus-visible:outline-2 focus-
 /** Mount once at the app shell. Renders askConfirm() requests as a bottom sheet (swipe/tap outside = cancel). */
 export const ConfirmHost = () => {
   const request = useConfirmRequest()
+  useBackHandler(() => settleConfirm(false), request !== null)
+
   // Keep the last options while the sheet animates out, so the text doesn't vanish mid-slide.
   const [shown, setShown] = useState<ConfirmOptions | null>(null)
+
   if (request && request !== shown) setShown(request)
-  useBackHandler(() => settleConfirm(false), request !== null)
 
   return (
     <Drawer.Root open={request !== null} onOpenChange={(open) => !open && settleConfirm(false)}>

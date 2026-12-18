@@ -20,15 +20,17 @@ const Chips = ({ label, regions, tone }: { readonly label: string; readonly regi
 
 const Frame = ({ url, label }: { readonly url: string; readonly label: string }) => {
   const src = useOfflinePhoto(url)
+
   const [failed, setFailed] = useState(false)
+
   return (
     <figure className="flex flex-1 flex-col gap-1">
       {failed ? (
-        <div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-surface-2 text-center text-xs text-muted">
+        <div className="flex aspect-4/3 items-center justify-center rounded-lg bg-surface-2 text-center text-xs text-muted">
           Photo not downloaded yet (connect to Wi-Fi)
         </div>
       ) : (
-        <img src={src} alt={label} onError={() => setFailed(true)} className="aspect-[4/3] rounded-lg bg-white object-cover" />
+        <img src={src} alt={label} onError={() => setFailed(true)} className="aspect-4/3 rounded-lg bg-white object-cover" />
       )}
       <figcaption className="text-center text-xs text-muted">{label}</figcaption>
     </figure>

@@ -55,6 +55,9 @@ export const BodyMap = ({ media, size = 'md' }: Props) => {
 /** Index = heat level from heatLevels (0 = untrained). Static classes so Tailwind keeps them. */
 const HEAT_FILL = ['fill-line', 'fill-accent/25', 'fill-accent/45', 'fill-accent/65', 'fill-accent/85', 'fill-accent'] as const
 
+/** "3–5" up to the next step; the last step is open-ended ("12+"). */
+const legendRange = (step: number, next: number | undefined) => (next === undefined ? `${step}+` : `${step}–${next - 1}`)
+
 /** What each shade means, in sets per week per muscle. */
 export const HeatLegend = () => (
   <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -64,7 +67,7 @@ export const HeatLegend = () => (
         <svg aria-hidden viewBox="0 0 10 10" className="size-2.5">
           <circle cx="5" cy="5" r="5" className={HEAT_FILL[i + 1]} />
         </svg>
-        {i === HEAT_STEPS.length - 1 ? `${step}+` : `${step}–${HEAT_STEPS[i + 1] - 1}`}
+        {legendRange(step, HEAT_STEPS[i + 1])}
       </span>
     ))}
   </div>
@@ -80,5 +83,5 @@ type HeatProps = {
 export const HeatBodyMap = ({ heat, size = 'md' }: HeatProps) => {
   const ranked = [...heat].sort((a, b) => b[1] - a[1]).map(([r]) => r)
   const label = ranked.length ? `Muscles trained, most first: ${names(ranked)}.` : 'No muscles trained'
-  return <Pair fill={(region) => HEAT_FILL[(region && heat.get(region)) || 0]} size={size} label={label} />
+  return <Pair fill={(region) => HEAT_FILL[(region && heat.get(region)) || 0] ?? HEAT_FILL[0]} size={size} label={label} />
 }

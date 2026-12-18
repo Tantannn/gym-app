@@ -10,8 +10,8 @@ const days: RoutineDay[] = [
 describe('daysWithRest', () => {
   it('changes the rest of that exercise on that day only', () => {
     const next = daysWithRest(days, 'd1', { exerciseId: 'bench', name: 'Bench' }, 120)
-    expect(next?.[0].exercises[0].restSec).toBe(120)
-    expect(next?.[1].exercises[0].restSec).toBe(60)
+    expect(next?.[0]?.exercises[0]?.restSec).toBe(120)
+    expect(next?.[1]?.exercises[0]?.restSec).toBe(60)
   })
 
   it('returns null when the day lacks the exercise, the day is gone, or nothing changes', () => {

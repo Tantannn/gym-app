@@ -12,8 +12,8 @@ export const monthKey = (d: Date): MonthKey => `${d.getFullYear()}-${String(d.ge
 
 /** Local midnight on the 1st of the month. */
 export const monthStart = (key: MonthKey): Date => {
-  const [y, m] = key.split('-').map(Number)
-  return new Date(y, m - 1, 1)
+  // MonthKey is 'YYYY-MM' (MONTH_KEY_PATTERN), so fixed slices always exist.
+  return new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1)
 }
 
 export const shiftMonth = (key: MonthKey, by: number): MonthKey => {

@@ -11,6 +11,7 @@ type Props = {
 /** Enter/blur save, Escape cancels; an empty title is rejected (Enter) or reverted (blur). */
 export const InlineTitle = ({ title, onSave, onDone, label = 'Task title' }: Props) => {
   const closed = useRef(false)
+
   const [draft, setDraft] = useState(title)
   const [invalid, setInvalid] = useState(false)
 

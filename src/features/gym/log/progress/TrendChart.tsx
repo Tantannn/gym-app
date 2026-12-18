@@ -56,6 +56,7 @@ const ChartTooltip = ({ active, payload, format, prefix, formatTime }: TooltipPr
 /** Recharts SVG is aria-hidden; the <details> table is the accessible version of the data. */
 export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props) => {
   const fillId = useId()
+
   const data = [...points]
   const labels = kind === 'line' ? LINE_LABELS : BAR_LABELS[kind]
   const tooltip = <ChartTooltip format={format} prefix={labels.prefix} formatTime={labels.tick} />

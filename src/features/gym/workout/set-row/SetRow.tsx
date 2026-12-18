@@ -34,6 +34,7 @@ type Props = {
 export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible, previous, entry, track, unit, asksRir, onChange, onRemove }: Props) => {
   const [rirAnchor, setRirAnchor] = useState<DOMRect | null>(null)
   const [whyOpen, setWhyOpen] = useState(false)
+
   const name = `Set ${index + 1}`
   const rated = set.isDone && set.rir !== null
 
@@ -82,9 +83,8 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
               )}
             </button>
           )}
-          {isPr ? (
-            <PrMedal label={`${name}, personal record`} />
-          ) : implausible ? (
+          {isPr && <PrMedal label={`${name}, personal record`} />}
+          {!isPr && implausible && (
             <button
               type="button"
               onClick={() => setWhyOpen((o) => !o)}
@@ -94,7 +94,8 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
             >
               <TriangleAlert className="size-5" aria-hidden />
             </button>
-          ) : (
+          )}
+          {!isPr && !implausible && (
             <button type="button" onClick={onRemove} aria-label={`Remove set ${index + 1}`} className={ROW_REMOVE}>
               <X className="size-4" aria-hidden />
             </button>

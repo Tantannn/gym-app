@@ -14,10 +14,12 @@ type Props = { readonly workouts: readonly Workout[]; readonly exercise: Exercis
 /** Metric pills + per-session line chart for one exercise. Used by Profile and the exercise page. */
 export const ExerciseChart = ({ workouts, exercise }: Props) => {
   const { unit } = useWeightPrefs()
+
   const [picked, setPicked] = useState<ExerciseMetric | null>(null)
   const [range, setRange] = useState<TimeRange>('all')
 
-  const metrics: readonly ExerciseMetric[] = METRICS_FOR[trackFor(exercise.exerciseId)]
+  // Every track has at least one metric, so metrics[0] always exists.
+  const metrics: readonly [ExerciseMetric, ...ExerciseMetric[]] = METRICS_FOR[trackFor(exercise.exerciseId)]
   // A metric picked for another exercise type falls back to this type's first metric.
   const metric = picked && metrics.includes(picked) ? picked : metrics[0]
   const { label, kind } = METRIC_INFO[metric]

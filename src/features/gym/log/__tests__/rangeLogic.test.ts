@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { inPreviousRange, inRange, rangeStartMs, rangeStats, rangeTotals } from '../rangeLogic'
 import type { Workout } from '../../types'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const w = (startedAt: string, durationSec = 600): Workout => ({
   id: startedAt,
   name: 'w',
@@ -34,7 +41,7 @@ describe('rangeTotals', () => {
     const t = rangeTotals(h, now, '7d')
     expect(t).toHaveLength(7)
     expect(t.map((x) => x.workouts)).toEqual([1, 0, 0, 0, 0, 0, 1])
-    expect(t[6].volumeKg).toBe(500)
+    expect(t[6]?.volumeKg).toBe(500)
   })
 
   it('6 months: whole Monday weeks', () => {
@@ -47,7 +54,7 @@ describe('rangeTotals', () => {
 
   it('all time: months from the first workout to now', () => {
     const t = rangeTotals(h, now, 'all')
-    expect(new Date(t[0].time)).toEqual(new Date(2025, 2, 1))
+    expect(new Date(nth(t, 0).time)).toEqual(new Date(2025, 2, 1))
     expect(t).toHaveLength(22) // Mar 2025 .. Dec 2026
     expect(t.at(-1)?.workouts).toBe(3)
   })

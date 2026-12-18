@@ -5,12 +5,12 @@ import { formatFeedSet } from '../trackLogic'
 import { formatWorkoutTime } from '../../workout/sessionLogic'
 import { workingSets, type Workout, type WorkoutExercise } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
-import { ExerciseDetail } from '../../exercise/detail/ExerciseDetail'
 import { ExerciseThumb } from '../../exercise/media/ExerciseThumb'
 import { useExerciseMedia } from '../../exercise/media/useExerciseMedia'
 import { formatMetric } from '../progress/formatMetric'
 import type { WeightView } from './weightView'
 import { WorkoutDetail } from './WorkoutDetail'
+import { openExerciseDetail } from '../../exercise/detail/exerciseDetailStore'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
@@ -20,14 +20,14 @@ type LineProps = { readonly exercise: WorkoutExercise; readonly view: WeightView
 const ExerciseLine = ({ exercise, view }: LineProps) => {
   const prefs = useWeightPrefs()
   const media = useExerciseMedia(exercise)
-  const [open, setOpen] = useState(false)
+
   const working = workingSets(exercise.sets)
   const count = working.length
   return (
     <li>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => openExerciseDetail(exercise)}
         className="flex w-full items-center gap-4 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span className="size-12 shrink-0 overflow-hidden rounded-full bg-white">
@@ -42,7 +42,6 @@ const ExerciseLine = ({ exercise, view }: LineProps) => {
           </span>
         </span>
       </button>
-      {open && <ExerciseDetail exercise={exercise} onClose={() => setOpen(false)} />}
     </li>
   )
 }
@@ -64,7 +63,9 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 /** Feed entry: tap the top part to open the workout (view/edit); exercise lines open the exercise page. */
 export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
   const { unit } = useWeightPrefs()
+
   const [open, setOpen] = useState(false)
+
   return (
     <article aria-label={w.name} className="py-4">
       <div className="flex items-start gap-2">

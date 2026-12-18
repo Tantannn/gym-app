@@ -21,8 +21,10 @@ type Props = {
  */
 export const WeightInput = ({ totalKg, exerciseId, entry, label, onChange }: Props) => {
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
+
   // While typing, keep the raw text so "20." or "132.5" aren't reformatted mid-keystroke.
   const [draft, setDraft] = useState<string | null>(null)
+
   const shown = totalKg === null ? '' : String(displayWeight(totalKg, entry, prefs))
   const captioned = hasPerSide(exerciseId) && totalKg !== null
 

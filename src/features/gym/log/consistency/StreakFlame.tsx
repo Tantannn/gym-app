@@ -18,6 +18,7 @@ const glowFor = (lit: boolean, burning: boolean) => {
 /** Big streak flame: burns (flicker + glow + hot core) when this week is done, cools down otherwise. */
 export const StreakFlame = ({ status, tier }: Props) => {
   const reduceMotion = useReducedMotion()
+
   const look = TIER_LOOK[tier]
   const lit = status === 'lit'
   const burning = lit && !reduceMotion

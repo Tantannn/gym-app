@@ -15,12 +15,14 @@ const formatDate = (time: number) => new Date(time).toLocaleDateString(undefined
 
 const SummaryPhoto = ({ url }: { readonly url: string }) => {
   const src = useOfflinePhoto(url)
+
   return <img src={src} alt="" className="aspect-[4/3] w-full rounded-2xl bg-white object-cover" />
 }
 
 /** Photo + muscles, progress chart, all-time records. */
 export const SummaryTab = ({ exercise, media, workouts }: Props) => {
   const { unit } = useWeightPrefs()
+
   const records = personalRecords(workouts, exercise, trackFor(exercise.exerciseId))
   const muscles = media.primary.map((r) => REGION_LABEL[r]).join(', ')
 

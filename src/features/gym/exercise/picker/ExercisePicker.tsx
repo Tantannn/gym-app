@@ -19,12 +19,14 @@ const SELECT = 'h-11 min-w-0 flex-1 rounded-lg bg-surface-2 px-2 text-fg outline
 /** Mount to open. Native modal dialog: focus trap, Escape and focus return come from the platform. */
 export const ExercisePicker = (props: Props) => {
   const { onClose } = props
+  
   const custom = useCustomExercises()
+  useBackHandler(onClose)
+  
   const [queryText, setQueryText] = useState('')
   const [muscle, setMuscle] = useState<Muscle | null>(null)
   const [equipment, setEquipment] = useState<Equipment | null>(null)
   const [picked, setPicked] = useState<readonly ExercisePick[]>([])
-  useBackHandler(onClose)
 
   const all = [...EXERCISE_LIBRARY, ...(custom.data ?? [])]
   const results = filterExercises(all, { query: queryText, muscle, equipment })

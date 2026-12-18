@@ -48,10 +48,12 @@ export const SortableList = <T extends Item,>({
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
+
   // Order shown from the drop until new `items` arrive. Firestore-backed lists get the new order a few
   // frames later; without this they'd snap back to the old order, then jump. The next items (the write,
   // or its rollback) always win.
   const [dropped, setDropped] = useState<{ readonly base: readonly T[]; readonly order: readonly T[] } | null>(null)
+
   if (dropped && dropped.base !== items) setDropped(null)
   const shown = dropped && dropped.base === items ? dropped.order : items
 
@@ -91,6 +93,7 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
     id,
   })
+
   const handle = (
     <button
       type="button"

@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
 import { useWorkouts } from '../../data/useGymData'
-import { monthKey, monthLabel, monthReport, shiftMonth, workoutsInMonth, type MonthKey } from '../../log/monthLogic'
+import { monthKey, monthLabel, monthReport, monthStart, shiftMonth, workoutsInMonth, type MonthKey } from '../../log/monthLogic'
 import { MuscleCompare } from '../../log/muscles/MuscleCompare'
 import { MonthStats } from './MonthStats'
 
@@ -18,6 +18,7 @@ const ICON_BUTTON =
 export const MonthReport = ({ month, onMonth, onBack }: Props) => {
   useBackHandler(onBack)
   const workouts = useWorkouts()
+
   const isCurrent = month === monthKey(new Date())
 
   const body = (() => {
@@ -33,8 +34,8 @@ export const MonthReport = ({ month, onMonth, onBack }: Props) => {
       return <p className="rounded-xl bg-surface py-12 text-center text-muted">No workouts in {monthLabel(month)}.</p>
     const exercises = (key: MonthKey) => workoutsInMonth(workouts.data, key).flatMap((w) => w.exercises)
     const previous = shiftMonth(month, -1)
-    const [year, monthNo] = month.split('-').map(Number)
-    const weeks = new Date(year, monthNo, 0).getDate() / 7
+    const start = monthStart(month)
+    const weeks = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate() / 7
     return (
       <>
         <MonthStats totals={report.totals} previous={report.previous} />

@@ -15,6 +15,7 @@ const STATS = [
 /** The month's totals, each with its change against last month. */
 export const MonthStats = ({ totals, previous }: Props) => {
   const { unit } = useWeightPrefs()
+
   const show = (key: keyof MonthTotals, v: number) => (key === 'volumeKg' ? formatMetric('weight', v, unit) : String(v))
 
   return (

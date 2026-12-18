@@ -17,6 +17,7 @@ export const DayTrend = ({ routineId, dayId, dayName }: Props) => {
   const workouts = useWorkouts()
   const { unit } = useWeightPrefs()
   const rangeId = useId()
+
   const [metric, setMetric] = useState<DayMetric>('volume')
   const [range, setRange] = useState<TimeRange>('3m')
 

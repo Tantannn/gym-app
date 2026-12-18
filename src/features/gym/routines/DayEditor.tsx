@@ -26,6 +26,7 @@ type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly e
  */
 export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
   const uid = useUid()
+
   const [draft, setDraft] = useState<RoutineDay>(day)
   const [picking, setPicking] = useState<Picking | null>(null)
 

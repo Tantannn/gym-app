@@ -17,7 +17,9 @@ const formatDate = (iso: string) =>
 /** Every workout with this exercise, newest first; the all-time best set gets a trophy. Tap one to view/edit it. */
 export const HistoryTab = ({ exercise, workouts }: Props) => {
   const prefs = useWeightPrefs()
+
   const [openId, setOpenId] = useState<string | null>(null)
+
   const { unit } = prefs
   const track = trackFor(exercise.exerciseId)
   const exPrefs = prefsForExercise(prefs, exercise.exerciseId)

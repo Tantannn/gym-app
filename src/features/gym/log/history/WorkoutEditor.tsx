@@ -38,6 +38,7 @@ type Props = {
 /** Same set table as a live workout, on a local draft; nothing is written until Save. */
 export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
   const uid = useUid()
+
   const [draft, setDraft] = useState(workout)
   const [picking, setPicking] = useState<Picking | null>(null)
 
@@ -69,6 +70,7 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
   }
 
   useBackHandler(() => void cancel())
+
   // An undo can't reach this draft once the editor is gone.
   useEffect(() => () => dismissUndo(), [])
 

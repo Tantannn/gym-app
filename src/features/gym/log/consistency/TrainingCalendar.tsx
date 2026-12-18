@@ -53,13 +53,16 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** A month of training days, with a flame on each week that counts toward the streak; tap a day for its workout. */
 export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
-  const now = new Date()
-  const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1))
+  const [month, setMonth] = useState(() => {
+    const today = new Date()
+    return new Date(today.getFullYear(), today.getMonth(), 1)
+  })
   const [pickedDay, setPickedDay] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
 
+  const now = new Date()
   const byDay = workoutsByDay(workouts)
-  const trainedDates = [...byDay.values()].map((list) => new Date(list[0].startedAt))
+  const trainedDates = [...byDay.values()].flatMap((list) => list.slice(0, 1)).map((w) => new Date(w.startedAt))
   const monthPrefix = dayKey(month).slice(0, 7)
   const trainedThisMonth = [...byDay.keys()].filter((k) => k.startsWith(monthPrefix)).length
   const picked = pickedDay ? (byDay.get(pickedDay) ?? []) : []
@@ -70,7 +73,8 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
 
   // Week column: flame = trained; snowflake = missed but a freeze held the streak; dashed ring = this week, still open.
   const WeekFlame = ({ week, ...th }: WeekNumberProps) => {
-    const first = week.days[0].date
+    const first = week.days[0]?.date
+    if (!first) return <th {...th} scope="row" />
     const trained = trainedWeek(week.days.map((d) => d.date))
     const current = weekStart(first).getTime() === thisWeek
     const frozen = !trained && frozenWeeks.has(weekIndex(first))
@@ -90,8 +94,9 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
 
   const pick = (date: Date) => {
     const list = byDay.get(dayKey(date)) ?? []
-    if (list.length === 1) setOpenId(list[0].id)
-    else setPickedDay(list.length ? dayKey(date) : null)
+    const [only, ...rest] = list
+    if (only && rest.length === 0) setOpenId(only.id)
+    else setPickedDay(only ? dayKey(date) : null)
   }
 
   return (

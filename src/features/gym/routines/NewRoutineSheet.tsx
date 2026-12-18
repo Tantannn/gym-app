@@ -19,8 +19,10 @@ const OPTION =
 export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
   const uid = useUid()
   useBackHandler(onClose, open)
+
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState<RoutineTemplateId>('blank')
+
   const template = ROUTINE_TEMPLATES.find((t) => t.id === templateId) ?? ROUTINE_TEMPLATES[0]
 
   const close = () => {
@@ -32,9 +34,11 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const days = templateDays(template)
+    const [firstDay] = days
+    if (!firstDay) return // every template has a day; guards the type
     const id = createRoutine(uid, routineNameFor(name, template), days)
     close()
-    onCreated(id, days[0].id)
+    onCreated(id, firstDay.id)
   }
 
   return (

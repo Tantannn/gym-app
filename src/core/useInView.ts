@@ -9,7 +9,7 @@ export const useInView = (ref: RefObject<Element | null>, topInsetPx = 0): boole
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+    const observer = new IntersectionObserver(([entry]) => entry && setInView(entry.isIntersecting), {
       rootMargin: `-${topInsetPx}px 0px 0px 0px`,
     })
     observer.observe(el)

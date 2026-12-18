@@ -5,6 +5,13 @@ import { addRoutineSet } from '../../routines/routineLogic'
 import { setLabels, setSchema, type SetKind, type WorkoutSet } from '../../types'
 import { sessionStats, setPosition } from '../sessionLogic'
 
+/** Item i, or throw: a missing item fails the test instead of passing through `?.`. */
+const nth = <T,>(xs: readonly T[], i: number): T => {
+  const v = xs[i]
+  if (v === undefined) throw new Error(`no item ${i}`)
+  return v
+}
+
 const set = (id: string, weightKg: number, kind: SetKind = 'normal', isDone = true): WorkoutSet => ({
   id,
   weightKg,
@@ -37,8 +44,8 @@ describe('warm-up sets', () => {
 
   it('positions count within the kind', () => {
     const exercise = { id: 'e', name: 'Bench', restSec: 90, sets: [set('w', 20, 'warmup', false), set('a', 60, 'normal', false), set('b', 60, 'normal', false)] }
-    expect(setPosition({ exercise, set: exercise.sets[0], setIndex: 0 })).toBe('Warm-up 1/1')
-    expect(setPosition({ exercise, set: exercise.sets[1], setIndex: 1 })).toBe('Set 1/2')
+    expect(setPosition({ exercise, set: nth(exercise.sets, 0), setIndex: 0 })).toBe('Warm-up 1/1')
+    expect(setPosition({ exercise, set: nth(exercise.sets, 1), setIndex: 1 })).toBe('Set 1/2')
   })
 
   it('a routine set added after a warm-up is a working set', () => {

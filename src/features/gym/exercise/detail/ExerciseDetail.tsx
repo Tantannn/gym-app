@@ -23,8 +23,9 @@ type Props = { readonly exercise: ExerciseRef; readonly onClose: () => void }
 export const ExerciseDetail = ({ exercise, onClose }: Props) => {
   const media = useExerciseMedia(exercise)
   const workouts = useWorkouts()
-  const [tab, setTab] = useState<Tab>('summary')
   const ids = useId()
+
+  const [tab, setTab] = useState<Tab>('summary')
 
   const body = (() => {
     if (tab === 'howto') return <HowToTab media={media} />

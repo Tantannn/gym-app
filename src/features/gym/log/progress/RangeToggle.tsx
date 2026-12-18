@@ -9,6 +9,7 @@ type Props = { readonly value: TimeRange; readonly onChange: (range: TimeRange) 
 export const RangeToggle = ({ value, onChange }: Props) => {
   // Unique per toggle: several sit on one page and must not share (and steal) one pill.
   const pillId = useId()
+
   return (
     <div role="radiogroup" aria-label="Time range" className="flex rounded-lg bg-surface-2 p-0.5">
       {TIME_RANGE_KEYS.map((r) => (

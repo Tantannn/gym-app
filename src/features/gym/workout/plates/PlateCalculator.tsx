@@ -27,7 +27,9 @@ const defaultSetId = (sets: readonly WorkoutSet[]) =>
 export const PlateCalculator = ({ exerciseName, exerciseId, sets, open, onOpenChange }: Props) => {
   useBackHandler(() => onOpenChange(false), open)
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
+
   const [pickedId, setPickedId] = useState<string | null>(null)
+
   const weighted = sets.filter((s) => s.weightKg !== null)
   const target = weighted.find((s) => s.id === pickedId) ?? weighted.find((s) => s.id === defaultSetId(sets))
   const { unit } = prefs
