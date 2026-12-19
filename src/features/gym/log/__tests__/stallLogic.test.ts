@@ -43,6 +43,14 @@ describe('sessionsSinceBest', () => {
     expect(sessionsSinceBest([workout(1, 100, 5), workout(2, 110, 1)], bench)).toBe(1)
   })
 
+  it('counts more total work at the same top set as progress', () => {
+    const base = workout(2, 20, 12)
+    const [ex] = base.exercises
+    const extraSet = { ...ex!.sets[0]!, id: 's2b', reps: 10 }
+    const moreWork: Workout = { ...base, exercises: [{ ...ex!, sets: [...ex!.sets, extraSet] }] }
+    expect(sessionsSinceBest([workout(1, 20, 12), moreWork], bench)).toBe(0)
+  })
+
   it('ignores warm-up-only sessions and other exercises', () => {
     expect(sessionsSinceBest([workout(1, 100), workout(2, 60, 5, 'warmup')], bench)).toBe(0)
     expect(sessionsSinceBest([workout(1, 100), workout(2, 90)], { exerciseId: 'squat', name: 'Squat' })).toBe(0)

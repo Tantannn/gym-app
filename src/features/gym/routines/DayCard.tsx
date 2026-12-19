@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react'
 import type { RoutineDay } from '../types'
 import type { DragHandle } from '../exercise-card/SortableList'
+import { NoteCard } from '../note/NoteCard'
 
 type Props = {
   readonly day: RoutineDay
@@ -54,6 +55,11 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
         </button>
       </div>
       <p className="mt-1 line-clamp-2 text-muted">{summary || 'No exercises yet'}</p>
+      {day.note?.trim() && (
+        <div className="mt-2">
+          <NoteCard note={day.note.trim()} tone="routine" clamp />
+        </div>
+      )}
       <button
         type="button"
         onClick={onStart}

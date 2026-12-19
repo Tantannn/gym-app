@@ -1,6 +1,7 @@
 package com.nmtan.gym;
 
 import android.Manifest;
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -47,6 +48,9 @@ public class WorkoutNotificationPlugin extends Plugin {
     private static final String RETIRED_CHANNEL_ID = "workout_live_v1";
     private static final int NOTIFICATION_ID = 2001;
     private static final String ACTION = "com.nmtan.gym.WORKOUT_ACTION";
+    /** Exact alarm at rest end: Handler ticks stall in Doze, and the system chronometer would count below zero. */
+    private static final String REST_END = "com.nmtan.gym.WORKOUT_REST_END";
+    private static final int REST_END_REQUEST = 1;
     private static final String EXTRA_ID = "id";
     private static final int ACCENT = 0xFF1A8CFF;
     private static final int PHOTO_PX = 192;
@@ -80,6 +84,8 @@ public class WorkoutNotificationPlugin extends Plugin {
     private List<Action> restActions = new ArrayList<>();
     private String photoPath = null;
     private Bitmap photo = null;
+    /** restEndsAt the alarm is set for; 0 = none. */
+    private long alarmAt = 0;
 
     @Override
     public void load() {
@@ -96,18 +102,26 @@ public class WorkoutNotificationPlugin extends Plugin {
         receiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                if (REST_END.equals(intent.getAction())) {
+                    alarmAt = 0;
+                    post(); // runs on the main thread
+                    return;
+                }
                 JSObject data = new JSObject();
                 data.put("id", intent.getStringExtra(EXTRA_ID));
                 // Retained until the JS listener is attached, so a tap right after launch isn't lost.
                 notifyListeners("action", data, true);
             }
         };
-        ContextCompat.registerReceiver(getContext(), receiver, new IntentFilter(ACTION), ContextCompat.RECEIVER_NOT_EXPORTED);
+        IntentFilter filter = new IntentFilter(ACTION);
+        filter.addAction(REST_END);
+        ContextCompat.registerReceiver(getContext(), receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     @Override
     protected void handleOnDestroy() {
         main.removeCallbacks(tick);
+        setRestEndAlarm(0);
         manager().cancel(NOTIFICATION_ID);
         if (receiver != null) getContext().unregisterReceiver(receiver);
         io.shutdownNow();
@@ -149,6 +163,7 @@ public class WorkoutNotificationPlugin extends Plugin {
         main.post(() -> {
             shown = false;
             main.removeCallbacks(tick);
+            setRestEndAlarm(0);
             manager().cancel(NOTIFICATION_ID);
         });
         call.resolve();
@@ -168,6 +183,7 @@ public class WorkoutNotificationPlugin extends Plugin {
         long now = System.currentTimeMillis();
         long remainingMs = restEndsAt - now;
         boolean resting = remainingMs > 0;
+        setRestEndAlarm(resting ? restEndsAt : 0);
         Notification.Builder b = new Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_gym)
             .setColor(ACCENT)
@@ -197,6 +213,23 @@ public class WorkoutNotificationPlugin extends Plugin {
             b.addAction(new Notification.Action.Builder(icon, a.label, actionIntent(ctx, a.id, i)).build());
         }
         manager().notify(NOTIFICATION_ID, b.build());
+    }
+
+    /** Sets (or with 0, cancels) the wake-up that flips the notification out of the rest face. Idempotent per endsAt. */
+    private void setRestEndAlarm(long endsAt) {
+        if (endsAt == alarmAt) return;
+        alarmAt = endsAt;
+        Context ctx = getContext();
+        AlarmManager alarms = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(REST_END).setPackage(ctx.getPackageName());
+        PendingIntent pending = PendingIntent.getBroadcast(ctx, REST_END_REQUEST, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        if (endsAt == 0) {
+            alarms.cancel(pending);
+            return;
+        }
+        boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms();
+        if (exact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pending);
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt, pending);
     }
 
     private static List<Action> parseActions(JSONArray array) {

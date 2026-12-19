@@ -18,12 +18,12 @@ type Props = {
 
 const OPTION = 'h-9 w-full rounded-lg px-3 text-left text-sm tabular-nums'
 
-/** "Bar 20 kg" next to Per side: each barbell exercise remembers its own bar (EZ curl 10, squat 20). */
+/** "+ 20 kg bar", the right half of the Per side chip: each barbell exercise remembers its own bar (EZ curl 10, squat 20). */
 export const BarChip = ({ name, unit, barKg, defaultBarKg, custom, onChange }: Props) => (
   <AnchoredPopover
     label={`${name} bar ${formatTotal(barKg, unit)} ${unit}, change`}
-    trigger={`Bar ${formatTotal(barKg, unit)} ${unit}`}
-    triggerClassName={CHIP}
+    trigger={`+ ${formatTotal(barKg, unit)} ${unit} bar`}
+    triggerClassName={`${CHIP} rounded-l-none border-l border-line bg-accent/15 text-accent`}
   >
     {(close) => (
       <div className="w-56 space-y-1 p-2">

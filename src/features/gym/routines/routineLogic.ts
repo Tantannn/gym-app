@@ -56,6 +56,8 @@ export const nextDayName = (days: readonly RoutineDay[]) => `Day ${days.length +
 export const copyDay = (day: RoutineDay, name: string, newId = defaultId): RoutineDay => ({
   id: newId(),
   name,
+  // Never write note: undefined; Firestore rejects undefined fields.
+  ...(day.note !== undefined && { note: day.note }),
   exercises: day.exercises.map((e) => ({ ...e, id: newId(), sets: e.sets.map((s) => ({ ...s })) })),
 })
 

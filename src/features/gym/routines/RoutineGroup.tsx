@@ -1,15 +1,19 @@
-import { Copy, FolderInput, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Copy, Eraser, FolderInput, ListPlus, Pencil, Plus, StickyNote, Trash2 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
-import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu } from '@/ui'
+import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu, showUndo } from '@/ui'
 import { createRoutine, deleteRoutine, updateRoutine, writeDayMove } from '../data/gymRepo'
-import { copyDays, duplicateDay, moveDay, newDay, nextDayName, reorderById } from './routineLogic'
+import { gymKeys } from '../data/useGymData'
+import { copyDays, duplicateDay, moveDay, newDay, nextDayName, patchDay, reorderById } from './routineLogic'
 import type { Routine, RoutineDay } from '../types'
 import { SortableList } from '../exercise-card/SortableList'
 import { FullScreenLayer } from '../shell/FullScreenLayer'
 import { DayCard } from './DayCard'
 import { DayEditor } from './DayEditor'
 import { RoutineHeader } from './RoutineHeader'
+import { askNote } from '../note/askNote'
+import { NoteCard } from '../note/NoteCard'
 
 type Props = {
   readonly routine: Routine
@@ -33,6 +37,7 @@ type Menu =
 
 export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, collapsed, onCollapse, onCollapseOther, onOpenDay, onStart }: Props) => {
   const uid = useUid()
+  const queryClient = useQueryClient()
   const listId = useId()
 
   // A new day lives only in its editor until Save.
@@ -52,6 +57,29 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
   const removeDay = async (day: RoutineDay) => {
     const ok = await askConfirm({ title: `Delete day "${day.name}"?`, confirmLabel: 'Delete Day', tone: 'danger' })
     if (ok) saveDays(routine.days.filter((d) => d.id !== day.id))
+  }
+  const editDayNote = async (day: RoutineDay) => {
+    const note = await askNote(`Note · ${day.name}`, day.note ?? '')
+    if (note !== null) saveDays(patchDay(routine.days, day.id, { note }))
+  }
+  const editRoutineNote = async () => {
+    const note = await askNote(`Note · ${routine.name}`, routine.note ?? '')
+    if (note !== null) updateRoutine(uid, routine.id, { note })
+  }
+  // Remove at once, undo instead of confirm: a note is cheap to lose and quick to restore.
+  const removeDayNote = (day: RoutineDay) => {
+    const before = day.note ?? ''
+    saveDays(patchDay(routine.days, day.id, { note: '' }))
+    // Undo runs seconds later: patch the days as they are then (query cache), not as this render saw them.
+    showUndo('Note removed', () => {
+      const now = queryClient.getQueryData<Routine[]>(gymKeys.routines(uid))?.find((r) => r.id === routine.id)
+      if (now) saveDays(patchDay(now.days, day.id, { note: before }))
+    })
+  }
+  const removeRoutineNote = () => {
+    const before = routine.note ?? ''
+    updateRoutine(uid, routine.id, { note: '' })
+    showUndo('Note removed', () => updateRoutine(uid, routine.id, { note: before }))
   }
   const copyOf = (day: RoutineDay) => {
     const days = duplicateDay(routine.days, day.id)
@@ -86,6 +114,7 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
       />
       {!collapsed && (
         <div id={listId} className="mt-1 space-y-3">
+          {routine.note && <NoteCard note={routine.note} tone="routine" />}
           <SortableList
             items={routine.days}
             label={`${routine.name} days`}
@@ -129,6 +158,14 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
             <MenuItem icon={<ListPlus className={MENU_ICON} aria-hidden />} onSelect={run(openAddDay)}>
               Add Day
             </MenuItem>
+            <MenuItem icon={<StickyNote className={MENU_ICON} aria-hidden />} onSelect={run(() => void editRoutineNote())}>
+              {routine.note ? 'Edit note' : 'Add note'}
+            </MenuItem>
+            {routine.note && (
+              <MenuItem icon={<Eraser className={MENU_ICON} aria-hidden />} onSelect={run(removeRoutineNote)}>
+                Remove note
+              </MenuItem>
+            )}
             <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => createRoutine(uid, `${routine.name} (copy)`, copyDays(routine.days)))}>
               Duplicate
             </MenuItem>
@@ -147,6 +184,14 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
             >
               Edit
             </MenuItem>
+            <MenuItem icon={<StickyNote className={MENU_ICON} aria-hidden />} onSelect={run(() => void editDayNote(menu.day))}>
+              {menu.day.note ? 'Edit note' : 'Add note'}
+            </MenuItem>
+            {menu.day.note && (
+              <MenuItem icon={<Eraser className={MENU_ICON} aria-hidden />} onSelect={run(() => removeDayNote(menu.day))}>
+                Remove note
+              </MenuItem>
+            )}
             <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => copyOf(menu.day))}>
               Duplicate
             </MenuItem>

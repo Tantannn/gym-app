@@ -68,7 +68,7 @@ export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [n
   return ref.id
 }
 
-export const updateRoutine = (uid: string, id: string, patch: Partial<Pick<Routine, 'name' | 'days'>>) => {
+export const updateRoutine = (uid: string, id: string, patch: Partial<Pick<Routine, 'name' | 'days' | 'note'>>) => {
   updateDoc(doc(routinesCol(uid), id), { ...patch, ...syncStamp() }).catch(logWriteError)
 }
 

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 
 export type ConfirmOptions = {
   readonly title: string
@@ -7,6 +7,8 @@ export type ConfirmOptions = {
   readonly cancelLabel?: string
   /** danger = destructive action (red confirm button). */
   readonly tone?: 'danger' | 'default'
+  /** Extra input between the message and the buttons (e.g. a note). It reports its own value to the caller. */
+  readonly content?: ReactNode
 }
 
 type Request = { readonly options: ConfirmOptions; readonly resolve: (ok: boolean) => void }

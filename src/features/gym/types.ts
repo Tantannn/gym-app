@@ -56,6 +56,21 @@ export const labelSets = <S extends HasKind,>(sets: readonly S[]): { set: S; lab
 }
 export const setLabels = (sets: readonly HasKind[]): string[] => labelSets(sets).map((s) => s.label)
 
+/** Free-text note on a logged workout (Edit Workout), a routine or a routine day (their menu's Add note). */
+export const MAX_NOTE_WORDS = 250
+
+export const countWords = (text: string): number => text.match(/\S+/g)?.length ?? 0
+
+/** Cuts `text` after its `max`-th word, keeping the user's spacing and line breaks before that. */
+export const clipWords = (text: string, max = MAX_NOTE_WORDS): string => {
+  const words = [...text.matchAll(/\S+/g)]
+  const last = words[max - 1]
+  return words.length <= max || !last ? text : text.slice(0, last.index + last[0].length)
+}
+
+// Added later: older docs have no note.
+const noteSchema = z.string().transform((t) => clipWords(t)).optional().catch(undefined)
+
 // --- Routines: users/{uid}/routines/{id} ---
 
 export const routineSetSchema = z.object({
@@ -79,6 +94,7 @@ export type RoutineExercise = z.infer<typeof routineExerciseSchema>
 export const routineDaySchema = z.object({
   id: z.string(),
   name: z.string(),
+  note: noteSchema,
   exercises: z.array(routineExerciseSchema).default([]),
 })
 export type RoutineDay = z.infer<typeof routineDaySchema>
@@ -86,6 +102,7 @@ export type RoutineDay = z.infer<typeof routineDaySchema>
 export const routineSchema = z.object({
   id: z.string(),
   name: z.string(),
+  note: noteSchema,
   days: z.array(routineDaySchema).default([]),
   createdAt: z.string(),
   /** Set by drag reorder; older routines without one sort by createdAt. */
@@ -154,6 +171,7 @@ export type ActiveSession = z.infer<typeof activeSessionSchema>
 
 /** Finished session: stored in Firestore. */
 export const workoutSchema = activeSessionSchema.extend({
+  note: noteSchema,
   finishedAt: z.string(),
   durationSec: z.number().int().min(0),
 })

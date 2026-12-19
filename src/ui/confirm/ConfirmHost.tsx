@@ -25,6 +25,7 @@ export const ConfirmHost = () => {
           <Drawer.Description className={shown?.message ? 'mt-1 text-center text-muted' : 'sr-only'}>
             {shown?.message ?? shown?.title}
           </Drawer.Description>
+          {shown?.content && <div className="mt-4">{shown.content}</div>}
           <div className="mt-6 space-y-2 pb-4">
             <button
               type="button"

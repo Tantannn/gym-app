@@ -4,7 +4,7 @@ import { dismissUndo, runUndo, useUndoRequest } from './undoStore'
 
 const VISIBLE_MS = 5000
 
-/** Mount once at the app shell. Sits above the rest bar and bottom nav. */
+/** Mount once at the app shell. Sits just above the rest bar (~72px) and bottom nav (~64px), plus the safe area. */
 export const UndoHost = () => {
   const request = useUndoRequest()
 
@@ -15,7 +15,7 @@ export const UndoHost = () => {
   }, [request])
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-32 z-50 mx-auto max-w-lg">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(5.5rem+var(--safe-bottom))] z-50 mx-auto max-w-lg">
       <AnimatePresence>
         {request && (
           <motion.div

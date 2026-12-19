@@ -16,6 +16,7 @@ import { formatMetric } from '../progress/formatMetric'
 import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { MuscleSplit } from '../../exercise/media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
+import { NoteCard } from '../../note/NoteCard'
 import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 const formatDate = (iso: string) =>
@@ -93,6 +94,11 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
             <Stat label="Volume" value={formatMetric('weight', Math.round(workoutVolume(w)), unit)} />
             <Stat label="Sets" value={String(setCount)} />
           </dl>
+          {w.note?.trim() && (
+            <div className="mt-3">
+              <NoteCard note={w.note.trim()} tone="workout" />
+            </div>
+          )}
         </div>
 
         <ul className="space-y-5 border-t border-line pt-5">

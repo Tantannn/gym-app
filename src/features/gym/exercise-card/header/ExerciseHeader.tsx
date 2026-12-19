@@ -17,7 +17,7 @@ type Props = {
   readonly actions: ExerciseMenuActions
   /** Shown for exercises with an id; toggles per-side weight entry. */
   readonly perSide?: { readonly on: boolean; readonly onToggle: () => void }
-  /** Barbells only: this exercise's bar weight. */
+  /** Barbells only: this exercise's bar weight. Shown joined to Per side, only while it is on (the bar is what turns a side into a total). */
   readonly bar?: BarProps
   /** Live workouts only: ask reps in reserve after each tick. */
   readonly rir?: { readonly on: boolean; readonly onToggle: () => void }
@@ -37,17 +37,19 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
     <div className="flex flex-wrap gap-2">
       <RestChip name={name} restSec={restSec} onChange={onRestChange} />
       {perSide && (
-        <button
-          type="button"
-          aria-pressed={perSide.on}
-          onClick={perSide.onToggle}
-          title="Enter one side (one plate side, or one dumbbell); the total is worked out for you"
-          className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''}`}
-        >
-          Per side
-        </button>
+        <div className="flex">
+          <button
+            type="button"
+            aria-pressed={perSide.on}
+            onClick={perSide.onToggle}
+            title="Enter one side (one plate side, or one dumbbell); the total is worked out for you"
+            className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''} ${perSide.on && bar ? 'rounded-r-none' : ''}`}
+          >
+            Per side
+          </button>
+          {perSide.on && bar && <BarChip name={name} {...bar} />}
+        </div>
       )}
-      {bar && <BarChip name={name} {...bar} />}
       {rir && (
         <button
           type="button"
