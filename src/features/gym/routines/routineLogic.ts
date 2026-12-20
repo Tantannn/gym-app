@@ -147,15 +147,18 @@ export const exercisesNotInDay = (day: RoutineDay, exercises: readonly WorkoutEx
 
 export type DayAfterWorkout = {
   readonly day: RoutineDay
-  /** Day exercises whose targets changed. */
+  /** Day exercises whose sets or rest changed. */
   readonly updated: readonly string[]
-  /** Exercises done in the workout that the day didn't have. */
+  /** Workout exercises the day didn't have. */
   readonly added: readonly string[]
+  /** Day exercises removed during the workout. */
+  readonly removed: readonly string[]
+  /** Only the exercise order changed among the kept ones. */
+  readonly reordered: boolean
 }
 
-const tickedTargets = (e: WorkoutExercise): RoutineSet[] =>
+const setTargets = (e: WorkoutExercise): RoutineSet[] =>
   e.sets
-    .filter((s) => s.isDone)
     .slice(0, MAX_SETS)
     .map((s) => ({ kg: s.weightKg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM, kind: s.kind }))
 
@@ -167,9 +170,9 @@ const sameSets = (a: readonly RoutineSet[], b: readonly RoutineSet[]) =>
   })
 
 /**
- * The day with what was actually done: ticked sets become the new targets (set count included) and
- * exercises done but not in the day are appended. Exercises with no ticked set keep their targets.
- * Null when nothing would change.
+ * The day becomes the workout as it stands: same exercises in the same order, every set (ticked or
+ * not, so added or deleted sets count) as the new targets. Kept exercises keep their routine id.
+ * Legacy exercises without an id are skipped unless they match a day exercise. Null when nothing changed.
  */
 export const dayAfterWorkout = (
   day: RoutineDay,
@@ -177,21 +180,26 @@ export const dayAfterWorkout = (
   newId = defaultId,
 ): DayAfterWorkout | null => {
   const updated: string[] = []
-  const nextExercises = day.exercises.map((d) => {
-    const done = exercises.find((e) => matchesExercise(d, e))
-    const sets = done ? tickedTargets(done) : []
-    if (sets.length === 0 || sameSets(sets, d.sets)) return d
-    updated.push(d.name)
-    return { ...d, sets }
+  const added: string[] = []
+  const used = new Set<string>()
+  const nextExercises = exercises.flatMap((e): RoutineExercise[] => {
+    const sets = setTargets(e)
+    const kept = day.exercises.find((d) => !used.has(d.id) && matchesExercise(d, e))
+    if (kept) {
+      used.add(kept.id)
+      if (sameSets(sets, kept.sets) && kept.restSec === e.restSec) return [kept]
+      updated.push(kept.name)
+      return [{ ...kept, restSec: e.restSec, sets }]
+    }
+    if (e.exerciseId === undefined) return []
+    added.push(e.name)
+    return [{ id: newId(), exerciseId: e.exerciseId, name: e.name, restSec: e.restSec, sets }]
   })
-  const fresh = exercisesNotInDay(day, exercises).filter((e) => e.exerciseId !== undefined && e.sets.some((s) => s.isDone))
-  const appended = fresh.flatMap((e) => fromWorkoutExercises([e], newId).map((r) => ({ ...r, sets: tickedTargets(e) })))
-  if (updated.length === 0 && appended.length === 0) return null
-  return {
-    day: { ...day, exercises: [...nextExercises, ...appended] },
-    updated,
-    added: appended.map((e) => e.name),
-  }
+  const removed = day.exercises.filter((d) => !used.has(d.id)).map((d) => d.name)
+  const keptOrder = nextExercises.filter((e) => used.has(e.id)).map((e) => e.id)
+  const reordered = keptOrder.join() !== day.exercises.filter((d) => used.has(d.id)).map((d) => d.id).join()
+  if (updated.length === 0 && added.length === 0 && removed.length === 0 && !reordered) return null
+  return { day: { ...day, exercises: nextExercises }, updated, added, removed, reordered }
 }
 
 /** Swap which exercise this is; set targets and rest stay. */

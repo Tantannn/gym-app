@@ -14,9 +14,14 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.util.Log;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -57,6 +62,9 @@ public class WorkoutNotificationPlugin extends Plugin {
     /** Where Capacitor puts the web app (public/ and the build) inside the APK. */
     private static final String WEB_ASSETS = "public/";
     private static final long TICK_MS = 1000;
+    private static final long[] REST_END_VIBRATION = { 0, 200, 100, 200, 100, 200 };
+    /** A rest that ended longer ago than this (app was frozen) doesn't buzz late. */
+    private static final long LATE_VIBRATION_MS = 10_000;
 
     private static final class Action {
 
@@ -86,6 +94,10 @@ public class WorkoutNotificationPlugin extends Plugin {
     private Bitmap photo = null;
     /** restEndsAt the alarm is set for; 0 = none. */
     private long alarmAt = 0;
+    private boolean vibrateAtRestEnd = false;
+    /** restEndsAt already buzzed for, so each rest vibrates once. */
+    private long vibratedFor = 0;
+    private boolean serviceStarted = false;
 
     @Override
     public void load() {
@@ -122,6 +134,7 @@ public class WorkoutNotificationPlugin extends Plugin {
     protected void handleOnDestroy() {
         main.removeCallbacks(tick);
         setRestEndAlarm(0);
+        stopService();
         manager().cancel(NOTIFICATION_ID);
         if (receiver != null) getContext().unregisterReceiver(receiver);
         io.shutdownNow();
@@ -134,6 +147,7 @@ public class WorkoutNotificationPlugin extends Plugin {
         String nextBody = call.getString("body", "");
         List<Action> nextActions = parseActions(call.getArray("actions"));
         String nextPhoto = call.getString("photoPath");
+        boolean nextVibrate = Boolean.TRUE.equals(call.getBoolean("vibrateAtRestEnd", false));
         JSObject rest = call.getObject("rest");
         long endsAt = rest == null ? 0 : rest.optLong("endsAt", 0);
         long totalMs = rest == null ? 0 : rest.optLong("totalSec", 0) * 1000;
@@ -147,6 +161,7 @@ public class WorkoutNotificationPlugin extends Plugin {
             restTotalMs = totalMs;
             restBody = nextRestBody;
             restActions = nextRestActions;
+            vibrateAtRestEnd = nextVibrate;
             if (nextPhoto == null ? photoPath != null : !nextPhoto.equals(photoPath)) {
                 photoPath = nextPhoto;
                 photo = null;
@@ -164,6 +179,7 @@ public class WorkoutNotificationPlugin extends Plugin {
             shown = false;
             main.removeCallbacks(tick);
             setRestEndAlarm(0);
+            stopService();
             manager().cancel(NOTIFICATION_ID);
         });
         call.resolve();
@@ -173,6 +189,15 @@ public class WorkoutNotificationPlugin extends Plugin {
         main.removeCallbacks(tick);
         if (!shown) return;
         Context ctx = getContext();
+        long now = System.currentTimeMillis();
+        long remainingMs = restEndsAt - now;
+        boolean resting = remainingMs > 0;
+        // Runs at the REST_END alarm or the last tick, whichever comes first; before the permission check
+        // because vibrating needs no notification permission.
+        if (!resting && restEndsAt > 0 && restEndsAt != vibratedFor) {
+            vibratedFor = restEndsAt;
+            if (vibrateAtRestEnd && -remainingMs < LATE_VIBRATION_MS) vibrateRestEnd(ctx);
+        }
         if (
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -180,9 +205,6 @@ public class WorkoutNotificationPlugin extends Plugin {
             return;
         }
 
-        long now = System.currentTimeMillis();
-        long remainingMs = restEndsAt - now;
-        boolean resting = remainingMs > 0;
         setRestEndAlarm(resting ? restEndsAt : 0);
         Notification.Builder b = new Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_gym)
@@ -212,7 +234,30 @@ public class WorkoutNotificationPlugin extends Plugin {
             Icon icon = Icon.createWithResource(ctx, R.drawable.ic_stat_gym);
             b.addAction(new Notification.Action.Builder(icon, a.label, actionIntent(ctx, a.id, i)).build());
         }
-        manager().notify(NOTIFICATION_ID, b.build());
+        Notification notification = b.build();
+        manager().notify(NOTIFICATION_ID, notification);
+        // Started from the first post (the app is on screen then); a refusal retries on the next one.
+        if (!serviceStarted) serviceStarted = WorkoutService.start(ctx, NOTIFICATION_ID, notification);
+    }
+
+    private void stopService() {
+        if (!serviceStarted) return;
+        serviceStarted = false;
+        WorkoutService.stop(getContext());
+    }
+
+    /** Alarm usage: buzzes even when HyperOS/MIUI mutes notification vibration. */
+    private static void vibrateRestEnd(Context ctx) {
+        Vibrator vibrator = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            ? ((VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+            : (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+        if (vibrator == null || !vibrator.hasVibrator()) return;
+        VibrationEffect effect = VibrationEffect.createWaveform(REST_END_VIBRATION, -1);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+        } else {
+            vibrator.vibrate(effect, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        }
     }
 
     /** Sets (or with 0, cancels) the wake-up that flips the notification out of the rest face. Idempotent per endsAt. */

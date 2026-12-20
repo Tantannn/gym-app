@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISE_LIBRARY } from '../exerciseLibrary'
-import { filterExercises, findLibraryExercise, matchesExercise } from '../exerciseLogic'
+import { alreadyAdded, filterExercises, findLibraryExercise, matchesExercise } from '../exerciseLogic'
 
 describe('exercise library', () => {
   it('has unique ids', () => {
@@ -41,5 +41,17 @@ describe('matchesExercise', () => {
   it('finds library entries by exact name', () => {
     expect(findLibraryExercise('squat (barbell)')?.id).toBe('squat-barbell')
     expect(findLibraryExercise('squat')).toBeUndefined()
+  })
+})
+
+describe('alreadyAdded', () => {
+  it('returns picks the list already has, by id or by name for legacy entries', () => {
+    const existing = [{ exerciseId: 'bench', name: 'Bench Press' }, { name: 'Old Curl' }]
+    const picks = [
+      { exerciseId: 'bench', name: 'Bench Press' },
+      { exerciseId: 'squat', name: 'Squat' },
+      { exerciseId: 'curl', name: 'old curl' },
+    ]
+    expect(alreadyAdded(picks, existing).map((p) => p.exerciseId)).toEqual(['bench', 'curl'])
   })
 })

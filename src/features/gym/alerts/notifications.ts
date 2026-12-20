@@ -1,14 +1,12 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
-import { REMINDER_CHANNEL, REST_CHANNELS, RETIRED_CHANNEL_IDS, restChannelFor, type AlertPrefs } from './alertLogic'
+import { REMINDER_CHANNEL, REST_CHANNEL, RETIRED_CHANNEL_IDS, type AlertPrefs } from './alertLogic'
 
 // Android system notifications: they fire with the screen off or the app closed.
-// On the web (dev server) every call is a no-op; RestBar vibrates in-page instead.
+// On the web (dev server) every call is a no-op; restTimer vibrates in-page instead.
 export const nativeAlerts = Capacitor.isNativePlatform()
 
 const IDS = { rest: 1001, finishReminder: 1002 } as const
-/** In res/raw: the "vibrate only" channel needs a sound that is silent (no sound = Android's default beep). */
-const SILENT_SOUND = 'silence.wav'
 /** In res/raw, made by scripts/gen-rest-sound.mjs: a short two-note chime, like a message tone. */
 const REST_SOUND = 'rest_chime.wav'
 const HIGH = 4 // heads-up banner
@@ -22,16 +20,7 @@ const enqueue = (job: () => Promise<void>): void => {
 let channels: Promise<void> | null = null
 const ensureChannels = (): Promise<void> => {
   channels ??= Promise.all([
-    ...Object.values(REST_CHANNELS).map((c) =>
-      LocalNotifications.createChannel({
-        id: c.id,
-        name: c.name,
-        importance: HIGH,
-        visibility: 1,
-        vibration: c.vibration,
-        sound: c.silent ? SILENT_SOUND : REST_SOUND,
-      }),
-    ),
+    LocalNotifications.createChannel({ id: REST_CHANNEL.id, name: REST_CHANNEL.name, importance: HIGH, visibility: 1, vibration: false, sound: REST_SOUND }),
     LocalNotifications.createChannel({
       id: REMINDER_CHANNEL.id,
       name: REMINDER_CHANNEL.name,
@@ -80,18 +69,20 @@ type RestAlert = {
   readonly upNext?: string
 }
 
-/** Replaces any pending rest alert. Exact alarm: on time even in Doze (USE_EXACT_ALARM in the manifest). */
-export const scheduleRestEnd = (rest: RestAlert, prefs: AlertPrefs): void => {
+/**
+ * Replaces any pending rest alert: the chime, so only with sound on (vibration is native, see alertLogic).
+ * Exact alarm: on time even in Doze (USE_EXACT_ALARM in the manifest).
+ */
+export const scheduleRestEnd = (rest: RestAlert, prefs: Pick<AlertPrefs, 'restSound'>): void => {
   if (!nativeAlerts) return
-  const channel = restChannelFor(prefs)
   enqueue(async () => {
     await clear(IDS.rest)
-    if (!channel || rest.endsAt <= Date.now()) return
+    if (!prefs.restSound || rest.endsAt <= Date.now()) return
     await scheduleOne({
       id: IDS.rest,
       title: 'Rest time is over!',
       body: rest.upNext ? `Next: ${rest.upNext}` : `Rested after ${rest.exerciseName}`,
-      channelId: REST_CHANNELS[channel].id,
+      channelId: REST_CHANNEL.id,
       schedule: { at: new Date(rest.endsAt), allowWhileIdle: true },
       autoCancel: true,
     })

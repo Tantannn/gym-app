@@ -47,7 +47,7 @@ describe('workoutNotice', () => {
   const rest = { exerciseId: 'ex1', exerciseName: 'Bench Press (Barbell)', endsAt: 300_000, totalSec: 300 }
 
   it('names the set to do, with a Complete Set button', () => {
-    const n = workoutNotice('Push', next, '32.5 kg × 5 reps', null, 'p.jpg')
+    const n = workoutNotice('Push', next, '32.5 kg × 5 reps', null, 'p.jpg', true)
     expect(n.title).toBe('Bench Press (Barbell)')
     expect(n.body).toBe('Set 2/3 - 32.5 kg × 5 reps')
     expect(n.actions.map((a) => a.id)).toEqual(['completeSet'])
@@ -55,13 +55,13 @@ describe('workoutNotice', () => {
   })
 
   it('while resting announces the next set and offers Skip, -15s, +15s', () => {
-    const n = workoutNotice('Push', next, '32.5 kg × 5 reps', rest, null)
+    const n = workoutNotice('Push', next, '32.5 kg × 5 reps', rest, null, true)
     expect(n.rest?.body).toBe('Next: Set 2 of 3 (32.5 kg × 5 reps)')
     expect(n.rest?.actions.map((a) => a.label)).toEqual(['Skip', '-15s', '+15s'])
     expect(n.rest?.totalSec).toBe(300)
   })
 
   it('has no Complete Set once every set is ticked', () => {
-    expect(workoutNotice('Push', null, null, null, null).actions).toEqual([])
+    expect(workoutNotice('Push', null, null, null, null, true).actions).toEqual([])
   })
 })

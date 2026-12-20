@@ -8,6 +8,7 @@ import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExer
 import type { Routine, RoutineDay, RoutineExercise } from '../types'
 import { SortableList } from '../exercise-card/SortableList'
 import { ExercisePicker } from '../exercise/picker/ExercisePicker'
+import { confirmDuplicatePicks } from '../exercise/picker/confirmDuplicatePicks'
 import { DayExerciseCard } from './DayExerciseCard'
 
 type Props = {
@@ -139,9 +140,11 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
         <ExercisePicker
           mode="add"
           onClose={() => setPicking(null)}
-          onAdd={(picks) => {
-            setExercises([...exercises, ...picks.map((p) => newRoutineExercise(p))])
+          onAdd={async (picks) => {
             setPicking(null)
+            const toAdd = await confirmDuplicatePicks(picks, exercises)
+            // Functional update: the draft may have changed while the confirm was open.
+            setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p))] }))
           }}
         />
       )}

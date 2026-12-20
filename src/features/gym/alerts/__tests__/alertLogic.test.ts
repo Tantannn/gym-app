@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { finishReminderAt, formatReminderDelay, needsReschedule, RESCHEDULE_MIN_MS, restChannelFor } from '../alertLogic'
-
-describe('restChannelFor', () => {
-  it('picks the channel matching sound and vibration', () => {
-    expect(restChannelFor({ restSound: true, restVibrate: true })).toBe('soundVibrate')
-    expect(restChannelFor({ restSound: true, restVibrate: false })).toBe('sound')
-    expect(restChannelFor({ restSound: false, restVibrate: true })).toBe('vibrate')
-  })
-
-  it('schedules nothing when both are off', () => {
-    expect(restChannelFor({ restSound: false, restVibrate: false })).toBeNull()
-  })
-})
+import { finishReminderAt, formatReminderDelay, needsReschedule, RESCHEDULE_MIN_MS } from '../alertLogic'
 
 describe('finishReminderAt', () => {
   it('fires N hours after the last change', () => {

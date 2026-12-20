@@ -43,8 +43,10 @@ export const routineSaveOffer = (
   const next = dayAfterWorkout(day, session.exercises)
   if (!next) return null
   const parts = [
-    next.updated.length > 0 && `Set ${listNames(next.updated)} to today's weights and reps.`,
+    next.updated.length > 0 && `Set ${listNames(next.updated)} to today's sets, weights and reps.`,
     next.added.length > 0 && `Add ${listNames(next.added)}.`,
+    next.removed.length > 0 && `Remove ${listNames(next.removed)}.`,
+    next.reordered && 'Keep the new exercise order.',
   ].filter(Boolean)
   return {
     title: `Update ${routine.name} · ${day.name}?`,

@@ -33,6 +33,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Held during a workout so the app isn't frozen with the screen off (WorkoutService.java). -->
+        <service
+            android:name=".WorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Workout rest timer: keeps the countdown, its notification buttons and the rest-over vibration on time while the screen is off." />
+        </service>
     </application>
 
     <!-- Permissions -->
@@ -43,4 +53,7 @@
     <!-- Rest-timer alerts must fire on time with the screen off. Auto-granted on Android 13+.
          Play Store only allows this for alarm/timer apps: switch to SCHEDULE_EXACT_ALARM if this app is ever published there. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- WorkoutService. specialUse needs a Play Console declaration if this app is ever published there. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 </manifest>

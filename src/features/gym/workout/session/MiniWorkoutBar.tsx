@@ -4,8 +4,8 @@ import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../activeSessionStore'
-import { resetRestTimer } from '../restTimer'
-import { elapsedSec, formatDuration } from '../sessionLogic'
+import { resetRestTimer, useRestTimer } from '../restTimer'
+import { elapsedSec, formatDuration, restRemainingSec } from '../sessionLogic'
 import type { ActiveSession } from '../../types'
 
 type Props = { readonly session: ActiveSession; readonly onOpen: () => void }
@@ -17,10 +17,12 @@ const currentExercise = (session: ActiveSession) =>
 /** Minimized running workout, docked above the bottom nav. */
 export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
   const uid = useUid()
-  const now = useTick()
+  const { rest } = useRestTimer()
+  const now = useTick(true, rest?.endsAt)
 
   const elapsed = elapsedSec(session, now)
   const current = currentExercise(session)
+  const restLeft = rest ? restRemainingSec(rest, now) : 0
 
   const discard = async () => {
     if (!(await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' }))) return
@@ -50,7 +52,10 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
               <span className="truncate">{session.name}</span>
               <span className="shrink-0 tabular-nums">{formatDuration(elapsed)}</span>
             </span>
-            <span className="block truncate text-sm text-muted">{current ?? 'No exercises yet'}</span>
+            <span className="block truncate text-sm text-muted">
+              {restLeft > 0 && <span className="font-semibold text-accent tabular-nums">Rest {formatDuration(restLeft)} · </span>}
+              {current ?? 'No exercises yet'}
+            </span>
           </span>
         </button>
         <button

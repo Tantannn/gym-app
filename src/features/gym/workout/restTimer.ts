@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { getAlertPrefs } from '../alerts/alertPrefs'
-import { clearRestEnd, scheduleRestEnd } from '../alerts/notifications'
+import { clearRestEnd, nativeAlerts, scheduleRestEnd } from '../alerts/notifications'
 import type { ActiveSession, WorkoutExercise, WorkoutSet } from '../types'
 import { adjustRest, restSecAfter, setPosition, startRest, upNext, type Rest } from './sessionLogic'
 
@@ -51,9 +51,9 @@ const armQuietTimer = (endsAt: number) => {
     if (document.visibilityState !== 'visible') return
     alarmDropped = true
     clearRestEnd()
-    // The dropped alarm carried the vibration, so the page vibrates at the end itself.
+    // On the phone the workout notification vibrates natively; only the web build vibrates in-page.
     // iOS Safari has no vibrate, though the DOM types say it always exists.
-    if (getAlertPrefs().restVibrate) {
+    if (!nativeAlerts && getAlertPrefs().restVibrate) {
       vibrateTimer = setTimeout(() => 'vibrate' in navigator && navigator.vibrate(REST_END_VIBRATION_MS), Math.max(0, endsAt - Date.now()))
     }
   }, Math.max(0, endsAt - QUIET_LEAD_MS - Date.now()))

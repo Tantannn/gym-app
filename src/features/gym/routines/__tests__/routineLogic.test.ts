@@ -145,22 +145,35 @@ describe('dayAfterWorkout', () => {
     exercises: [{ id: 'r1', exerciseId: 'bench', name: 'Bench', restSec: 90, sets: [target(0, 0), target(0, 0)] }],
   }
 
-  it('turns ticked sets into the new targets, set count included', () => {
-    const out = dayAfterWorkout(day, [did('bench', 'Bench', [set(60, 8), set(60, 6), set(50, 10), set(70, 1, false)])])
+  const bench = (sets: WorkoutExercise['sets']) => ({ ...did('bench', 'Bench', sets), restSec: 90 })
+
+  it('takes every set as the new targets, unticked and added ones included', () => {
+    const out = dayAfterWorkout(day, [bench([set(60, 8), set(60, 6), set(70, 1, false)])])
     expect(out?.updated).toEqual(['Bench'])
-    expect(out?.day.exercises[0]).toEqual({ ...day.exercises[0], sets: [target(60, 8), target(60, 6), target(50, 10)] })
+    expect(out?.day.exercises[0]).toEqual({ ...day.exercises[0], sets: [target(60, 8), target(60, 6), target(70, 1)] })
   })
 
-  it('appends done exercises the day lacks, skipping ones never ticked', () => {
-    const out = dayAfterWorkout(day, [did('curl', 'Curl', [set(12, 10)]), did('fly', 'Fly', [set(10, 10, false)])], () => 'n')
-    expect(out?.updated).toEqual([])
-    expect(out?.added).toEqual(['Curl'])
-    expect(out?.day.exercises.at(-1)).toMatchObject({ id: 'n', exerciseId: 'curl', sets: [target(12, 10)] })
+  it('drops sets deleted during the workout', () => {
+    const out = dayAfterWorkout(day, [bench([set(0, 0)])])
+    expect(out?.day.exercises[0]?.sets).toEqual([target(0, 0)])
   })
 
-  it('is null when nothing changed or nothing was ticked', () => {
-    expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(0, 0), set(0, 0)])])).toBeNull()
-    expect(dayAfterWorkout(day, [did('bench', 'Bench', [set(60, 8, false)])])).toBeNull()
+  it('adds exercises the day lacks, ticked or not, and removes ones taken out', () => {
+    const out = dayAfterWorkout(day, [did('fly', 'Fly', [set(10, 10, false)])], () => 'n')
+    expect(out?.added).toEqual(['Fly'])
+    expect(out?.removed).toEqual(['Bench'])
+    expect(out?.day.exercises).toEqual([{ id: 'n', exerciseId: 'fly', name: 'Fly', restSec: 60, sets: [target(10, 10)] }])
+  })
+
+  it('follows the workout order', () => {
+    const two = { ...day, exercises: [...day.exercises, { id: 'r2', exerciseId: 'curl', name: 'Curl', restSec: 60, sets: [target(0, 0)] }] }
+    const out = dayAfterWorkout(two, [did('curl', 'Curl', [set(0, 0)]), bench([set(0, 0), set(0, 0)])])
+    expect(out?.reordered).toBe(true)
+    expect(out?.day.exercises.map((e) => e.id)).toEqual(['r2', 'r1'])
+  })
+
+  it('is null when nothing changed', () => {
+    expect(dayAfterWorkout(day, [bench([set(0, 0), set(0, 0, false)])])).toBeNull()
   })
 })
 

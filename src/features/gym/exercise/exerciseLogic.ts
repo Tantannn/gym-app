@@ -36,6 +36,10 @@ export const matchesExercise = (a: ExerciseRef, b: ExerciseRef): boolean =>
     ? a.exerciseId === b.exerciseId
     : normalizeExerciseName(a.name) === normalizeExerciseName(b.name)
 
+/** Picks that are already in `existing` (same exercise). */
+export const alreadyAdded = <T extends ExerciseRef,>(picks: readonly T[], existing: readonly ExerciseRef[]): T[] =>
+  picks.filter((p) => existing.some((e) => matchesExercise(e, p)))
+
 export type ExerciseFilter = {
   readonly query: string
   readonly muscle: Muscle | null

@@ -21,26 +21,14 @@ export const formatReminderDelay = (hours: number): string => {
  * Android fixes sound/vibration per channel when it is created, so each combination is its own channel.
  * Bump the `_vN` suffix to change a channel: Android ignores edits to an existing one.
  */
-export const REST_CHANNELS = {
-  soundVibrate: { id: 'rest_sound_vibrate_v2', name: 'Rest timer', silent: false, vibration: true },
-  sound: { id: 'rest_sound_v2', name: 'Rest timer (sound only)', silent: false, vibration: false },
-  vibrate: { id: 'rest_vibrate_v1', name: 'Rest timer (vibrate only)', silent: true, vibration: true },
-} as const
+// Sound only: the rest-over vibration is done natively by the workout notification
+// (WorkoutNotificationPlugin), which some phones (HyperOS) honour where channel vibration is ignored.
+export const REST_CHANNEL = { id: 'rest_sound_v3', name: 'Rest timer' } as const
 
 /** Replaced channels: deleted on start so Android settings don't list them twice. */
-export const RETIRED_CHANNEL_IDS = ['rest_sound_vibrate_v1', 'rest_sound_v1'] as const
-
-export type RestChannelKey = keyof typeof REST_CHANNELS
+export const RETIRED_CHANNEL_IDS = ['rest_sound_vibrate_v1', 'rest_sound_v1', 'rest_sound_vibrate_v2', 'rest_sound_v2', 'rest_vibrate_v1'] as const
 
 export const REMINDER_CHANNEL = { id: 'reminders_v1', name: 'Workout reminders', silent: false, vibration: true } as const
-
-/** Which channel a rest alert uses; null = both off, so nothing is scheduled. */
-export const restChannelFor = (prefs: Pick<AlertPrefs, 'restSound' | 'restVibrate'>): RestChannelKey | null => {
-  if (prefs.restSound && prefs.restVibrate) return 'soundVibrate'
-  if (prefs.restSound) return 'sound'
-  if (prefs.restVibrate) return 'vibrate'
-  return null
-}
 
 const HOUR_MS = 3_600_000
 

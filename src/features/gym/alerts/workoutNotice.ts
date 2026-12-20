@@ -18,6 +18,8 @@ export type WorkoutNotice = {
   readonly actions: readonly NoticeAction[]
   /** Bundled thumbnail, relative to the web root (see thumbPath). */
   readonly photoPath: string | null
+  /** Native side buzzes once when a rest runs out (alert setting "Rest timer vibration"). */
+  readonly vibrateAtRestEnd: boolean
   readonly rest: {
     readonly endsAt: number
     readonly totalSec: number
@@ -58,6 +60,7 @@ export const workoutNotice = (
   target: string | null,
   rest: Rest | null,
   photoPath: string | null,
+  vibrateAtRestEnd: boolean,
 ): WorkoutNotice => {
   const position = next && setPositionParts(next)
   const restFace = rest && {
@@ -67,13 +70,14 @@ export const workoutNotice = (
     actions: REST_ACTIONS,
   }
   if (!next) {
-    return { title: workoutName, body: 'All sets done. Open the app to finish.', actions: [], photoPath: null, rest: restFace }
+    return { title: workoutName, body: 'All sets done. Open the app to finish.', actions: [], photoPath: null, vibrateAtRestEnd, rest: restFace }
   }
   return {
     title: next.exercise.name,
     body: `${setPosition(next)}${target ? ` - ${target}` : ''}`,
     actions: [COMPLETE_SET],
     photoPath,
+    vibrateAtRestEnd,
     rest: restFace,
   }
 }

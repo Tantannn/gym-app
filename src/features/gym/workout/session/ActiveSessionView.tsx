@@ -37,6 +37,7 @@ import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from '../../log/progress/formatMetric'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
+import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
 import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
@@ -122,8 +123,14 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       })
       if (!ok) return
       const offer = routineSaveOffer(uid, session, routines.data ?? [])
-      if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: 'Not Now' })))
-        offer.apply()
+      // Firestore rejects bad data synchronously: a failed routine write must not lose the workout.
+      if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: 'Not Now' }))) {
+        try {
+          offer.apply()
+        } catch (err) {
+          console.error('[gym] routine update failed', err)
+        }
+      }
     }
     resetRestTimer()
     setActiveSession(uid, null)
@@ -266,9 +273,12 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
         <ExercisePicker
           mode="add"
           onClose={() => setPicking(null)}
-          onAdd={(picks) => {
-            update(addExercises(session, picks))
+          onAdd={async (picks) => {
             setPicking(null)
+            const toAdd = await confirmDuplicatePicks(picks, session.exercises)
+            // Into the latest workout: a set may have been ticked from the notification meanwhile.
+            const latest = getActiveSession(uid)
+            if (latest && toAdd.length > 0) update(addExercises(latest, toAdd))
           }}
         />
       )}
