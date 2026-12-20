@@ -1,0 +1,21 @@
+/** Words used across areas. Area-specific text goes in its own file. */
+export const common = {
+  cancel: 'Cancel',
+  save: 'Save',
+  delete: 'Delete',
+  done: 'Done',
+  close: 'Close',
+  edit: 'Edit',
+  add: 'Add',
+  remove: 'Remove',
+  replace: 'Replace',
+  skip: 'Skip',
+  undo: 'Undo',
+  loading: 'Loading…',
+  notNow: 'Not Now',
+  set: 'Set',
+  sets: 'Sets',
+  reps: 'Reps',
+  rest: 'Rest',
+  warmup: 'Warm-up',
+} as const

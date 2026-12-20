@@ -1,4 +1,5 @@
 import { Minus, Plus, Timer } from 'lucide-react'
+import { useTranslation } from '@/core/i18n'
 import { formatDuration } from '../../workout/sessionLogic'
 import { MAX_REST_SEC, REST_STEP_SEC } from '../../types'
 import { AnchoredPopover } from './AnchoredPopover'
@@ -15,64 +16,69 @@ type Props = {
 
 const clamp = (sec: number) => Math.min(MAX_REST_SEC, Math.max(0, sec))
 
-export const RestChip = ({ name, restSec, onChange }: Props) => (
-  <AnchoredPopover
-    label={`${name} rest ${restSec === 0 ? 'off' : formatDuration(restSec)}, change`}
-    trigger={
-      <>
-        <Timer className="size-4" aria-hidden />
-        Rest: {restSec === 0 ? 'Off' : formatDuration(restSec)}
-      </>
-    }
-    triggerClassName={CHIP}
-  >
-    {() => (
-      <div className="w-56 space-y-2 p-2">
-        <p className="text-xs font-semibold text-muted uppercase">Rest timer</p>
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            disabled={restSec <= 0}
-            onClick={() => onChange(clamp(restSec - REST_STEP_SEC))}
-            aria-label={`${REST_STEP_SEC} seconds less`}
-            className={STEP}
-          >
-            <Minus className="size-4" aria-hidden />
-          </button>
-          <span className="font-mono text-lg tabular-nums" aria-live="polite">
-            {formatDuration(restSec)}
-          </span>
-          <button
-            type="button"
-            disabled={restSec >= MAX_REST_SEC}
-            onClick={() => onChange(clamp(restSec + REST_STEP_SEC))}
-            aria-label={`${REST_STEP_SEC} seconds more`}
-            className={STEP}
-          >
-            <Plus className="size-4" aria-hidden />
-          </button>
-        </div>
-        <div className="grid grid-cols-3 gap-1">
-          {PRESETS.map((p) => (
+export const RestChip = ({ name, restSec, onChange }: Props) => {
+  const { t } = useTranslation()
+
+  const value = formatDuration(restSec)
+  return (
+    <AnchoredPopover
+      label={restSec === 0 ? t('exerciseCard.rest.labelOff', { name }) : t('exerciseCard.rest.label', { name, value })}
+      trigger={
+        <>
+          <Timer className="size-4" aria-hidden />
+          {restSec === 0 ? t('exerciseCard.rest.chipOff') : t('exerciseCard.rest.chip', { value })}
+        </>
+      }
+      triggerClassName={CHIP}
+    >
+      {() => (
+        <div className="w-56 space-y-2 p-2">
+          <p className="text-xs font-semibold text-muted uppercase">{t('exerciseCard.rest.title')}</p>
+          <div className="flex items-center justify-between">
             <button
-              key={p}
               type="button"
-              aria-pressed={p === restSec}
-              onClick={() => onChange(p)}
-              className={`h-8 rounded-lg text-sm tabular-nums ${p === restSec ? 'bg-accent text-white' : 'bg-surface-2'}`}
+              disabled={restSec <= 0}
+              onClick={() => onChange(clamp(restSec - REST_STEP_SEC))}
+              aria-label={t('exerciseCard.rest.less', { count: REST_STEP_SEC })}
+              className={STEP}
             >
-              {formatDuration(p)}
+              <Minus className="size-4" aria-hidden />
             </button>
-          ))}
+            <span className="font-mono text-lg tabular-nums" aria-live="polite">
+              {value}
+            </span>
+            <button
+              type="button"
+              disabled={restSec >= MAX_REST_SEC}
+              onClick={() => onChange(clamp(restSec + REST_STEP_SEC))}
+              aria-label={t('exerciseCard.rest.more', { count: REST_STEP_SEC })}
+              className={STEP}
+            >
+              <Plus className="size-4" aria-hidden />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {PRESETS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={p === restSec}
+                onClick={() => onChange(p)}
+                className={`h-8 rounded-lg text-sm tabular-nums ${p === restSec ? 'bg-accent text-white' : 'bg-surface-2'}`}
+              >
+                {formatDuration(p)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => onChange(0)}
+            className="h-8 w-full rounded-lg text-sm text-muted hover:bg-surface-2"
+          >
+            {t('exerciseCard.rest.none')}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onChange(0)}
-          className="h-8 w-full rounded-lg text-sm text-muted hover:bg-surface-2"
-        >
-          No rest timer
-        </button>
-      </div>
-    )}
-  </AnchoredPopover>
-)
+      )}
+    </AnchoredPopover>
+  )
+}

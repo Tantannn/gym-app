@@ -12,6 +12,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from '@/core/i18n'
 
 /** The rendered drag handle button; the item places it where it wants. */
 export type DragHandle = ReactNode
@@ -93,6 +94,7 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
     id,
   })
+  const { t } = useTranslation()
 
   const handle = (
     <button
@@ -100,7 +102,7 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
-      aria-label={`Reorder ${name}`}
+      aria-label={t('exerciseCard.reorder', { name })}
       className="-ml-1 flex h-9 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted active:cursor-grabbing"
     >
       <GripVertical className="size-4" aria-hidden />

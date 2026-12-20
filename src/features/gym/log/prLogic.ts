@@ -3,13 +3,13 @@ import { isWarmup, workingSets, type ExerciseRef, type Workout, type WorkoutSet 
 import { estimate1rm, type MetricKind } from './progressLogic'
 import { trackFor, type Track } from './trackLogic'
 
-/** What a "record" means depends on what the exercise tracks. */
+/** What a "record" means depends on what the exercise tracks. Label: `progress.pr.<track>`. */
 export const PR_INFO = {
-  weightReps: { label: 'Best Est. 1RM', kind: 'weight' },
-  reps: { label: 'Most Reps', kind: 'count' },
-  duration: { label: 'Longest Time', kind: 'time' },
-  distanceDuration: { label: 'Longest Distance', kind: 'distance' },
-} as const satisfies Record<Track, { label: string; kind: MetricKind }>
+  weightReps: { kind: 'weight' },
+  reps: { kind: 'count' },
+  duration: { kind: 'time' },
+  distanceDuration: { kind: 'distance' },
+} as const satisfies Record<Track, { kind: MetricKind }>
 
 /** The one number a set is ranked by for its track (0 = nothing logged). */
 export const setScore = (s: WorkoutSet, track: Track): number => {

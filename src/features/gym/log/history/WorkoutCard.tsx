@@ -1,5 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useLanguage, useTranslation, type Language } from '@/core/i18n'
 import { workoutVolume } from '../progressLogic'
 import { formatFeedSet } from '../trackLogic'
 import { formatWorkoutTime } from '../../workout/sessionLogic'
@@ -12,12 +13,13 @@ import type { WeightView } from './weightView'
 import { WorkoutDetail } from './WorkoutDetail'
 import { openExerciseDetail } from '../../exercise/detail/exerciseDetailStore'
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
+const formatDate = (iso: string, lang: Language) =>
+  new Date(iso).toLocaleDateString(lang, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
 
 type LineProps = { readonly exercise: WorkoutExercise; readonly view: WeightView }
 
 const ExerciseLine = ({ exercise, view }: LineProps) => {
+  const { t } = useTranslation()
   const prefs = useWeightPrefs()
   const media = useExerciseMedia(exercise)
 
@@ -34,9 +36,7 @@ const ExerciseLine = ({ exercise, view }: LineProps) => {
           <ExerciseThumb name={exercise.name} media={media} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate">
-            {count} set{count === 1 ? '' : 's'} {exercise.name}
-          </span>
+          <span className="block truncate">{t('history.card.exerciseSets', { count, name: exercise.name })}</span>
           <span className="block truncate text-sm text-muted">
             {working.map((s) => formatFeedSet(s, exercise.exerciseId, view, prefs)).join(', ')}
           </span>
@@ -62,6 +62,8 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 
 /** Feed entry: tap the top part to open the workout (view/edit); exercise lines open the exercise page. */
 export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
+  const { t } = useTranslation()
+  const lang = useLanguage()
   const { unit } = useWeightPrefs()
 
   const [open, setOpen] = useState(false)
@@ -74,17 +76,17 @@ export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
           onClick={() => setOpen(true)}
           className="min-w-0 flex-1 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <span className="block text-sm text-muted">{formatDate(w.startedAt)}</span>
+          <span className="block text-sm text-muted">{formatDate(w.startedAt, lang)}</span>
           <span className="block truncate text-xl font-semibold">{w.name}</span>
           <span className="mt-2 flex gap-10">
-            <Stat label="Time" value={formatWorkoutTime(w.durationSec)} />
-            <Stat label="Volume" value={formatMetric('weight', Math.round(workoutVolume(w)), unit)} />
+            <Stat label={t('history.time')} value={formatWorkoutTime(w.durationSec)} />
+            <Stat label={t('workout.volume')} value={formatMetric('weight', Math.round(workoutVolume(w)), unit)} />
           </span>
         </button>
         <button
           type="button"
           onClick={onDelete}
-          aria-label={`Delete workout ${w.name}`}
+          aria-label={t('history.card.deleteAria', { name: w.name })}
           className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted hover:text-danger"
         >
           <Trash2 className="size-5" aria-hidden />

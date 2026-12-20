@@ -2,6 +2,7 @@ import { ChevronUp, Trash2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useUid } from '@/features/auth'
 import { askConfirm } from '@/ui'
+import { useTranslation } from '@/core/i18n'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../activeSessionStore'
 import { resetRestTimer, useRestTimer } from '../restTimer'
@@ -16,6 +17,7 @@ const currentExercise = (session: ActiveSession) =>
 
 /** Minimized running workout, docked above the bottom nav. */
 export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   const { rest } = useRestTimer()
   const now = useTick(true, rest?.endsAt)
@@ -25,7 +27,13 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
   const restLeft = rest ? restRemainingSec(rest, now) : 0
 
   const discard = async () => {
-    if (!(await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' }))) return
+    const ok = await askConfirm({
+      title: t('workout.discard.title'),
+      message: t('workout.discard.message'),
+      confirmLabel: t('workout.discardWorkout'),
+      tone: 'danger',
+    })
+    if (!ok) return
     resetRestTimer()
     setActiveSession(uid, null)
   }
@@ -40,7 +48,7 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`Open workout ${session.name}`}
+          aria-label={t('workout.mini.open', { name: session.name })}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-full text-left focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2">
@@ -53,15 +61,15 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
               <span className="shrink-0 tabular-nums">{formatDuration(elapsed)}</span>
             </span>
             <span className="block truncate text-sm text-muted">
-              {restLeft > 0 && <span className="font-semibold text-accent tabular-nums">Rest {formatDuration(restLeft)} · </span>}
-              {current ?? 'No exercises yet'}
+              {restLeft > 0 && <span className="font-semibold text-accent tabular-nums">{t('workout.mini.rest', { time: formatDuration(restLeft) })}</span>}
+              {current ?? t('workout.mini.noExercises')}
             </span>
           </span>
         </button>
         <button
           type="button"
           onClick={() => void discard()}
-          aria-label="Discard workout"
+          aria-label={t('workout.discard.aria')}
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-danger"
         >
           <Trash2 className="size-5" aria-hidden />

@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n'
 import { kgToUnit, unitToKg, type WeightUnit } from './weightLogic'
 
 /**
@@ -9,18 +10,18 @@ export const PLATES = {
   lb: [45, 35, 25, 10, 5, 2.5],
 } as const satisfies Record<WeightUnit, readonly number[]>
 
+// `label` is a getter: translated when read (at render), so it follows the current language.
+const bar = (key: 'standard' | 'short' | 'ez', value: number) => ({
+  get label(): string {
+    return t(`settings.bars.${key}`)
+  },
+  value,
+})
+
 export const BARS = {
-  kg: [
-    { label: 'Standard', value: 20 },
-    { label: 'Short', value: 15 },
-    { label: 'EZ', value: 10 },
-  ],
-  lb: [
-    { label: 'Standard', value: 45 },
-    { label: 'Short', value: 35 },
-    { label: 'EZ', value: 25 },
-  ],
-} as const satisfies Record<WeightUnit, readonly { label: string; value: number }[]>
+  kg: [bar('standard', 20), bar('short', 15), bar('ez', 10)],
+  lb: [bar('standard', 45), bar('short', 35), bar('ez', 25)],
+} as const satisfies Record<WeightUnit, readonly { readonly label: string; readonly value: number }[]>
 
 export type BarLoad = {
   /** Plates on ONE side, heaviest first, in `unit`. */

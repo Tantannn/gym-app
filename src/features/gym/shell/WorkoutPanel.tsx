@@ -1,5 +1,6 @@
 import { ClipboardList, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import type { SessionSource } from '../workout/sessionLogic'
 import type { GymLocation } from '../types'
 import { useRoutines } from '../data/useGymData'
@@ -20,32 +21,33 @@ const BIG_BUTTON =
 
 /** Workout tab: start empty, then routines. Days and the running workout open in GymPanel. */
 export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
+  const { t } = useTranslation()
   const routines = useRoutines()
 
   const [creatingRoutine, setCreatingRoutine] = useState(false)
 
   return (
     <>
-      <PageHeader title="Workout" />
+      <PageHeader title={t('app.nav.workout')} />
       <div className="space-y-5 pt-2">
         <button type="button" onClick={() => onStart(null)} className={BIG_BUTTON}>
           <Plus className="size-6" aria-hidden />
-          Start Empty Workout
+          {t('app.workoutTab.startEmpty')}
         </button>
 
         <section aria-labelledby="routines-heading" className="space-y-3">
           <h2 id="routines-heading" className="text-xl font-semibold">
-            Routines
+            {t('app.workoutTab.routines')}
           </h2>
           <button type="button" onClick={() => setCreatingRoutine(true)} className={BIG_BUTTON}>
             <ClipboardList className="size-6" aria-hidden />
-            New Routine
+            {t('app.workoutTab.newRoutine')}
           </button>
 
-          {routines.isPending && <p className="text-muted">Loading…</p>}
+          {routines.isPending && <p className="text-muted">{t('common.loading')}</p>}
           {routines.isError && (
             <p role="alert" className="text-danger">
-              Couldn't load routines: {routines.error.message}
+              {t('app.workoutTab.loadError', { message: routines.error.message })}
             </p>
           )}
           {routines.data && (

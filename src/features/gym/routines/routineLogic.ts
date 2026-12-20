@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n'
 import { newId } from '@/core/newId'
 import { findLibraryExercise, legacyExerciseId, matchesExercise } from '../exercise/exerciseLogic'
 import {
@@ -50,7 +51,7 @@ export const sortRoutines = (routines: readonly Routine[]): Routine[] =>
 
 export const newDay = (name: string, newId = defaultId): RoutineDay => ({ id: newId(), name, exercises: [] })
 
-export const nextDayName = (days: readonly RoutineDay[]) => `Day ${days.length + 1}`
+export const nextDayName = (days: readonly RoutineDay[]) => t('routines.names.dayN', { n: days.length + 1 })
 
 /** A copy with fresh ids (day and exercises), so editing one never touches the other. */
 export const copyDay = (day: RoutineDay, name: string, newId = defaultId): RoutineDay => ({
@@ -69,7 +70,7 @@ export const duplicateDay = (days: readonly RoutineDay[], dayId: string, newId =
   const index = days.findIndex((d) => d.id === dayId)
   const day = days[index]
   if (!day) return null
-  const copy = copyDay(day, `${day.name} (copy)`, newId)
+  const copy = copyDay(day, t('routines.names.copy', { name: day.name }), newId)
   return [...days.slice(0, index + 1), copy, ...days.slice(index + 1)]
 }
 

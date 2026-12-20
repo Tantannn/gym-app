@@ -1,6 +1,7 @@
 import { Check, Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { STEP, suggestBumps, type WeightBump } from '../progressionLogic'
 import { toggleRir, useRirExercises } from '../rirPrefs'
 import { isImplausibleJump } from '../plausibilityLogic'
@@ -51,6 +52,7 @@ export const ExerciseCard = ({
   onBumpWeights,
   stalled,
 }: Props) => {
+  const { t } = useTranslation()
   const prefs = useWeightPrefs()
   const rirIds = useRirExercises()
   
@@ -91,13 +93,13 @@ export const ExerciseCard = ({
       note={noteFor()}
     />
     <div className={`${SET_GRID[mode]} ${TABLE_HEAD}`}>
-      <span aria-hidden>Set</span>
-      <span aria-hidden>Previous</span>
+      <span aria-hidden>{t('common.set')}</span>
+      <span aria-hidden>{t('workout.card.previous')}</span>
       {barbell ? (
         <button
           type="button"
           onClick={() => setPlatesOpen(true)}
-          aria-label={`Plate calculator for ${exercise.name}`}
+          aria-label={t('workout.card.plateCalculator', { name: exercise.name })}
           className="mx-auto flex h-7 items-center gap-1 rounded-md px-1.5 text-accent uppercase hover:bg-surface-2"
         >
           <Dumbbell className="size-3.5" aria-hidden />
@@ -138,7 +140,7 @@ export const ExerciseCard = ({
       </AnimatePresence>
     </ul>
     <button type="button" onClick={onAddSet} className={ADD_SET_BTN}>
-      <Plus className="size-5" aria-hidden /> Add Set
+      <Plus className="size-5" aria-hidden /> {t('workout.card.addSet')}
     </button>
     {barbell && id && (
       <PlateCalculator exerciseName={exercise.name} exerciseId={id} sets={exercise.sets} open={platesOpen} onOpenChange={setPlatesOpen} />

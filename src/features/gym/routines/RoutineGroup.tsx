@@ -2,6 +2,7 @@ import { Copy, Eraser, FolderInput, ListPlus, Pencil, Plus, StickyNote, Trash2 }
 import { useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
+import { useTranslation } from '@/core/i18n'
 import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu, showUndo } from '@/ui'
 import { createRoutine, deleteRoutine, updateRoutine, writeDayMove } from '../data/gymRepo'
 import { gymKeys } from '../data/useGymData'
@@ -36,6 +37,7 @@ type Menu =
   | { readonly kind: 'day'; readonly day: RoutineDay; readonly x: number; readonly y: number }
 
 export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, collapsed, onCollapse, onCollapseOther, onOpenDay, onStart }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   const queryClient = useQueryClient()
   const listId = useId()
@@ -51,19 +53,24 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
     setDraftDay(newDay(nextDayName(routine.days)))
   }
   const removeRoutine = async () => {
-    const ok = await askConfirm({ title: `Delete routine "${routine.name}"?`, message: 'All its days are deleted too.', confirmLabel: 'Delete Routine', tone: 'danger' })
+    const ok = await askConfirm({
+      title: t('routines.group.deleteRoutineTitle', { name: routine.name }),
+      message: t('routines.group.deleteRoutineMessage'),
+      confirmLabel: t('routines.group.deleteRoutine'),
+      tone: 'danger',
+    })
     if (ok) deleteRoutine(uid, routine.id)
   }
   const removeDay = async (day: RoutineDay) => {
-    const ok = await askConfirm({ title: `Delete day "${day.name}"?`, confirmLabel: 'Delete Day', tone: 'danger' })
+    const ok = await askConfirm({ title: t('routines.group.deleteDayTitle', { name: day.name }), confirmLabel: t('routines.group.deleteDay'), tone: 'danger' })
     if (ok) saveDays(routine.days.filter((d) => d.id !== day.id))
   }
   const editDayNote = async (day: RoutineDay) => {
-    const note = await askNote(`Note · ${day.name}`, day.note ?? '')
+    const note = await askNote(t('routines.group.noteTitle', { name: day.name }), day.note ?? '')
     if (note !== null) saveDays(patchDay(routine.days, day.id, { note }))
   }
   const editRoutineNote = async () => {
-    const note = await askNote(`Note · ${routine.name}`, routine.note ?? '')
+    const note = await askNote(t('routines.group.noteTitle', { name: routine.name }), routine.note ?? '')
     if (note !== null) updateRoutine(uid, routine.id, { note })
   }
   // Remove at once, undo instead of confirm: a note is cheap to lose and quick to restore.
@@ -71,7 +78,7 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
     const before = day.note ?? ''
     saveDays(patchDay(routine.days, day.id, { note: '' }))
     // Undo runs seconds later: patch the days as they are then (query cache), not as this render saw them.
-    showUndo('Note removed', () => {
+    showUndo(t('routines.group.noteRemoved'), () => {
       const now = queryClient.getQueryData<Routine[]>(gymKeys.routines(uid))?.find((r) => r.id === routine.id)
       if (now) saveDays(patchDay(now.days, day.id, { note: before }))
     })
@@ -79,7 +86,7 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
   const removeRoutineNote = () => {
     const before = routine.note ?? ''
     updateRoutine(uid, routine.id, { note: '' })
-    showUndo('Note removed', () => updateRoutine(uid, routine.id, { note: before }))
+    showUndo(t('routines.group.noteRemoved'), () => updateRoutine(uid, routine.id, { note: before }))
   }
   const copyOf = (day: RoutineDay) => {
     const days = duplicateDay(routine.days, day.id)
@@ -117,7 +124,7 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
           {routine.note && <NoteCard note={routine.note} tone="routine" />}
           <SortableList
             items={routine.days}
-            label={`${routine.name} days`}
+            label={t('routines.group.days', { name: routine.name })}
             animation="none"
             onReorder={(activeId, overId) => saveDays(reorderById(routine.days, activeId, overId))}
             renderItem={(day, _i, handle) => (
@@ -136,13 +143,13 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
             onClick={openAddDay}
             className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <Plus className="size-5" aria-hidden /> Add day
+            <Plus className="size-5" aria-hidden /> {t('routines.group.addDayButton')}
           </button>
         </div>
       )}
 
       {draftDay && (
-        <FullScreenLayer label={`New day in ${routine.name}`}>
+        <FullScreenLayer label={t('routines.group.newDayIn', { name: routine.name })}>
           <div className="px-4">
             <DayEditor key={draftDay.id} routine={routine} day={draftDay} isNew onClose={() => setDraftDay(null)} />
           </div>
@@ -150,61 +157,64 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
       )}
 
       {menu?.kind === 'routine' && (
-        <PopupMenu x={menu.x} y={menu.y} label={`${routine.name} options`} onClose={() => setMenu(null)}>
+        <PopupMenu x={menu.x} y={menu.y} label={t('exerciseCard.menu.options', { name: routine.name })} onClose={() => setMenu(null)}>
           <MenuSection>
             <MenuItem icon={<Pencil className={MENU_ICON} aria-hidden />} onSelect={run(() => setRenaming(true))}>
-              Rename
+              {t('routines.group.rename')}
             </MenuItem>
             <MenuItem icon={<ListPlus className={MENU_ICON} aria-hidden />} onSelect={run(openAddDay)}>
-              Add Day
+              {t('routines.group.addDay')}
             </MenuItem>
             <MenuItem icon={<StickyNote className={MENU_ICON} aria-hidden />} onSelect={run(() => void editRoutineNote())}>
-              {routine.note ? 'Edit note' : 'Add note'}
+              {routine.note ? t('routines.group.editNote') : t('routines.group.addNote')}
             </MenuItem>
             {routine.note && (
               <MenuItem icon={<Eraser className={MENU_ICON} aria-hidden />} onSelect={run(removeRoutineNote)}>
-                Remove note
+                {t('routines.group.removeNote')}
               </MenuItem>
             )}
-            <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => createRoutine(uid, `${routine.name} (copy)`, copyDays(routine.days)))}>
-              Duplicate
+            <MenuItem
+              icon={<Copy className={MENU_ICON} aria-hidden />}
+              onSelect={run(() => createRoutine(uid, t('routines.names.copy', { name: routine.name }), copyDays(routine.days)))}
+            >
+              {t('routines.group.duplicate')}
             </MenuItem>
             <MenuItem icon={<Trash2 className="size-4 shrink-0" aria-hidden />} danger onSelect={run(() => void removeRoutine())}>
-              Delete
+              {t('common.delete')}
             </MenuItem>
           </MenuSection>
         </PopupMenu>
       )}
       {menu?.kind === 'day' && (
-        <PopupMenu x={menu.x} y={menu.y} label={`${menu.day.name} options`} onClose={() => setMenu(null)}>
+        <PopupMenu x={menu.x} y={menu.y} label={t('exerciseCard.menu.options', { name: menu.day.name })} onClose={() => setMenu(null)}>
           <MenuSection>
             <MenuItem
               icon={<Pencil className={MENU_ICON} aria-hidden />}
               onSelect={run(() => onOpenDay(menu.day.id, true))}
             >
-              Edit
+              {t('common.edit')}
             </MenuItem>
             <MenuItem icon={<StickyNote className={MENU_ICON} aria-hidden />} onSelect={run(() => void editDayNote(menu.day))}>
-              {menu.day.note ? 'Edit note' : 'Add note'}
+              {menu.day.note ? t('routines.group.editNote') : t('routines.group.addNote')}
             </MenuItem>
             {menu.day.note && (
               <MenuItem icon={<Eraser className={MENU_ICON} aria-hidden />} onSelect={run(() => removeDayNote(menu.day))}>
-                Remove note
+                {t('routines.group.removeNote')}
               </MenuItem>
             )}
             <MenuItem icon={<Copy className={MENU_ICON} aria-hidden />} onSelect={run(() => copyOf(menu.day))}>
-              Duplicate
+              {t('routines.group.duplicate')}
             </MenuItem>
             <MenuItem
               icon={<Trash2 className="size-4 shrink-0" aria-hidden />}
               danger
               onSelect={run(() => void removeDay(menu.day))}
             >
-              Delete
+              {t('common.delete')}
             </MenuItem>
           </MenuSection>
           {otherRoutines.length > 0 && (
-            <MenuSection label="Move to">
+            <MenuSection label={t('routines.group.moveTo')}>
               {otherRoutines.map((r) => (
                 <MenuItem key={r.id} icon={<FolderInput className={MENU_ICON} aria-hidden />} onSelect={run(() => moveTo(menu.day, r))}>
                   {r.name}

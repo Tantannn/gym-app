@@ -18,31 +18,44 @@ export const exerciseHistory = (workouts: readonly Workout[], ref: ExerciseRef):
     return sets.length ? [{ workoutId: w.id, workoutName: w.name, startedAt: w.startedAt, sets }] : []
   })
 
-/** Which records make sense depends on what the exercise tracks. */
+export type RecordName =
+  | 'heaviestWeight'
+  | 'bestE1rm'
+  | 'bestSetVolume'
+  | 'bestSessionVolume'
+  | 'mostReps'
+  | 'mostRepsSet'
+  | 'mostRepsSession'
+  | 'longestSet'
+  | 'longestSession'
+  | 'longestDistance'
+
+/** Which records make sense depends on what the exercise tracks. Label: `progress.record.<name>`. */
 const RECORDS_FOR = {
   weightReps: [
-    { metric: 'topKg', label: 'Heaviest weight' },
-    { metric: 'e1rmKg', label: 'Best est. 1RM' },
-    { metric: 'setVolumeKg', label: 'Best set volume' },
-    { metric: 'volumeKg', label: 'Best session volume' },
-    { metric: 'maxReps', label: 'Most reps' },
+    { metric: 'topKg', name: 'heaviestWeight' },
+    { metric: 'e1rmKg', name: 'bestE1rm' },
+    { metric: 'setVolumeKg', name: 'bestSetVolume' },
+    { metric: 'volumeKg', name: 'bestSessionVolume' },
+    { metric: 'maxReps', name: 'mostReps' },
   ],
   reps: [
-    { metric: 'maxReps', label: 'Most reps (set)' },
-    { metric: 'totalReps', label: 'Most reps (session)' },
+    { metric: 'maxReps', name: 'mostRepsSet' },
+    { metric: 'totalReps', name: 'mostRepsSession' },
   ],
   duration: [
-    { metric: 'longestSec', label: 'Longest set' },
-    { metric: 'totalSec', label: 'Longest session' },
+    { metric: 'longestSec', name: 'longestSet' },
+    { metric: 'totalSec', name: 'longestSession' },
   ],
   distanceDuration: [
-    { metric: 'distanceM', label: 'Longest distance' },
-    { metric: 'totalSec', label: 'Longest session' },
+    { metric: 'distanceM', name: 'longestDistance' },
+    { metric: 'totalSec', name: 'longestSession' },
   ],
-} as const satisfies Record<Track, readonly { metric: ExerciseMetric; label: string }[]>
+} as const satisfies Record<Track, readonly { metric: ExerciseMetric; name: RecordName }[]>
 
 export type PersonalRecord = {
-  readonly label: string
+  /** Shown as `progress.record.<name>`. */
+  readonly name: RecordName
   readonly kind: MetricKind
   readonly value: number
   /** When it was first reached (epoch ms). */
@@ -51,10 +64,10 @@ export type PersonalRecord = {
 
 /** All-time bests; records never reached (value 0) are left out. */
 export const personalRecords = (workouts: readonly Workout[], ref: ExerciseRef, track: Track): PersonalRecord[] =>
-  RECORDS_FOR[track].flatMap(({ metric, label }) => {
+  RECORDS_FOR[track].flatMap(({ metric, name }) => {
     const best = exerciseSeries(workouts, ref, metric).reduce<{ time: number; value: number } | null>(
       (top, p) => (!top || p.value > top.value ? p : top),
       null,
     )
-    return best ? [{ label, kind: METRIC_INFO[metric].kind, value: best.value, time: best.time }] : []
+    return best ? [{ name, kind: METRIC_INFO[metric].kind, value: best.value, time: best.time }] : []
   })

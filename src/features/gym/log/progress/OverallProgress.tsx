@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { weeklyTotals, type MetricKind } from '../progressLogic'
-import { rangeStats, rangeTotals, TIME_RANGES, type Bucket, type TimeRange } from '../rangeLogic'
+import { rangeStats, rangeTotals, TIME_RANGES, type TimeRange } from '../rangeLogic'
 import type { Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from './formatMetric'
@@ -11,12 +12,11 @@ import { TrendChart } from './TrendChart'
 // No duration: a workout left running (Finish not pressed) records hours, so totals mislead.
 type BarMetric = 'workouts' | 'volumeKg'
 
+/** Label: `progress.workouts` / `progress.volume`. */
 const BAR_METRICS = {
-  volumeKg: { label: 'Volume', kind: 'weight' },
-  workouts: { label: 'Workouts', kind: 'count' },
-} as const satisfies Record<BarMetric, { label: string; kind: MetricKind }>
-
-const PER = { day: 'day', week: 'week', month: 'month' } as const satisfies Record<Bucket, string>
+  volumeKg: { label: 'volume', kind: 'weight' },
+  workouts: { label: 'workouts', kind: 'count' },
+} as const satisfies Record<BarMetric, { label: 'volume' | 'workouts'; kind: MetricKind }>
 
 const Stat = ({ label, value }: { readonly label: string; readonly value: string }) => (
   <div className="rounded-xl bg-surface px-3 py-2">
@@ -26,6 +26,7 @@ const Stat = ({ label, value }: { readonly label: string; readonly value: string
 )
 
 export const OverallProgress = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
+  const { t } = useTranslation()
   const { unit } = useWeightPrefs()
 
   const [metric, setMetric] = useState<BarMetric>('volumeKg')
@@ -42,27 +43,27 @@ export const OverallProgress = ({ workouts }: { readonly workouts: readonly Work
     <section aria-labelledby="overall-progress-heading" className="space-y-4 py-2">
       <h2 id="overall-progress-heading" className="text-lg">
         <span className="font-semibold">{formatMetric('weight', thisWeek.volumeKg, unit)}</span>{' '}
-        <span className="text-muted">this week</span>
+        <span className="text-muted">{t('progress.thisWeek')}</span>
       </h2>
       <RangeToggle value={range} onChange={setRange} />
       <TrendChart
-        points={totals.map((t) => ({ time: t.time, value: t[metric] }))}
+        points={totals.map((p) => ({ time: p.time, value: p[metric] }))}
         kind={bucket}
         shape="area"
         format={(v) => formatMetric(kind, v, unit)}
-        title={`${label} per ${PER[bucket]}`}
+        title={t(`progress.per.${bucket}`, { metric: t(`progress.${label}`) })}
       />
       <MetricToggle
-        label="Chart metric"
-        options={(Object.keys(BAR_METRICS) as BarMetric[]).map((m) => ({ value: m, label: BAR_METRICS[m].label }))}
+        label={t('progress.chartMetric')}
+        options={(Object.keys(BAR_METRICS) as BarMetric[]).map((m) => ({ value: m, label: t(`progress.${BAR_METRICS[m].label}`) }))}
         value={metric}
         onChange={setMetric}
       />
-      <dl aria-label={`Totals for ${TIME_RANGES[range].label}`} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label="Workouts" value={String(stats.workouts)} />
-        <Stat label={`Avg / ${PER[bucket]}`} value={String(stats.avgPerBucket)} />
-        <Stat label="Volume" value={formatMetric('weight', stats.volumeKg, unit)} />
-        <Stat label="This week" value={`${thisWeek.workouts} workout${thisWeek.workouts === 1 ? '' : 's'}`} />
+      <dl aria-label={t('progress.totalsFor', { range: t(`progress.range.${range}`) })} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Stat label={t('progress.workouts')} value={String(stats.workouts)} />
+        <Stat label={t(`progress.avgPer.${bucket}`)} value={String(stats.avgPerBucket)} />
+        <Stat label={t('progress.volume')} value={formatMetric('weight', stats.volumeKg, unit)} />
+        <Stat label={t('progress.thisWeekStat')} value={t('progress.workoutCount', { count: thisWeek.workouts })} />
       </dl>
     </section>
   )

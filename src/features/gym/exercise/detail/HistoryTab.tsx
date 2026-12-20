@@ -1,5 +1,6 @@
 import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
+import { useLanguage, useTranslation } from '@/core/i18n'
 import { recordSetId } from '../../log/prLogic'
 import { exerciseHistory } from '../../log/recordsLogic'
 import { formatSetSummary, sideNote, trackFor } from '../../log/trackLogic'
@@ -11,11 +12,13 @@ import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 type Props = { readonly exercise: ExerciseRef; readonly workouts: readonly Workout[] }
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
+const formatDate = (iso: string, lang: string) =>
+  new Date(iso).toLocaleDateString(lang, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
 
 /** Every workout with this exercise, newest first; the all-time best set gets a trophy. Tap one to view/edit it. */
 export const HistoryTab = ({ exercise, workouts }: Props) => {
+  const { t } = useTranslation()
+  const lang = useLanguage()
   const prefs = useWeightPrefs()
 
   const [openId, setOpenId] = useState<string | null>(null)
@@ -26,7 +29,7 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
   const sessions = exerciseHistory(workouts, exercise)
   const bestSetId = recordSetId(workouts, exercise)
 
-  if (sessions.length === 0) return <p className="py-6 text-center text-muted">No workouts with this exercise yet.</p>
+  if (sessions.length === 0) return <p className="py-6 text-center text-muted">{t('progress.noWorkoutsYet')}</p>
 
   return (
     <>
@@ -40,7 +43,7 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{s.workoutName}</span>
-                <span className="block text-sm text-muted">{formatDate(s.startedAt)}</span>
+                <span className="block text-sm text-muted">{formatDate(s.startedAt, lang)}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
             </button>
@@ -49,7 +52,7 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
                 <li key={set.id} className="flex items-center gap-3 tabular-nums">
                   <span className={`flex size-7 items-center justify-center rounded-md bg-surface-2 text-sm font-semibold ${SET_KIND_TEXT[set.kind]}`}>
                     {set.id === bestSetId ? (
-                      <Trophy className="size-4 fill-current text-gold" aria-label="Personal record" />
+                      <Trophy className="size-4 fill-current text-gold" aria-label={t('progress.personalRecord')} />
                     ) : (
                       setLabels(s.sets)[i]
                     )}

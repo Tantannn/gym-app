@@ -1,9 +1,13 @@
+import { t } from '@/core/i18n'
 import { createRoutine, updateRoutine } from '../../data/gymRepo'
 import { dayAfterWorkout, fromWorkoutExercises, newDay, patchDay } from '../../routines/routineLogic'
 import type { ActiveSession, Routine } from '../../types'
 
-const listNames = (names: readonly string[]) =>
-  names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`
+const listNames = ([a = '', b, ...rest]: readonly string[]) => {
+  if (b === undefined) return a
+  if (rest.length === 0) return t('workout.list.two', { a, b })
+  return t('workout.list.more', { names: `${a}, ${b}`, n: rest.length })
+}
 
 export type RoutineSaveOffer = {
   readonly title: string
@@ -25,11 +29,11 @@ export const routineSaveOffer = (
 
   if (session.routineId === null) {
     return {
-      title: 'Save as routine?',
-      question: `Save "${session.name}" as a new routine?`,
-      confirmLabel: 'Save Routine',
+      title: t('workout.saveRoutine.title'),
+      question: t('workout.saveRoutine.question', { name: session.name }),
+      confirmLabel: t('workout.saveRoutine.confirm'),
       apply: () => {
-        const day = { ...newDay('Day 1'), exercises: fromWorkoutExercises(session.exercises) }
+        const day = { ...newDay(t('workout.saveRoutine.firstDay')), exercises: fromWorkoutExercises(session.exercises) }
         createRoutine(uid, session.name, [day])
       },
     }
@@ -43,15 +47,15 @@ export const routineSaveOffer = (
   const next = dayAfterWorkout(day, session.exercises)
   if (!next) return null
   const parts = [
-    next.updated.length > 0 && `Set ${listNames(next.updated)} to today's sets, weights and reps.`,
-    next.added.length > 0 && `Add ${listNames(next.added)}.`,
-    next.removed.length > 0 && `Remove ${listNames(next.removed)}.`,
-    next.reordered && 'Keep the new exercise order.',
+    next.updated.length > 0 && t('workout.updateRoutine.updated', { names: listNames(next.updated) }),
+    next.added.length > 0 && t('workout.updateRoutine.added', { names: listNames(next.added) }),
+    next.removed.length > 0 && t('workout.updateRoutine.removed', { names: listNames(next.removed) }),
+    next.reordered && t('workout.updateRoutine.reordered'),
   ].filter(Boolean)
   return {
-    title: `Update ${routine.name} · ${day.name}?`,
+    title: t('workout.updateRoutine.title', { routine: routine.name, day: day.name }),
     question: parts.join(' '),
-    confirmLabel: 'Update Routine',
+    confirmLabel: t('workout.updateRoutine.confirm'),
     apply: () => updateRoutine(uid, routine.id, { days: patchDay(routine.days, day.id, { exercises: next.day.exercises }) }),
   }
 }

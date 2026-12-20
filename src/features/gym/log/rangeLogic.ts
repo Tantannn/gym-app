@@ -4,14 +4,15 @@ import { weekStart, workoutVolume, type WeekTotals } from './progressLogic'
 /** Bar size of the overall chart: short ranges per day, longer per week, a year or more per month. */
 export type Bucket = 'day' | 'week' | 'month'
 
+/** UI text: `progress.range.<key>` (full) and `progress.rangeShort.<key>` (toggle chip). */
 export const TIME_RANGES = {
-  '7d': { short: '7D', label: '7 days', days: 7, bucket: 'day' },
-  '30d': { short: '30D', label: '30 days', days: 30, bucket: 'day' },
-  '3m': { short: '3M', label: '3 months', days: 91, bucket: 'week' },
-  '6m': { short: '6M', label: '6 months', days: 182, bucket: 'week' },
-  '1y': { short: '1Y', label: '1 year', days: 365, bucket: 'month' },
-  all: { short: 'All', label: 'All time', days: null, bucket: 'month' },
-} as const satisfies Record<string, { short: string; label: string; days: number | null; bucket: Bucket }>
+  '7d': { label: '7 days', days: 7, bucket: 'day' },
+  '30d': { label: '30 days', days: 30, bucket: 'day' },
+  '3m': { label: '3 months', days: 91, bucket: 'week' },
+  '6m': { label: '6 months', days: 182, bucket: 'week' },
+  '1y': { label: '1 year', days: 365, bucket: 'month' },
+  all: { label: 'All time', days: null, bucket: 'month' },
+} as const satisfies Record<string, { label: string; days: number | null; bucket: Bucket }>
 export type TimeRange = keyof typeof TIME_RANGES
 export const TIME_RANGE_KEYS = Object.keys(TIME_RANGES) as TimeRange[]
 

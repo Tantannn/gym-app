@@ -1,0 +1,80 @@
+import type { Translation } from '../en'
+
+export const workout: Translation['workout'] = {
+  minimize: 'Thu nhỏ buổi tập',
+  name: 'Tên buổi tập',
+  finishButton: 'Xong',
+  duration: 'Thời gian',
+  volume: 'Khối lượng',
+  muscles: 'Nhóm cơ',
+  emptyHint: 'Thêm một bài tập để bắt đầu.',
+  exercisesList: 'Các bài tập trong buổi',
+  addExercise: 'Thêm bài tập',
+  discardWorkout: 'Hủy bỏ buổi tập',
+  setDeleted: 'Đã xóa hiệp {{n}}',
+  noneTicked: {
+    title: 'Chưa tick hiệp nào',
+    message: 'Không có gì được lưu vào lịch sử. Hủy bỏ buổi tập này?',
+  },
+  finish: {
+    title: 'Hoàn thành buổi tập?',
+    undone_one: '{{count}} hiệp chưa tick và sẽ không được lưu.',
+    undone_other: '{{count}} hiệp chưa tick và sẽ không được lưu.',
+    allDone: 'Bạn chắc chứ? Buổi tập sẽ được lưu vào lịch sử.',
+    confirm: 'Hoàn thành buổi tập',
+    keepTraining: 'Tập tiếp',
+  },
+  discard: {
+    title: 'Hủy bỏ buổi tập?',
+    message: 'Sẽ không lưu gì cả.',
+    aria: 'Hủy bỏ buổi tập',
+  },
+  mini: {
+    open: 'Mở buổi tập {{name}}',
+    rest: 'Nghỉ {{time}} · ',
+    noExercises: 'Chưa có bài tập',
+  },
+  restBar: {
+    less: 'Nghỉ ít hơn {{n}} giây',
+    more: 'Nghỉ thêm {{n}} giây',
+    over: 'Hết giờ nghỉ',
+  },
+  clock: {
+    label: 'Thời gian tập',
+    aria: 'Thời gian tập {{time}}',
+    ariaPaused: 'Thời gian tập {{time}}, đang tạm dừng',
+    started: 'Bắt đầu',
+    pause: 'Tạm dừng',
+    resume: 'Tiếp tục',
+  },
+  card: {
+    previous: 'Lần trước',
+    plateCalculator: 'Tính bánh tạ cho {{name}}',
+    addSet: 'Thêm hiệp',
+  },
+  list: {
+    two: '{{a}} và {{b}}',
+    more: '{{names}} và {{n}} bài khác',
+  },
+  saveRoutine: {
+    title: 'Lưu thành giáo án?',
+    question: 'Lưu "{{name}}" thành giáo án mới?',
+    confirm: 'Lưu giáo án',
+    firstDay: 'Ngày 1',
+  },
+  updateRoutine: {
+    title: 'Cập nhật {{routine}} · {{day}}?',
+    updated: 'Đặt {{names}} theo hiệp, mức tạ và số lần hôm nay.',
+    added: 'Thêm {{names}}.',
+    removed: 'Bỏ {{names}}.',
+    reordered: 'Giữ thứ tự bài tập mới.',
+    confirm: 'Cập nhật giáo án',
+  },
+  duplicates: {
+    title: 'Đã có rồi',
+    message_one: '{{names}} đã có trong danh sách. Thêm lần nữa?',
+    message_other: '{{names}} đã có trong danh sách. Thêm lần nữa?',
+    addAnyway: 'Vẫn thêm',
+    skipDuplicates: 'Bỏ qua bài trùng',
+  },
+}

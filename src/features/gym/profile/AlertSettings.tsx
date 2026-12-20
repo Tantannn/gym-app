@@ -8,6 +8,7 @@ import {
   scheduleRestEnd,
   type NotificationAccess,
 } from '../alerts/notifications'
+import { useTranslation } from '@/core/i18n'
 
 const TEST_DELAY_MS = 5_000
 
@@ -42,6 +43,7 @@ const useNotificationAccess = () => {
 
 /** Without permission nothing alerts and the workout notification never shows: say so instead of failing silently. */
 const AccessNotice = () => {
+  const { t } = useTranslation()
   const [access, setAccess] = useNotificationAccess()
 
   if (access === 'ask')
@@ -51,14 +53,13 @@ const AccessNotice = () => {
         onClick={() => void ensureNotificationPermission().then(() => notificationAccess().then(setAccess))}
         className="mb-2 h-11 w-full rounded-lg bg-accent text-sm font-semibold text-white"
       >
-        Allow notifications for rest alerts
+        {t('settings.alert.allow')}
       </button>
     )
   if (access === 'denied')
     return (
       <p role="alert" className="mb-2 rounded-lg bg-danger/15 p-3 text-sm text-danger">
-        Notifications are blocked, so there are no rest alerts, vibration or workout notification. Turn them on in Android
-        Settings → Apps → Lift Log → Notifications.
+        {t('settings.alert.blocked')}
       </p>
     )
   return null
@@ -66,21 +67,22 @@ const AccessNotice = () => {
 
 /** Rest-end sound/vibration and the "forgot to finish" reminder. Device-local. */
 export const AlertSettings = () => {
+  const { t } = useTranslation()
   const prefs = useAlertPrefs()
 
   const test = async () => {
     await ensureNotificationPermission()
-    scheduleRestEnd({ exerciseName: 'Test alert', endsAt: Date.now() + TEST_DELAY_MS }, prefs)
+    scheduleRestEnd({ exerciseName: t('settings.alert.testName'), endsAt: Date.now() + TEST_DELAY_MS }, prefs)
   }
 
   return (
     <div className="space-y-1">
       <AccessNotice />
-      <Switch label="Rest timer sound" checked={prefs.restSound} onChange={(v) => setAlertPrefs({ restSound: v })} />
-      <Switch label="Rest timer vibration" checked={prefs.restVibrate} onChange={(v) => setAlertPrefs({ restVibrate: v })} />
+      <Switch label={t('settings.alert.restSound')} checked={prefs.restSound} onChange={(v) => setAlertPrefs({ restSound: v })} />
+      <Switch label={t('settings.alert.restVibrate')} checked={prefs.restVibrate} onChange={(v) => setAlertPrefs({ restVibrate: v })} />
 
       <div className="flex min-h-11 items-center justify-between gap-3 pt-2">
-        <span id="finish-reminder-label">Forgot to press Finish? Remind me after no changes for</span>
+        <span id="finish-reminder-label">{t('settings.alert.finishReminder')}</span>
         <div role="group" aria-labelledby="finish-reminder-label" className="inline-flex shrink-0 rounded-md bg-surface-2 p-0.5">
           {FINISH_REMINDER_HOURS.map((h) => (
             <button
@@ -98,10 +100,10 @@ export const AlertSettings = () => {
 
       {nativeAlerts ? (
         <button type="button" onClick={() => void test()} className="mt-2 h-11 w-full rounded-lg bg-surface-2 text-sm font-medium text-accent">
-          Test rest alert (in 5s, lock the screen)
+          {t('settings.alert.test')}
         </button>
       ) : (
-        <p className="pt-2 text-xs text-muted">Alerts with the screen off work in the Android app only.</p>
+        <p className="pt-2 text-xs text-muted">{t('settings.alert.webOnly')}</p>
       )}
     </div>
   )

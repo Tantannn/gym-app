@@ -1,7 +1,5 @@
 /** How the history feed shows barbell/dumbbell weights. */
 export type WeightView = 'total' | 'perSide'
 
-export const WEIGHT_VIEWS = [
-  { value: 'total', label: 'Total' },
-  { value: 'perSide', label: 'Per side' },
-] as const satisfies readonly { readonly value: WeightView; readonly label: string }[]
+/** Labels are `history.weightView.<value>`. */
+export const WEIGHT_VIEWS = ['total', 'perSide'] as const satisfies readonly WeightView[]

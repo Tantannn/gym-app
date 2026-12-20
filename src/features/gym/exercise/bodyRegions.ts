@@ -23,27 +23,6 @@ export const BODY_REGIONS = [
 ] as const
 export type BodyRegion = (typeof BODY_REGIONS)[number]
 
-export const REGION_LABEL = {
-  chest: 'Chest',
-  abs: 'Abs',
-  obliques: 'Obliques',
-  'front-deltoids': 'Front delts',
-  'back-deltoids': 'Rear delts',
-  biceps: 'Biceps',
-  triceps: 'Triceps',
-  forearm: 'Forearms',
-  neck: 'Neck',
-  trapezius: 'Traps',
-  'upper-back': 'Upper back',
-  'lower-back': 'Lower back',
-  gluteal: 'Glutes',
-  quadriceps: 'Quads',
-  hamstring: 'Hamstrings',
-  adductor: 'Adductors',
-  abductors: 'Abductors',
-  calves: 'Calves',
-} as const satisfies Record<BodyRegion, string>
-
 /** Best guess for custom exercises, which only store one coarse muscle. */
 export const MUSCLE_REGIONS = {
   chest: ['chest'],
@@ -64,15 +43,6 @@ export const MUSCLE_REGIONS = {
 /** Coarse groups for the weekly summary ("did I hit legs this week?"). */
 export const MUSCLE_GROUPS = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core'] as const
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number]
-
-export const GROUP_LABEL = {
-  chest: 'Chest',
-  back: 'Back',
-  shoulders: 'Shoulders',
-  arms: 'Arms',
-  legs: 'Legs',
-  core: 'Core',
-} as const satisfies Record<MuscleGroup, string>
 
 export const REGION_GROUP = {
   chest: 'chest',

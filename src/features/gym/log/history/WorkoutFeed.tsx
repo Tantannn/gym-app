@@ -1,6 +1,7 @@
 import { ArrowUp, PartyPopper } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useTranslation } from '@/core/i18n'
 import { askConfirm } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
@@ -14,6 +15,7 @@ const PAGE_SIZE = 20
 
 /** Finished workouts, newest first, with full-bleed bands between entries. Used by Home and Profile. */
 export const WorkoutFeed = () => {
+  const { t } = useTranslation()
   const uid = useUid()
   const workouts = useWorkouts()
 
@@ -25,26 +27,32 @@ export const WorkoutFeed = () => {
 
   const showMore = () => setShown((n) => n + PAGE_SIZE)
   const confirmDelete = async (id: string, name: string) => {
-    const ok = await askConfirm({ title: `Delete "${name}"?`, message: 'It will be removed from your history.', confirmLabel: 'Delete Workout', tone: 'danger' })
+    const ok = await askConfirm({
+      title: t('history.deleteConfirm.title', { name }),
+      message: t('history.deleteConfirm.message'),
+      confirmLabel: t('history.deleteWorkout'),
+      tone: 'danger',
+    })
     if (ok) deleteWorkout(uid, id)
   }
   useDragUpToLoadMore(moreRef, (workouts.data?.length ?? 0) > shown, showMore)
 
-  if (workouts.isPending) return <p className="text-muted">Loading…</p>
+  if (workouts.isPending) return <p className="text-muted">{t('common.loading')}</p>
   if (workouts.isError)
     return (
       <p role="alert" className="text-danger">
-        Couldn't load workouts: {workouts.error.message}
+        {t('history.loadError', { message: workouts.error.message })}
       </p>
     )
-  if (workouts.data.length === 0) return <p className="p-6 text-center text-muted">No finished workouts yet.</p>
+  if (workouts.data.length === 0) return <p className="p-6 text-center text-muted">{t('history.feed.empty')}</p>
 
   const remaining = workouts.data.length - shown
+  const weightViews = WEIGHT_VIEWS.map((v) => ({ value: v, label: t(`history.weightView.${v}`) }))
 
   return (
     <>
       <div className="pb-3">
-        <MetricToggle label="Show weights as" options={WEIGHT_VIEWS} value={view} onChange={setView} />
+        <MetricToggle label={t('history.feed.showWeightsAs')} options={weightViews} value={view} onChange={setView} />
       </div>
       <ul ref={topRef} className="-mx-4 divide-y-8 divide-surface">
         {workouts.data.slice(0, shown).map((w) => (
@@ -60,7 +68,7 @@ export const WorkoutFeed = () => {
       {remaining > 0 && (
         <div ref={moreRef} className="pt-4 pb-6">
           <button type="button" onClick={showMore} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
-            Show more
+            {t('history.feed.showMore')}
           </button>
         </div>
       )}
@@ -68,7 +76,7 @@ export const WorkoutFeed = () => {
         <div className="pointer-events-none sticky bottom-4 flex justify-end">
           <button
             type="button"
-            aria-label="Back to top of history"
+            aria-label={t('history.feed.backToTop')}
             onClick={() => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-surface-2 text-accent shadow-lg"
           >
@@ -79,7 +87,7 @@ export const WorkoutFeed = () => {
       {remaining <= 0 && (
         <p className="mt-4 flex flex-col items-center gap-1 text-sm text-muted">
           <PartyPopper className="size-8" aria-hidden />
-          Nothing else to see.
+          {t('history.feed.end')}
         </p>
       )}
     </>

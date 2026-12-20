@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from '../exerciseLibrary'
-import { EQUIPMENT_LABEL, MUSCLE_LABEL } from '../exerciseLogic'
 import { createCustomExercise } from '../../data/gymRepo'
 import type { CustomExercise } from '../../types'
 
@@ -16,6 +16,7 @@ const FIELD = 'h-11 min-w-0 rounded-lg bg-surface-2 px-2 text-fg outline-none fo
 /** Collapsed by default; opening it seeds the name from the current search. */
 export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
   const uid = useUid()
+  const { t } = useTranslation()
 
   const [name, setName] = useState<string | null>(null)
   const [muscle, setMuscle] = useState<Muscle>('chest')
@@ -28,7 +29,7 @@ export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
         onClick={() => setName(initialName.trim())}
         className="flex h-11 w-full items-center justify-center gap-1 rounded-lg text-sm text-accent hover:bg-surface-2"
       >
-        <Plus className="size-4" aria-hidden /> Create custom exercise
+        <Plus className="size-4" aria-hidden /> {t('picker.createCustom')}
       </button>
     )
 
@@ -41,43 +42,43 @@ export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
   }
 
   return (
-    <form onSubmit={submit} aria-label="Create custom exercise" className="flex flex-wrap gap-2">
+    <form onSubmit={submit} aria-label={t('picker.createCustom')} className="flex flex-wrap gap-2">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Exercise name"
-        aria-label="Custom exercise name"
+        placeholder={t('picker.exerciseName')}
+        aria-label={t('picker.customExerciseName')}
         className={`${FIELD} basis-full`}
       />
       <select
-        aria-label="Primary muscle"
+        aria-label={t('picker.primaryMuscle')}
         value={muscle}
         onChange={(e) => setMuscle(MUSCLES.find((m) => m === e.target.value) ?? 'chest')}
         className={`${FIELD} flex-1`}
       >
         {MUSCLES.map((m) => (
           <option key={m} value={m}>
-            {MUSCLE_LABEL[m]}
+            {t(`picker.muscle.${m}`)}
           </option>
         ))}
       </select>
       <select
-        aria-label="Equipment"
+        aria-label={t('picker.equipmentLabel')}
         value={equipment}
         onChange={(e) => setEquipment(EQUIPMENT.find((q) => q === e.target.value) ?? 'other')}
         className={`${FIELD} flex-1`}
       >
         {EQUIPMENT.map((q) => (
           <option key={q} value={q}>
-            {EQUIPMENT_LABEL[q]}
+            {t(`picker.equipment.${q}`)}
           </option>
         ))}
       </select>
       <button type="button" onClick={() => setName(null)} className="h-11 rounded-lg px-3 text-muted">
-        Cancel
+        {t('common.cancel')}
       </button>
       <button type="submit" className="h-11 rounded-lg bg-surface-2 px-3 font-medium text-accent">
-        Create
+        {t('picker.create')}
       </button>
     </form>
   )

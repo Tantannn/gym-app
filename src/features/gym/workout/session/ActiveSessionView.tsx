@@ -1,4 +1,5 @@
 import { newId } from '@/core/newId'
+import { useTranslation } from '@/core/i18n'
 import { ChevronDown, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { sessionsSinceBest } from '../../log/stallLogic'
@@ -60,6 +61,7 @@ type Props = {
 }
 
 export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   const now = useTick()
   const routines = useRoutines()
@@ -108,23 +110,25 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const finish = async () => {
     const workout = finishSession(session)
     if (workout.exercises.length === 0) {
-      const ok = await askConfirm({ title: 'No sets ticked', message: 'Nothing goes to history. Discard this workout?', confirmLabel: 'Discard Workout', tone: 'danger' })
+      const ok = await askConfirm({
+        title: t('workout.noneTicked.title'),
+        message: t('workout.noneTicked.message'),
+        confirmLabel: t('workout.discardWorkout'),
+        tone: 'danger',
+      })
       if (!ok) return
     } else {
       const undone = countUndoneSets(session)
       const ok = await askConfirm({
-        title: 'Finish workout?',
-        message:
-          undone > 0
-            ? `${undone} set${undone === 1 ? ' is' : 's are'} not ticked and won't be saved.`
-            : 'Are you sure? It will be saved to your history.',
-        confirmLabel: 'Finish Workout',
-        cancelLabel: 'Keep Training',
+        title: t('workout.finish.title'),
+        message: undone > 0 ? t('workout.finish.undone', { count: undone }) : t('workout.finish.allDone'),
+        confirmLabel: t('workout.finish.confirm'),
+        cancelLabel: t('workout.finish.keepTraining'),
       })
       if (!ok) return
       const offer = routineSaveOffer(uid, session, routines.data ?? [])
       // Firestore rejects bad data synchronously: a failed routine write must not lose the workout.
-      if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: 'Not Now' }))) {
+      if (offer && (await askConfirm({ title: offer.title, message: offer.question, confirmLabel: offer.confirmLabel, cancelLabel: t('common.notNow') }))) {
         try {
           offer.apply()
         } catch (err) {
@@ -140,7 +144,13 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   }
 
   const discard = async () => {
-    if (await askConfirm({ title: 'Discard workout?', message: 'Nothing will be saved.', confirmLabel: 'Discard Workout', tone: 'danger' })) {
+    const ok = await askConfirm({
+      title: t('workout.discard.title'),
+      message: t('workout.discard.message'),
+      confirmLabel: t('workout.discardWorkout'),
+      tone: 'danger',
+    })
+    if (ok) {
       resetRestTimer()
       setActiveSession(uid, null)
     }
@@ -162,7 +172,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           <button
             type="button"
             onClick={onMinimize}
-            aria-label="Minimize workout"
+            aria-label={t('workout.minimize')}
             className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"
           >
             <ChevronDown className="size-6" aria-hidden />
@@ -172,7 +182,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
             <input
               value={session.name}
               onChange={(e) => update({ ...session, name: e.target.value })}
-              aria-label="Workout name"
+              aria-label={t('workout.name')}
               className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"
             />
           ) : (
@@ -181,28 +191,28 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
             </div>
           )}
           <button type="button" onClick={() => void finish()} className="h-10 rounded-lg bg-accent px-4 font-semibold text-white">
-            Finish
+            {t('workout.finishButton')}
           </button>
         </header>
       </div>
 
       <dl ref={statsRef} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2 border-b border-line py-3">
         <div>
-          <dt className="text-sm text-muted">Duration</dt>
+          <dt className="text-sm text-muted">{t('workout.duration')}</dt>
           <dd>
             <WorkoutClock {...clock} className="text-lg text-accent" />
           </dd>
         </div>
         <div>
-          <dt className="text-sm text-muted">Volume</dt>
+          <dt className="text-sm text-muted">{t('workout.volume')}</dt>
           <dd className="text-lg tabular-nums">{formatMetric('weight', stats.volumeKg, unit)}</dd>
         </div>
         <div>
-          <dt className="text-sm text-muted">Sets</dt>
+          <dt className="text-sm text-muted">{t('common.sets')}</dt>
           <dd className="text-lg tabular-nums">{stats.doneSets}</dd>
         </div>
         <div>
-          <dt className="sr-only">Muscles</dt>
+          <dt className="sr-only">{t('workout.muscles')}</dt>
           <dd>
             <BodyMap media={muscles} size="sm" />
           </dd>
@@ -211,10 +221,10 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
       {/* Extra bottom room while the rest bar covers the end of the list. */}
       <div className={`flex-1 space-y-3 py-3 ${rest ? 'pb-28' : ''}`}>
-        {session.exercises.length === 0 && <p className="p-4 text-center text-muted">Add an exercise to begin.</p>}
+        {session.exercises.length === 0 && <p className="p-4 text-center text-muted">{t('workout.emptyHint')}</p>}
         <SortableList
           items={session.exercises}
-          label="Workout exercises"
+          label={t('workout.exercisesList')}
           onReorder={(activeId, overId) => update(reorderSessionExercises(session, activeId, overId))}
           renderItem={(ex, i, handle) => (
             <ExerciseCard
@@ -240,7 +250,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
                 const removed = ex.sets[index]
                 update(removeSet(session, ex.id, setId))
                 if (!removed) return
-                showUndo(`Set ${index + 1} deleted`, () => {
+                showUndo(t('workout.setDeleted', { n: index + 1 }),() => {
                   // Restore into the latest workout, not this render's copy.
                   const latest = getActiveSession(uid)
                   if (latest) update(insertSet(latest, ex.id, index, removed))
@@ -255,11 +265,11 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           onClick={() => setPicking({ kind: 'add' })}
           className="flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-accent font-semibold text-white"
         >
-          <Plus className="size-5" aria-hidden /> Add Exercise
+          <Plus className="size-5" aria-hidden /> {t('workout.addExercise')}
         </button>
 
         <button type="button" onClick={() => void discard()} className="h-12 w-full rounded-xl bg-surface-2 font-semibold text-danger">
-          Discard Workout
+          {t('workout.discardWorkout')}
         </button>
       </div>
 

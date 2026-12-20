@@ -3,7 +3,8 @@ import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useUid } from '@/features/auth'
 import { createRoutine } from '../data/gymRepo'
-import { ROUTINE_TEMPLATES, routineNameFor, templateDays, type RoutineTemplateId } from './routineTemplates'
+import { useTranslation } from '@/core/i18n'
+import { ROUTINE_TEMPLATES, routineNameFor, templateDays, templateName, type RoutineTemplateId } from './routineTemplates'
 
 type Props = {
   readonly open: boolean
@@ -17,13 +18,14 @@ const OPTION =
 
 /** Bottom sheet: name + starting template, then create and hand back the new ids. */
 export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   useBackHandler(onClose, open)
 
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState<RoutineTemplateId>('blank')
 
-  const template = ROUTINE_TEMPLATES.find((t) => t.id === templateId) ?? ROUTINE_TEMPLATES[0]
+  const template = ROUTINE_TEMPLATES.find((tpl) => tpl.id === templateId) ?? ROUTINE_TEMPLATES[0]
 
   const close = () => {
     setName('')
@@ -47,11 +49,11 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Drawer.Content className="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg rounded-t-3xl bg-surface px-4 pt-3 text-fg outline-none">
           <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-line" aria-hidden />
-          <Drawer.Title className="text-center text-lg font-semibold">New routine</Drawer.Title>
-          <Drawer.Description className="sr-only">Name the routine and pick a starting template.</Drawer.Description>
+          <Drawer.Title className="text-center text-lg font-semibold">{t('routines.names.newRoutine')}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('routines.newSheet.description')}</Drawer.Description>
           <form onSubmit={submit} className="mt-5 space-y-5 pb-4">
             <label className="block space-y-1.5">
-              <span className="text-sm text-muted">Name</span>
+              <span className="text-sm text-muted">{t('routines.newSheet.name')}</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -61,21 +63,19 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
               />
             </label>
             <fieldset className="space-y-2">
-              <legend className="mb-1.5 text-sm text-muted">Start from</legend>
-              {ROUTINE_TEMPLATES.map((t) => (
-                <label key={t.id} className={OPTION}>
+              <legend className="mb-1.5 text-sm text-muted">{t('routines.newSheet.startFrom')}</legend>
+              {ROUTINE_TEMPLATES.map((tpl) => (
+                <label key={tpl.id} className={OPTION}>
                   <input
                     type="radio"
                     name="template"
-                    value={t.id}
-                    checked={t.id === templateId}
-                    onChange={() => setTemplateId(t.id)}
+                    value={tpl.id}
+                    checked={tpl.id === templateId}
+                    onChange={() => setTemplateId(tpl.id)}
                     className="size-4 accent-accent"
                   />
-                  <span className="flex-1 font-medium">{t.name}</span>
-                  <span className="text-sm text-muted">
-                    {t.days.length} day{t.days.length === 1 ? '' : 's'}
-                  </span>
+                  <span className="flex-1 font-medium">{templateName(tpl)}</span>
+                  <span className="text-sm text-muted">{t('routines.newSheet.days', { count: tpl.days.length })}</span>
                 </label>
               ))}
             </fieldset>
@@ -83,7 +83,7 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
               type="submit"
               className="h-12 w-full rounded-xl bg-accent font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Create routine
+              {t('routines.newSheet.create')}
             </button>
           </form>
         </Drawer.Content>

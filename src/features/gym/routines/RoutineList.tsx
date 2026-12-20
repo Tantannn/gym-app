@@ -1,3 +1,4 @@
+import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
 import { writeRoutineOrder } from '../data/gymRepo'
 import { reorderById } from './routineLogic'
@@ -16,17 +17,18 @@ type Props = {
 
 /** Routines as collapsible groups (task-section look), their days as rows. */
 export const RoutineList = ({ routines, selected, onOpenDay, onStart }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   const collapse = useCollapsedRoutines()
 
   return (
     <div className="space-y-4">
       {routines.length === 0 && (
-        <p className="p-6 text-center text-muted">No routines yet. Tap New Routine to create one.</p>
+        <p className="p-6 text-center text-muted">{t('routines.list.empty')}</p>
       )}
       <SortableList
         items={routines}
-        label="Routines"
+        label={t('routines.list.label')}
         className="space-y-4"
         animation="none"
         onReorder={(activeId, overId) =>

@@ -21,9 +21,9 @@ export const shiftMonth = (key: MonthKey, by: number): MonthKey => {
   return monthKey(new Date(s.getFullYear(), s.getMonth() + by, 1))
 }
 
-/** "November 2026". */
-export const monthLabel = (key: MonthKey): string =>
-  monthStart(key).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+/** "November 2026"; `locale` = the app language (undefined = the device's). */
+export const monthLabel = (key: MonthKey, locale?: string): string =>
+  monthStart(key).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
 
 export const workoutsInMonth = (workouts: readonly Workout[], key: MonthKey): Workout[] =>
   workouts.filter((w) => monthKey(new Date(w.startedAt)) === key)

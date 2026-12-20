@@ -1,0 +1,63 @@
+import type { Translation } from '../en'
+
+export const settings: Translation['settings'] = {
+  title: 'Cài đặt',
+  you: 'Bạn',
+  workouts: 'Buổi tập',
+  statsError: 'Không tải được thống kê: {{message}}',
+  statsEmpty: 'Hoàn thành một buổi tập để xem thống kê.',
+  units: 'Đơn vị',
+  alerts: 'Thông báo',
+  data: 'Dữ liệu',
+  alert: {
+    allow: 'Cho phép thông báo hết giờ nghỉ',
+    blocked:
+      'Thông báo đang bị chặn nên không có báo hết giờ nghỉ, rung hay thông báo buổi tập. Bật lại trong Cài đặt Android → Ứng dụng → Lift Log → Thông báo.',
+    restSound: 'Âm thanh hẹn giờ nghỉ',
+    restVibrate: 'Rung hẹn giờ nghỉ',
+    finishReminder: 'Quên bấm Hoàn thành? Nhắc nhở tôi khi không có thay đổi sau',
+    off: 'Tắt',
+    test: 'Thử báo hết giờ nghỉ (sau 5 giây, hãy khóa màn hình)',
+    testName: 'Thử thông báo',
+    webOnly: 'Thông báo khi tắt màn hình chỉ hoạt động trong ứng dụng Android.',
+  },
+  dataSync: {
+    confirmTitle: 'Tải lại toàn bộ dữ liệu?',
+    confirmMessage: 'Mọi thứ sẽ được tải lại từ máy chủ. Dùng khi điện thoại này hiển thị thứ đã được thay đổi ở nơi khác.',
+    confirm: 'Tải lại',
+    hint: 'Dữ liệu của bạn nằm trên điện thoại này. Chỉ các thay đổi được gửi lên hoặc tải về từ máy chủ.',
+    button: 'Tải lại toàn bộ dữ liệu',
+    version: 'Phiên bản {{version}}',
+  },
+  weight: {
+    bar: 'Đòn tạ',
+    barAria: 'Cân nặng đòn tạ mặc định ({{unit}})',
+    unit: 'Đơn vị cân nặng',
+  },
+  bars: {
+    standard: 'Tiêu chuẩn',
+    short: 'Ngắn',
+    ez: 'EZ',
+  },
+  notice: {
+    completeSet: 'Hoàn thành hiệp',
+    position: '{{label}} {{n}}/{{of}}',
+    positionTarget: '{{label}} {{n}}/{{of}} - {{target}}',
+    restNext: 'Tiếp theo: {{label}} {{n}}/{{of}}',
+    restNextTarget: 'Tiếp theo: {{label}} {{n}}/{{of}} ({{target}})',
+    allSetsDone: 'Đã xong mọi hiệp',
+    allDoneOpen: 'Đã xong mọi hiệp. Mở ứng dụng để hoàn thành.',
+    reps_one: '{{count}} lần',
+    reps_other: '{{count}} lần',
+    weightPerSide: '{{weight}} {{unit}}/bên',
+  },
+  alarm: {
+    restTitle: 'Hết giờ nghỉ!',
+    restNext: 'Tiếp theo: {{next}}',
+    restAfter: 'Đã nghỉ xong sau {{name}}',
+    finishTitle: 'Quên hoàn thành buổi tập?',
+    finishBody: '{{name}} vẫn đang chạy và không có thay đổi trong {{idle}}. Chạm để hoàn thành cho đúng thời gian.',
+    yourWorkout: 'Buổi tập của bạn',
+    aWhile: 'một lúc',
+  },
+}

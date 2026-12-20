@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
+import { useTranslation } from '@/core/i18n'
 import {
   useEffect,
   useLayoutEffect,
@@ -118,21 +119,25 @@ type MenuItemProps = {
   readonly children: ReactNode
 }
 
-export const MenuItem = ({ icon, onSelect, danger = false, children }: MenuItemProps) => (
-  <button
-    type="button"
-    role="menuitem"
-    tabIndex={-1}
-    // aria-disabled (not disabled) keeps it focusable for arrow-key navigation.
-    aria-disabled={onSelect === null}
-    onClick={onSelect ?? undefined}
-    className={`${MENU_ITEM} ${danger ? 'text-danger' : ''}`}
-  >
-    {icon}
-    <span className="min-w-0 flex-1 truncate">{children}</span>
-    {onSelect === null && <span className="text-xs text-muted">Soon</span>}
-  </button>
-)
+export const MenuItem = ({ icon, onSelect, danger = false, children }: MenuItemProps) => {
+  const { t } = useTranslation()
+
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      // aria-disabled (not disabled) keeps it focusable for arrow-key navigation.
+      aria-disabled={onSelect === null}
+      onClick={onSelect ?? undefined}
+      className={`${MENU_ITEM} ${danger ? 'text-danger' : ''}`}
+    >
+      {icon}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {onSelect === null && <span className="text-xs text-muted">{t('app.ui.soon')}</span>}
+    </button>
+  )
+}
 
 type SubmenuProps = {
   readonly icon: ReactNode

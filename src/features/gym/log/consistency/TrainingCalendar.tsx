@@ -1,6 +1,8 @@
 import { Flame, Snowflake } from 'lucide-react'
 import { useState } from 'react'
 import { DayPicker, type ClassNames, type WeekNumberProps } from 'react-day-picker'
+import { vi } from 'react-day-picker/locale'
+import { useLanguage, useTranslation, type Language } from '@/core/i18n'
 import { dayKey, weekIndex, weekStreak, workoutsByDay } from '../calendarLogic'
 import { weekStart } from '../progressLogic'
 import type { Workout } from '../../types'
@@ -28,11 +30,12 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   week_number: 'w-8 p-0.5',
 }
 type WeekState = 'trained' | 'frozen' | 'current' | 'missed'
+/** Keys under `history.calendar`. */
 const WEEK_LABEL = {
-  trained: 'trained',
-  frozen: 'freeze used',
-  current: 'not yet',
-  missed: 'missed',
+  trained: 'weekTrained',
+  frozen: 'weekFrozen',
+  current: 'weekCurrent',
+  missed: 'weekMissed',
 } as const satisfies Record<WeekState, string>
 const WEEK_RING = {
   trained: 'bg-fire/15',
@@ -47,12 +50,14 @@ const weekState = (trained: boolean, frozen: boolean, current: boolean): WeekSta
 }
 const TRAINED_CLASS = '[&>button]:bg-accent [&>button]:font-semibold [&>button]:text-white'
 
-const dayLabel = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
-const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const dayLabel = (d: Date, lang: Language) => d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric' })
+const timeLabel = (iso: string, lang: Language) => new Date(iso).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
 
 /** A month of training days, with a flame on each week that counts toward the streak; tap a day for its workout. */
 export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
+  const { t } = useTranslation()
+  const lang = useLanguage()
+
   const [month, setMonth] = useState(() => {
     const today = new Date()
     return new Date(today.getFullYear(), today.getMonth(), 1)
@@ -79,7 +84,7 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
     const current = weekStart(first).getTime() === thisWeek
     const frozen = !trained && frozenWeeks.has(weekIndex(first))
     const state = weekState(trained, frozen, current)
-    const label = `Week of ${dayLabel(weekStart(first))}: ${WEEK_LABEL[state]}`
+    const label = t(`history.calendar.${WEEK_LABEL[state]}`, { date: dayLabel(weekStart(first), lang) })
     return (
       <th {...th} scope="row" aria-label={label}>
         <span
@@ -109,12 +114,13 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
             setPickedDay(null)
           }}
           endMonth={now}
+          locale={lang === 'vi' ? vi : undefined}
           weekStartsOn={1}
           showWeekNumber
           components={{
             WeekNumber: WeekFlame,
             WeekNumberHeader: (th) => (
-              <th {...th} aria-label="Streak week">
+              <th {...th} aria-label={t('history.calendar.streakWeek')}>
                 <Flame className="mx-auto size-3.5 text-muted" aria-hidden />
               </th>
             ),
@@ -125,15 +131,16 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
           labels={{
             labelDayButton: (date) => {
               const n = byDay.get(dayKey(date))?.length ?? 0
-              return n ? `${dayLabel(date)}: ${plural(n, 'workout')}` : dayLabel(date)
+              const day = dayLabel(date, lang)
+              return n ? t('history.calendar.dayWorkouts', { date: day, count: n }) : day
             },
           }}
           classNames={CALENDAR_CLASSES}
         />
-        <p className="mt-2 text-center text-sm text-muted">{plural(trainedThisMonth, 'day')} trained this month</p>
+        <p className="mt-2 text-center text-sm text-muted">{t('history.calendar.daysTrained', { count: trainedThisMonth })}</p>
 
         {picked.length > 1 && (
-          <ul className="mt-3 space-y-2 border-t border-line pt-3" aria-label="Workouts that day">
+          <ul className="mt-3 space-y-2 border-t border-line pt-3" aria-label={t('history.calendar.workoutsThatDay')}>
             {picked.map((w) => (
               <li key={w.id}>
                 <button
@@ -142,7 +149,7 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
                   className="flex h-11 w-full items-center justify-between rounded-lg bg-surface-2 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span className="truncate font-medium">{w.name}</span>
-                  <span className="text-sm text-muted tabular-nums">{timeLabel(w.startedAt)}</span>
+                  <span className="text-sm text-muted tabular-nums">{timeLabel(w.startedAt, lang)}</span>
                 </button>
               </li>
             ))}

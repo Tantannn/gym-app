@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n'
 import { newId } from '@/core/newId'
 import { matchesExercise } from '../exercise/exerciseLogic'
 import { workoutVolume } from '../log/progressLogic'
@@ -36,7 +37,7 @@ export type SessionSource = { readonly routine: Routine; readonly day: RoutineDa
 /** Sets are prefilled from the day's per-set targets. */
 export const startSession = (source: SessionSource | null, now = new Date(), newId = defaultId): ActiveSession => ({
   id: newId(),
-  name: source ? `${source.routine.name} · ${source.day.name}` : 'Workout',
+  name: source ? `${source.routine.name} · ${source.day.name}` : t('routines.names.defaultWorkout'),
   routineId: source?.routine.id ?? null,
   dayId: source?.day.id ?? null,
   startedAt: now.toISOString(),
@@ -309,5 +310,5 @@ export const setPositionParts = ({ exercise, set, setIndex }: UpNext): SetPositi
 /** "Set 2/3" or "Warm-up 1/2" */
 export const setPosition = (next: UpNext): string => {
   const { label, n, of } = setPositionParts(next)
-  return `${label} ${n}/${of}`
+  return label === 'Warm-up' ? t('routines.position.warmup', { n, of }) : t('routines.position.set', { n, of })
 }

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { MAX_NOTE_WORDS, clipWords, countWords } from '../types'
 import { NOTE_TONE, type NoteTone } from './noteTone'
 
@@ -13,6 +14,7 @@ type Props = {
  * askConfirm sheet. Used by Edit Workout and the routine day's "Add note".
  */
 export const NoteField = ({ initial, onChange, tone }: Props) => {
+  const { t } = useTranslation()
   const id = useId()
 
   const [text, setText] = useState(initial)
@@ -22,10 +24,10 @@ export const NoteField = ({ initial, onChange, tone }: Props) => {
     <div className="space-y-1">
       <div className="flex items-baseline justify-between px-1">
         <label htmlFor={id} className="text-sm text-muted">
-          Note
+          {t('routines.note.label')}
         </label>
         <span className={`text-xs tabular-nums ${words >= MAX_NOTE_WORDS ? 'text-gold' : 'text-muted'}`}>
-          {words}/{MAX_NOTE_WORDS} words
+          {t('routines.note.words', { n: words, max: MAX_NOTE_WORDS })}
         </span>
       </div>
       <textarea
@@ -37,7 +39,7 @@ export const NoteField = ({ initial, onChange, tone }: Props) => {
           onChange(next)
         }}
         rows={2}
-        placeholder="How it felt, seat height, what to change next time…"
+        placeholder={t('routines.note.placeholder')}
         className={`field-sizing-content min-h-14 w-full resize-none rounded-lg border-l-2 px-3 py-2 text-sm outline-none focus:ring-2 ${NOTE_TONE[tone].box} ${NOTE_TONE[tone].ring}`}
       />
     </div>

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useLanguage, useTranslation } from '@/core/i18n'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { SeriesPoint } from '../progressLogic'
 import type { Bucket } from '../rangeLogic'
@@ -7,17 +8,8 @@ import type { Bucket } from '../rangeLogic'
 const MAX_DOTS = 31
 const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 }
 
-const formatShortDate = (time: number) =>
-  new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-const formatMonth = (time: number) => new Date(time).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
-
-/** Per bar size: axis tick, tooltip prefix and table header. */
-const BAR_LABELS = {
-  day: { tick: formatShortDate, prefix: '', header: 'Day' },
-  week: { tick: formatShortDate, prefix: 'Week of ', header: 'Week of' },
-  month: { tick: formatMonth, prefix: '', header: 'Month' },
-} as const satisfies Record<Bucket, { tick: (t: number) => string; prefix: string; header: string }>
-const LINE_LABELS = { tick: formatShortDate, prefix: '', header: 'Date' }
+const SHORT_DATE = { month: 'short', day: 'numeric' } as const satisfies Intl.DateTimeFormatOptions
+const MONTH = { month: 'short', year: 'numeric' } as const satisfies Intl.DateTimeFormatOptions
 
 type Props = {
   readonly points: readonly SeriesPoint[]
@@ -34,20 +26,16 @@ type TooltipProps = {
   readonly active?: boolean
   readonly payload?: readonly { readonly payload: SeriesPoint }[]
   readonly format: (value: number) => string
-  readonly prefix: string
   /** Not `label`: Recharts injects its own `label` (the x value) into `content` and would overwrite it. */
   readonly formatTime: (time: number) => string
 }
 
-const ChartTooltip = ({ active, payload, format, prefix, formatTime }: TooltipProps) => {
+const ChartTooltip = ({ active, payload, format, formatTime }: TooltipProps) => {
   const p = payload?.[0]?.payload
   if (!active || !p) return null
   return (
     <div className="rounded-lg border border-line bg-surface px-2 py-1 text-sm text-fg shadow">
-      <div className="text-muted">
-        {prefix}
-        {formatTime(p.time)}
-      </div>
+      <div className="text-muted">{formatTime(p.time)}</div>
       <div className="tabular-nums">{format(p.value)}</div>
     </div>
   )
@@ -55,11 +43,14 @@ const ChartTooltip = ({ active, payload, format, prefix, formatTime }: TooltipPr
 
 /** Recharts SVG is aria-hidden; the <details> table is the accessible version of the data. */
 export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props) => {
+  const { t } = useTranslation()
+  const lang = useLanguage()
   const fillId = useId()
 
   const data = [...points]
-  const labels = kind === 'line' ? LINE_LABELS : BAR_LABELS[kind]
-  const tooltip = <ChartTooltip format={format} prefix={labels.prefix} formatTime={labels.tick} />
+  const tick = (time: number) => new Date(time).toLocaleDateString(lang, kind === 'month' ? MONTH : SHORT_DATE)
+  const tooltipTime = kind === 'week' ? (time: number) => t('progress.weekOf', { date: tick(time) }) : tick
+  const tooltip = <ChartTooltip format={format} formatTime={tooltipTime} />
   const axes = (
     <>
       <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -81,7 +72,7 @@ export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props
       type="number"
       scale="time"
       domain={['dataMin', 'dataMax']}
-      tickFormatter={labels.tick}
+      tickFormatter={tick}
       tick={AXIS_TICK}
       stroke="var(--border)"
       minTickGap={24}
@@ -133,7 +124,7 @@ export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props
     return (
       <BarChart data={data} margin={margin}>
         {axes}
-        <XAxis dataKey="time" tickFormatter={labels.tick} tick={AXIS_TICK} stroke="var(--border)" minTickGap={12} />
+        <XAxis dataKey="time" tickFormatter={tick} tick={AXIS_TICK} stroke="var(--border)" minTickGap={12} />
         <Tooltip content={tooltip} cursor={{ fill: 'var(--surface-2)' }} />
         <Bar dataKey="value" fill="var(--accent)" radius={[2, 2, 0, 0]} maxBarSize={28} isAnimationActive={false} />
       </BarChart>
@@ -149,13 +140,13 @@ export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props
         </ResponsiveContainer>
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted">Show data</summary>
+        <summary className="cursor-pointer text-muted">{t('progress.showData')}</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <caption className="sr-only">{title}</caption>
           <thead>
             <tr className="text-muted">
               <th scope="col" className="font-normal">
-                {labels.header}
+                {t(`progress.chartHeader.${kind}`)}
               </th>
               <th scope="col" className="text-right font-normal">
                 {title}
@@ -165,7 +156,7 @@ export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props
           <tbody>
             {points.map((p) => (
               <tr key={p.time}>
-                <td>{labels.tick(p.time)}</td>
+                <td>{tick(p.time)}</td>
                 <td className="text-right">{format(p.value)}</td>
               </tr>
             ))}

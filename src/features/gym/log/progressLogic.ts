@@ -41,17 +41,18 @@ export type ExerciseMetric =
 /** How a metric's value is displayed: kg, a plain count, seconds or metres. */
 export type MetricKind = 'weight' | 'count' | 'time' | 'distance'
 
+/** Display name: `progress.metric.<metric>`. */
 export const METRIC_INFO = {
-  topKg: { label: 'Top set', kind: 'weight' },
-  e1rmKg: { label: 'Est. 1RM', kind: 'weight' },
-  volumeKg: { label: 'Volume', kind: 'weight' },
-  setVolumeKg: { label: 'Best set', kind: 'weight' },
-  maxReps: { label: 'Max reps', kind: 'count' },
-  totalReps: { label: 'Total reps', kind: 'count' },
-  longestSec: { label: 'Longest', kind: 'time' },
-  totalSec: { label: 'Total time', kind: 'time' },
-  distanceM: { label: 'Distance', kind: 'distance' },
-} as const satisfies Record<ExerciseMetric, { label: string; kind: MetricKind }>
+  topKg: { kind: 'weight' },
+  e1rmKg: { kind: 'weight' },
+  volumeKg: { kind: 'weight' },
+  setVolumeKg: { kind: 'weight' },
+  maxReps: { kind: 'count' },
+  totalReps: { kind: 'count' },
+  longestSec: { kind: 'time' },
+  totalSec: { kind: 'time' },
+  distanceM: { kind: 'distance' },
+} as const satisfies Record<ExerciseMetric, { kind: MetricKind }>
 
 export const METRICS_FOR = {
   weightReps: ['topKg', 'e1rmKg', 'volumeKg'],

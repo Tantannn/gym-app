@@ -1,3 +1,4 @@
+import { useTranslation } from '@/core/i18n'
 import { formatTotal, type WeightUnit } from '../../weight/weightLogic'
 
 type Props = {
@@ -12,6 +13,8 @@ const MAX_H = 120
 
 /** One side of the bar, like a gym sees it: shaft with the bar weight, collar, then plates outwards. */
 export const BarbellDiagram = ({ plates, barKg, unit }: Props) => {
+  const { t } = useTranslation()
+
   const heaviest = Math.max(...plates, 1)
   // Plate height (and width a bit) grows with weight, so 25 vs 1.25 reads at a glance.
   const size = (p: number) => ({
@@ -22,7 +25,9 @@ export const BarbellDiagram = ({ plates, barKg, unit }: Props) => {
   return (
     <div
       role="img"
-      aria-label={plates.length ? `Each side: ${plates.join(', ')} ${unit}` : 'Empty bar'}
+      aria-label={
+        plates.length ? t('exerciseCard.plates.eachSide', { plates: plates.join(', '), unit }) : t('exerciseCard.plates.emptyBar')
+      }
       className="flex h-32 items-center justify-center"
     >
       <span className="flex h-7 w-28 items-center justify-center rounded-l bg-muted/70 text-sm font-semibold text-bg tabular-nums">

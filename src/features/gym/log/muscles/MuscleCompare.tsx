@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
-import { GROUP_LABEL, REGION_GROUP, REGION_LABEL } from '../../exercise/bodyRegions'
+import { useTranslation } from '@/core/i18n'
+import { REGION_GROUP } from '../../exercise/bodyRegions'
 import { groupSets, heatLevels, type MuscleShare } from '../../exercise/muscleLogic'
 import type { ExerciseRef, WorkoutSet } from '../../types'
 import { HeatBodyMap, HeatLegend } from '../../exercise/media/BodyMap'
@@ -31,13 +32,14 @@ const setsOf = (shares: readonly MuscleShare[], region: MuscleShare['region']) =
 
 /** Heat body map, radar of sets per group against the period before, and per-group lists that open to muscles. */
 export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props) => {
+  const { t } = useTranslation()
   const shares = useMuscleDistribution(current)
   const before = useMuscleDistribution(previous ?? [])
 
   const groups = groupSets(shares)
   const beforeGroups = previous ? groupSets(before) : null
 
-  if (shares.length === 0) return <p className="py-4 text-center text-muted">No sets in this period.</p>
+  if (shares.length === 0) return <p className="py-4 text-center text-muted">{t('progress.noSetsInPeriod')}</p>
 
   return (
     <div className="space-y-4">
@@ -47,14 +49,14 @@ export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props
       {beforeGroups && (
         <p className="flex items-center justify-center gap-4 text-xs text-muted">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-0.5 w-4 bg-accent" /> This period
+            <span aria-hidden className="h-0.5 w-4 bg-accent" /> {t('progress.thisPeriod')}
           </span>
           <span className="flex items-center gap-1.5">
             <span aria-hidden className="h-0 w-4 border-t-2 border-dashed border-muted" /> {previousLabel}
           </span>
         </p>
       )}
-      <ul aria-label="Sets per muscle group" className="divide-y divide-line overflow-hidden rounded-lg bg-surface-2">
+      <ul aria-label={t('progress.setsPerGroup')} className="divide-y divide-line overflow-hidden rounded-lg bg-surface-2">
         {groups.map((g, i) => {
           const muscles = shares.filter((s) => REGION_GROUP[s.region] === g.group)
           return (
@@ -62,7 +64,7 @@ export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props
               <details className="group">
                 <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-3 hover:bg-line/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="size-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
-                  <span className="flex-1 font-medium">{GROUP_LABEL[g.group]}</span>
+                  <span className="flex-1 font-medium">{t(`progress.group.${g.group}`)}</span>
                   <span className="font-semibold tabular-nums">{setsLabel(g.sets)}</span>
                   {beforeGroups && (
                     <span className="w-9 text-right text-xs font-medium">
@@ -71,12 +73,12 @@ export const MuscleCompare = ({ current, previous, previousLabel, weeks }: Props
                   )}
                 </summary>
                 {muscles.length === 0 ? (
-                  <p className="pb-2 pl-9 text-sm text-muted">Not trained</p>
+                  <p className="pb-2 pl-9 text-sm text-muted">{t('progress.notTrained')}</p>
                 ) : (
                   <ul className="pr-3 pb-2 pl-9">
                     {muscles.map((m) => (
                       <li key={m.region} className="flex items-center gap-2 py-1 text-sm">
-                        <span className="flex-1 text-muted">{REGION_LABEL[m.region]}</span>
+                        <span className="flex-1 text-muted">{t(`picker.region.${m.region}`)}</span>
                         <span className="tabular-nums">{setsLabel(m.sets)}</span>
                         {beforeGroups && (
                           <span className="w-9 text-right text-xs">

@@ -1,6 +1,7 @@
 import { Check, TriangleAlert, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import type { PreviousCell, Track } from '../../log/trackLogic'
 import { isWarmup, type WorkoutSet } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
@@ -32,10 +33,12 @@ type Props = {
 }
 
 export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible, previous, entry, track, unit, asksRir, onChange, onRemove }: Props) => {
+  const { t } = useTranslation()
+
   const [rirAnchor, setRirAnchor] = useState<DOMRect | null>(null)
   const [whyOpen, setWhyOpen] = useState(false)
 
-  const name = `Set ${index + 1}`
+  const name = t('exerciseCard.setRow.name', { n: index + 1 })
   const rated = set.isDone && set.rir !== null
 
   return (
@@ -49,7 +52,7 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
             onKindChange={(kind) => onChange({ kind })}
             onRemove={onRemove}
           />
-          <span className="flex min-w-0 flex-col items-center text-sm text-muted tabular-nums" aria-label={`${name} previous`}>
+          <span className="flex min-w-0 flex-col items-center text-sm text-muted tabular-nums" aria-label={t('exerciseCard.setRow.previous', { name })}>
             <span className="max-w-full truncate">{previous?.main ?? '—'}</span>
             {previous?.sub && <span className="max-w-full truncate text-[10px] leading-none">{previous.sub}</span>}
           </span>
@@ -59,7 +62,11 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
               type="button"
               role="checkbox"
               aria-checked={set.isDone}
-              aria-label={rated ? `${name} done, ${set.rir} reps left` : `${name} done`}
+              aria-label={
+                set.isDone && set.rir !== null
+                  ? t('exerciseCard.setRow.doneRir', { name, count: set.rir })
+                  : t('exerciseCard.setRow.done', { name })
+              }
               onClick={(e) => {
                 const done = !set.isDone
                 onChange({ isDone: done })
@@ -83,27 +90,27 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
               )}
             </button>
           )}
-          {isPr && <PrMedal label={`${name}, personal record`} />}
+          {isPr && <PrMedal label={t('exerciseCard.setRow.pr', { name })} />}
           {!isPr && implausible && (
             <button
               type="button"
               onClick={() => setWhyOpen((o) => !o)}
               aria-expanded={whyOpen}
-              aria-label={`${name}: weight looks too high, check for a typo`}
+              aria-label={t('exerciseCard.setRow.implausible', { name })}
               className="mx-auto flex size-7 items-center justify-center rounded text-gold"
             >
               <TriangleAlert className="size-5" aria-hidden />
             </button>
           )}
           {!isPr && !implausible && (
-            <button type="button" onClick={onRemove} aria-label={`Remove set ${index + 1}`} className={ROW_REMOVE}>
+            <button type="button" onClick={onRemove} aria-label={t('exerciseCard.setRow.remove', { n: index + 1 })} className={ROW_REMOVE}>
               <X className="size-4" aria-hidden />
             </button>
           )}
         </div>
       </SwipeReveal>
       {implausible && whyOpen && (
-        <p className="px-2 pt-1 text-xs text-gold">Far above your last top set for this exercise. Typo?</p>
+        <p className="px-2 pt-1 text-xs text-gold">{t('exerciseCard.setRow.implausibleWhy')}</p>
       )}
       {rirAnchor && (
         <RirPicker anchor={rirAnchor} label={name} rir={set.rir} onPick={(rir) => onChange({ rir })} onClose={() => setRirAnchor(null)} />

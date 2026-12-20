@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useTranslation } from '@/core/i18n'
 
 const REVEAL_PX = 88
 /** Movement before we decide between "swipe" and "scroll". */
@@ -14,6 +15,8 @@ type Props = { readonly onDelete: () => void; readonly children: ReactNode }
  * The row moves via direct style writes, not React state, so dragging doesn't re-render per frame.
  */
 export const SwipeReveal = ({ onDelete, children }: Props) => {
+  const { t } = useTranslation()
+
   const rowRef = useRef<HTMLDivElement>(null)
   const deleteRef = useRef<HTMLButtonElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -82,7 +85,7 @@ export const SwipeReveal = ({ onDelete, children }: Props) => {
         aria-hidden={!open}
         className="invisible absolute inset-y-0 right-0 flex items-center justify-center bg-danger px-6 text-sm font-medium text-white"
       >
-        Delete
+        {t('common.delete')}
       </button>
       <div
         ref={rowRef}

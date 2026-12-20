@@ -1,4 +1,5 @@
 // Pure rules for rest-end alerts and the "forgot to finish" reminder. No Capacitor here.
+import { t } from '@/core/i18n'
 
 export type AlertPrefs = {
   readonly restSound: boolean
@@ -13,7 +14,7 @@ export const DEFAULT_ALERT_PREFS: AlertPrefs = { restSound: true, restVibrate: t
 
 /** "30m", "1h"; 0 = "Off". */
 export const formatReminderDelay = (hours: number): string => {
-  if (hours === 0) return 'Off'
+  if (hours === 0) return t('settings.alert.off')
   return hours < 1 ? `${Math.round(hours * 60)}m` : `${hours}h`
 }
 

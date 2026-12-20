@@ -1,6 +1,7 @@
 import { Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
+import { useTranslation } from '@/core/i18n'
 import { useBackHandler } from '@/core/backButton'
 import { askConfirm } from '@/ui'
 import { updateRoutine } from '../data/gymRepo'
@@ -26,6 +27,7 @@ type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly e
  * Parent renders with key={day.id} so the draft resets per day.
  */
 export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
 
   const [draft, setDraft] = useState<RoutineDay>(day)
@@ -52,10 +54,10 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
     if (
       !dirty ||
       (await askConfirm({
-        title: isNew ? 'Discard new day?' : 'Discard changes?',
-        message: isNew ? "It won't be added to the routine." : 'Your edits to this day are not saved.',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Keep Editing',
+        title: isNew ? t('routines.editor.discardNewTitle') : t('routines.editor.discardChangesTitle'),
+        message: isNew ? t('routines.editor.discardNewMessage') : t('routines.editor.discardChangesMessage'),
+        confirmLabel: t('routines.editor.discard'),
+        cancelLabel: t('routines.editor.keepEditing'),
         tone: 'danger',
       }))
     )
@@ -72,7 +74,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
           <button
             type="button"
             onClick={() => void cancel()}
-            aria-label="Cancel editing"
+            aria-label={t('routines.editor.cancelEditing')}
             className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
           >
             <X className="size-6" aria-hidden />
@@ -80,14 +82,14 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
           <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 focus-within:bg-surface-2 hover:bg-surface-2">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xs text-muted">
-                {isNew ? 'New day' : 'Editing'} · {routine.name}
+                {isNew ? t('routines.editor.newDayOf', { routine: routine.name }) : t('routines.editor.editingOf', { routine: routine.name })}
               </span>
               <input
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                aria-label="Day name"
+                aria-label={t('routines.editor.dayName')}
                 aria-invalid={nameCleared}
-                placeholder="Name this day"
+                placeholder={t('routines.editor.namePlaceholder')}
                 enterKeyHint="done"
                 className={`w-full bg-transparent text-lg font-semibold outline-none ${nameCleared ? 'placeholder:text-danger' : 'placeholder:text-muted'}`}
               />
@@ -100,17 +102,17 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
             disabled={!name || (!isNew && !dirty)}
             className="h-10 shrink-0 rounded-lg bg-accent px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
           >
-            Save
+            {t('common.save')}
           </button>
         </header>
       </div>
 
       {exercises.length === 0 && (
-        <p className="p-4 text-center text-muted">No exercises yet. Add some, then tap Save.</p>
+        <p className="p-4 text-center text-muted">{t('routines.editor.empty')}</p>
       )}
       <SortableList
         items={exercises}
-        label={`${draft.name} exercises`}
+        label={t('routines.editor.exercises', { name: draft.name })}
         onReorder={(activeId, overId) => setExercises(reorderById(exercises, activeId, overId))}
         renderItem={(ex, i, handle) => (
           <DayExerciseCard
@@ -133,7 +135,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
         onClick={() => setPicking({ kind: 'add' })}
         className="flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-surface-2 text-accent"
       >
-        <Plus className="size-4" aria-hidden /> Add exercises
+        <Plus className="size-4" aria-hidden /> {t('picker.addExercises')}
       </button>
 
       {picking?.kind === 'add' && (

@@ -1,18 +1,25 @@
 import { FirebaseError } from 'firebase/app'
+import { t, type Translation } from '@/core/i18n'
 
-const MESSAGES: Record<string, string> = {
-  'auth/invalid-credential': 'Wrong email or password.',
-  'auth/invalid-email': 'That email address is not valid.',
-  'auth/email-already-in-use': 'An account with this email already exists.',
-  'auth/weak-password': 'Password must be at least 6 characters.',
-  'auth/network-request-failed': 'No connection. Check your network and try again.',
-  'auth/operation-not-allowed': 'This sign-in method is disabled. Enable it in Firebase Console → Authentication → Sign-in method.',
-  'auth/too-many-requests':'Too many attempts. Wait a moment and try again.',
-  'auth/credential-already-in-use': 'That Google account already belongs to another Lift Log account.',
-  'auth/provider-already-linked': 'A Google account is already connected.',
-  'auth/account-exists-with-different-credential': 'An account with this email exists. Sign in with your password, then connect Google from the menu.',
-  'auth/popup-blocked': 'The browser blocked the Google window. Allow pop-ups and try again.',
+type AuthErrorKey = keyof Translation['app']['authErrors']
+
+const MESSAGES: Record<string, AuthErrorKey> = {
+  'auth/invalid-credential': 'invalidCredential',
+  'auth/invalid-email': 'invalidEmail',
+  'auth/email-already-in-use': 'emailInUse',
+  'auth/weak-password': 'weakPassword',
+  'auth/network-request-failed': 'network',
+  'auth/operation-not-allowed': 'notAllowed',
+  'auth/too-many-requests': 'tooManyRequests',
+  'auth/credential-already-in-use': 'credentialInUse',
+  'auth/provider-already-linked': 'alreadyLinked',
+  'auth/account-exists-with-different-credential': 'existsWithOther',
+  'auth/popup-blocked': 'popupBlocked',
 }
 
-export const authErrorMessage = (err: unknown): string =>
-  err instanceof FirebaseError ? (MESSAGES[err.code] ?? err.message) : 'Something went wrong.'
+/** Translated when called, so the message follows the current language. */
+export const authErrorMessage = (err: unknown): string => {
+  if (!(err instanceof FirebaseError)) return t('app.authErrors.unknown')
+  const key = MESSAGES[err.code]
+  return key ? t(`app.authErrors.${key}`) : err.message
+}

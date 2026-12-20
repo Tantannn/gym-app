@@ -1,11 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { dismissUndo, runUndo, useUndoRequest } from './undoStore'
 
 const VISIBLE_MS = 5000
 
 /** Mount once at the app shell. Sits just above the rest bar (~72px) and bottom nav (~64px), plus the safe area. */
 export const UndoHost = () => {
+  const { t } = useTranslation()
   const request = useUndoRequest()
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export const UndoHost = () => {
               onClick={runUndo}
               className="h-10 rounded-lg px-3 font-semibold text-accent focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Undo
+              {t('common.undo')}
             </button>
           </motion.div>
         )}

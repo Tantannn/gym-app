@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { MAX_WEIGHT_KG } from '../../types'
 import { displayWeight, hasPerSide, prefsForExercise, storedWeight, type WeightEntry } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -21,6 +22,7 @@ type Props = {
  */
 export const WeightInput = ({ totalKg, exerciseId, entry, label, onChange }: Props) => {
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
+  const { t } = useTranslation()
 
   // While typing, keep the raw text so "20." or "132.5" aren't reformatted mid-keystroke.
   const [draft, setDraft] = useState<string | null>(null)
@@ -45,7 +47,10 @@ export const WeightInput = ({ totalKg, exerciseId, entry, label, onChange }: Pro
         value={draft ?? shown}
         onChange={(e) => handle(e.target.value)}
         onBlur={() => setDraft(null)}
-        aria-label={`${label} (${entry === 'perSide' ? `${prefs.unit} per side` : prefs.unit})`}
+        aria-label={t(entry === 'perSide' ? 'exerciseCard.fields.weightUnitPerSide' : 'exerciseCard.fields.weightUnit', {
+          label,
+          unit: prefs.unit,
+        })}
         placeholder="—"
         className={`${NUM_INPUT} ${captioned ? 'pb-3 leading-none' : ''}`}
       />

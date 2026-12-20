@@ -78,14 +78,14 @@ export const workoutsThisWeek = (workouts: readonly Workout[], now: Date): Worko
   return workouts.filter((w) => weekStart(new Date(w.startedAt)).getTime() === start)
 }
 
-/** Flame levels by streak length: it grows, then turns red, then blue, purple and white-hot. */
+/** Flame levels by streak length: it grows, then turns red, then blue, purple and white-hot. Names: `history.flame.<tier>`. */
 export const FLAME_TIERS = [
-  { tier: 'spark', minWeeks: 0, label: 'Spark' },
-  { tier: 'blaze', minWeeks: 4, label: 'Blaze' },
-  { tier: 'inferno', minWeeks: 12, label: 'Inferno' },
-  { tier: 'blue', minWeeks: 26, label: 'Blue flame' },
-  { tier: 'purple', minWeeks: 52, label: 'Purple flame' },
-  { tier: 'white', minWeeks: 104, label: 'White-hot' },
+  { tier: 'spark', minWeeks: 0 },
+  { tier: 'blaze', minWeeks: 4 },
+  { tier: 'inferno', minWeeks: 12 },
+  { tier: 'blue', minWeeks: 26 },
+  { tier: 'purple', minWeeks: 52 },
+  { tier: 'white', minWeeks: 104 },
 ] as const
 export type FlameTier = (typeof FLAME_TIERS)[number]['tier']
 

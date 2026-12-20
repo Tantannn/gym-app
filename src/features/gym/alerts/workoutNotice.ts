@@ -1,6 +1,7 @@
 // Pure: what the ongoing workout notification says. No Capacitor here.
+import { t } from '@/core/i18n'
 import { formatSetSummary, type Track } from '../log/trackLogic'
-import { setPosition, setPositionParts, type Rest, type UpNext } from '../workout/sessionLogic'
+import { setPositionParts, type Rest, type UpNext } from '../workout/sessionLogic'
 import { REST_STEP_SEC, type WorkoutSet } from '../types'
 import { displayWeight, type WeightEntry, type WeightPrefs } from '../weight/weightLogic'
 
@@ -28,12 +29,19 @@ export type WorkoutNotice = {
   } | null
 }
 
-const COMPLETE_SET: NoticeAction = { id: 'completeSet', label: 'Complete Set' }
-const REST_ACTIONS: readonly NoticeAction[] = [
-  { id: 'skipRest', label: 'Skip' },
+// Built per call so the labels follow the current language.
+const completeSet = (): NoticeAction => ({ id: 'completeSet', label: t('settings.notice.completeSet') })
+const restActions = (): readonly NoticeAction[] => [
+  { id: 'skipRest', label: t('common.skip') },
   { id: 'restLess', label: `-${REST_STEP_SEC}s` },
   { id: 'restMore', label: `+${REST_STEP_SEC}s` },
 ]
+
+/** "Set" or "Warm-up" in the current language. */
+const positionLabel = (next: UpNext) => {
+  const { label, n, of } = setPositionParts(next)
+  return { label: label === 'Warm-up' ? t('common.warmup') : t('common.set'), n, of }
+}
 
 /** "45 kg/side × 5 reps", as typed in the row; null when the set is still empty. */
 export const setTargetLabel = (set: WorkoutSet, track: Track, entry: WeightEntry, prefs: WeightPrefs): string | null => {
@@ -42,16 +50,23 @@ export const setTargetLabel = (set: WorkoutSet, track: Track, entry: WeightEntry
       const weight =
         set.weightKg === null
           ? null
-          : `${displayWeight(set.weightKg, entry, prefs)} ${prefs.unit}${entry === 'perSide' ? '/side' : ''}`
-      const reps = set.reps === null ? null : `${set.reps} reps`
+          : entry === 'perSide'
+            ? t('settings.notice.weightPerSide', { weight: displayWeight(set.weightKg, entry, prefs), unit: prefs.unit })
+            : `${displayWeight(set.weightKg, entry, prefs)} ${prefs.unit}`
+      const reps = set.reps === null ? null : t('settings.notice.reps', { count: set.reps })
       return [weight, reps].filter((p) => p !== null).join(' × ') || null
     }
     case 'reps':
-      return set.reps === null ? null : `${set.reps} reps`
+      return set.reps === null ? null : t('settings.notice.reps', { count: set.reps })
     case 'duration':
     case 'distanceDuration':
       return set.durationSec === null && set.distanceM === null ? null : formatSetSummary(set, track, prefs.unit)
   }
+}
+
+const restBody = (position: ReturnType<typeof positionLabel> | null, target: string | null): string => {
+  if (!position) return t('settings.notice.allSetsDone')
+  return target ? t('settings.notice.restNextTarget', { ...position, target }) : t('settings.notice.restNext', position)
 }
 
 export const workoutNotice = (
@@ -62,20 +77,21 @@ export const workoutNotice = (
   photoPath: string | null,
   vibrateAtRestEnd: boolean,
 ): WorkoutNotice => {
-  const position = next && setPositionParts(next)
+  const position = next && positionLabel(next)
   const restFace = rest && {
     endsAt: rest.endsAt,
     totalSec: rest.totalSec,
-    body: position ? `Next: ${position.label} ${position.n} of ${position.of}${target ? ` (${target})` : ''}` : 'All sets done',
-    actions: REST_ACTIONS,
+    body: restBody(position, target),
+    actions: restActions(),
   }
   if (!next) {
-    return { title: workoutName, body: 'All sets done. Open the app to finish.', actions: [], photoPath: null, vibrateAtRestEnd, rest: restFace }
+    return { title: workoutName, body: t('settings.notice.allDoneOpen'), actions: [], photoPath: null, vibrateAtRestEnd, rest: restFace }
   }
+  const at = positionLabel(next)
   return {
     title: next.exercise.name,
-    body: `${setPosition(next)}${target ? ` - ${target}` : ''}`,
-    actions: [COMPLETE_SET],
+    body: target ? t('settings.notice.positionTarget', { ...at, target }) : t('settings.notice.position', at),
+    actions: [completeSet()],
     photoPath,
     vibrateAtRestEnd,
     rest: restFace,

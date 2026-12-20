@@ -1,3 +1,4 @@
+import { useTranslation } from '@/core/i18n'
 import { displayWeight, formatTotal, prefsForExercise, type WeightEntry } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 
@@ -15,10 +16,13 @@ type Props = {
  */
 export const PerSideTotal = ({ totalKg, entry, exerciseId }: Props) => {
   const prefs = prefsForExercise(useWeightPrefs(), exerciseId)
+  const { t } = useTranslation()
 
   if (totalKg === null) return null
   const text =
-    entry === 'perSide' ? `${formatTotal(totalKg, prefs.unit)} total` : `${displayWeight(totalKg, 'perSide', prefs)}/side`
+    entry === 'perSide'
+      ? t('exerciseCard.fields.total', { weight: formatTotal(totalKg, prefs.unit) })
+      : t('exerciseCard.fields.perSide', { weight: displayWeight(totalKg, 'perSide', prefs) })
   return (
     <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-normal whitespace-nowrap text-muted tabular-nums">
       {text}

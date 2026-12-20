@@ -2,6 +2,7 @@ import confetti from 'canvas-confetti'
 import { Trophy } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useEffectEvent } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { PR_INFO } from '../../log/prLogic'
 import { trackFor } from '../../log/trackLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -37,17 +38,19 @@ type Props = { readonly notice: PrNotice; readonly onDone: () => void }
 
 /** Drops in from the top when a ticked set beats the exercise's best (1RM, reps, time or distance). */
 export const PrToast = ({ notice, onDone }: Props) => {
+  const { t } = useTranslation()
   const { unit } = useWeightPrefs()
   const media = useExerciseMedia(notice)
 
-  const { label, kind } = PR_INFO[trackFor(notice.exerciseId)]
+  const track = trackFor(notice.exerciseId)
+  const { kind } = PR_INFO[track]
 
   const done = useEffectEvent(onDone)
 
   useEffect(() => {
     void burst()
-    const t = setTimeout(done, SHOW_MS)
-    return () => clearTimeout(t)
+    const timer = setTimeout(done, SHOW_MS)
+    return () => clearTimeout(timer)
   }, [notice.key])
 
   return (
@@ -74,7 +77,7 @@ export const PrToast = ({ notice, onDone }: Props) => {
             >
               <Trophy className="size-4 shrink-0 fill-current" aria-hidden />
             </motion.span>
-            {label} – {formatMetric(kind, notice.value, unit)}
+            {t(`progress.pr.${track}`)} – {formatMetric(kind, notice.value, unit)}
           </span>
         </span>
       </div>

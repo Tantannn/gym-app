@@ -1,4 +1,6 @@
 import { Snowflake } from 'lucide-react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from '@/core/i18n'
 import { FREEZE_EVERY_WEEKS, flameTier, nextFlameTier, weekStreak, type StreakStatus, type WeekStreak } from '../calendarLogic'
 import type { Workout } from '../../types'
 import { TIER_LOOK } from './flameLook'
@@ -7,18 +9,19 @@ import { StreakFlame } from './StreakFlame'
 const daysLeftInWeek = (now: Date) => 7 - ((now.getDay() + 6) % 7)
 
 const MESSAGE = {
-  lit: () => 'This week is done. Come back next week to keep it burning!',
-  atRisk: (s, now) => {
-    const left = daysLeftInWeek(now)
-    const days = `${left} day${left === 1 ? '' : 's'} left`
-    if (s.freezes > 0) return `Work out this week, or a freeze covers it. ${days}.`
-    return `Work out this week to keep your ${s.current}-week streak. ${days}.`
+  lit: (t) => t('history.streak.lit'),
+  atRisk: (t, s, now) => {
+    const count = daysLeftInWeek(now)
+    if (s.freezes > 0) return t('history.streak.atRiskFreeze', { count })
+    return t('history.streak.atRisk', { count, weeks: s.current })
   },
-  none: () => 'Work out this week to light a new streak.',
-} as const satisfies Record<StreakStatus, (s: WeekStreak, now: Date) => string>
+  none: (t) => t('history.streak.none'),
+} as const satisfies Record<StreakStatus, (t: TFunction, s: WeekStreak, now: Date) => string>
 
 /** Duolingo-style streak in weeks: flame, count, tier, best. The weeks themselves show in the calendar below. */
 export const StreakHeader = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
+  const { t } = useTranslation()
+
   const now = new Date()
   const streak = weekStreak(workouts, now)
   const tier = flameTier(streak.current)
@@ -33,18 +36,18 @@ export const StreakHeader = ({ workouts }: { readonly workouts: readonly Workout
           <p className={`text-4xl leading-none font-bold tabular-nums ${streak.status === 'none' ? 'text-muted' : look.text}`}>
             {streak.current}
           </p>
-          <p className="mt-1 font-semibold">week streak</p>
-          {streak.current > 0 && <p className={`text-xs font-semibold tracking-wide uppercase ${look.text}`}>{tier.label}</p>}
+          <p className="mt-1 font-semibold">{t('history.streak.weekStreak')}</p>
+          {streak.current > 0 && (
+            <p className={`text-xs font-semibold tracking-wide uppercase ${look.text}`}>{t(`history.flame.${tier.tier}`)}</p>
+          )}
         </div>
         <div className="text-right">
-          <p className="text-xs text-muted">Best</p>
-          <p className="font-semibold tabular-nums">
-            {streak.best} week{streak.best === 1 ? '' : 's'}
-          </p>
+          <p className="text-xs text-muted">{t('history.streak.best')}</p>
+          <p className="font-semibold tabular-nums">{t('history.streak.bestWeeks', { count: streak.best })}</p>
           {streak.current > 0 && (
             <p
               className={`mt-2 inline-flex items-center gap-1 text-sm font-semibold tabular-nums ${streak.freezes > 0 ? 'text-accent' : 'text-muted'}`}
-              aria-label={`${streak.freezes} streak freeze${streak.freezes === 1 ? '' : 's'}: each covers one missed week. One more every ${FREEZE_EVERY_WEEKS} weeks.`}
+              aria-label={t('history.streak.freezesAria', { count: streak.freezes, every: FREEZE_EVERY_WEEKS })}
             >
               <Snowflake className="size-4" aria-hidden />
               {streak.freezes}
@@ -53,8 +56,10 @@ export const StreakHeader = ({ workouts }: { readonly workouts: readonly Workout
         </div>
       </div>
       <p className="mt-3 text-sm text-muted">
-        {MESSAGE[streak.status](streak, now)}
-        {streak.current > 0 && next && ` ${next.label} at ${next.minWeeks} weeks: ${next.minWeeks - streak.current} to go.`}
+        {MESSAGE[streak.status](t, streak, now)}
+        {streak.current > 0 &&
+          next &&
+          ` ${t('history.streak.next', { tier: t(`history.flame.${next.tier}`), weeks: next.minWeeks, left: next.minWeeks - streak.current })}`}
       </p>
     </div>
   )

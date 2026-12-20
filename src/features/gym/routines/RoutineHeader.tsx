@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { InlineTitle } from '@/ui'
 
 type Rename = {
@@ -22,11 +23,12 @@ type Props = {
 /** Folder-style row: caret + name in muted text, "⋯" always visible. */
 export const RoutineHeader = (props: Props) => {
   const { handle, name, collapsed, controlsId, onToggle, onMenu, menuOpen, rename } = props
+  const { t } = useTranslation()
 
   if (rename) {
     return (
       <div className="flex min-h-11 items-center pr-1">
-        <InlineTitle title={name} label="Routine name" onSave={rename.onSave} onDone={rename.onDone} />
+        <InlineTitle title={name} label={t('routines.group.routineName')} onSave={rename.onSave} onDone={rename.onDone} />
       </div>
     )
   }
@@ -51,7 +53,7 @@ export const RoutineHeader = (props: Props) => {
         type="button"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
-        aria-label={`${name} options`}
+        aria-label={t('exerciseCard.menu.options', { name })}
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           onMenu(r.left, r.bottom + 4)

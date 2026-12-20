@@ -1,4 +1,5 @@
 import { askConfirm } from '@/ui'
+import { t } from '@/core/i18n'
 import { alreadyAdded } from '../exerciseLogic'
 import type { ExerciseRef } from '../../types'
 
@@ -12,10 +13,10 @@ export const confirmDuplicatePicks = async <T extends ExerciseRef,>(picks: reado
   if (dupes.length === 0) return picks
   const names = dupes.map((d) => d.name).join(', ')
   const again = await askConfirm({
-    title: 'Already added',
-    message: `${names} ${dupes.length === 1 ? 'is' : 'are'} already in this list. Add again?`,
-    confirmLabel: 'Add Anyway',
-    cancelLabel: dupes.length === picks.length ? 'Cancel' : 'Skip Duplicates',
+    title: t('workout.duplicates.title'),
+    message: t('workout.duplicates.message', { names, count: dupes.length }),
+    confirmLabel: t('workout.duplicates.addAnyway'),
+    cancelLabel: dupes.length === picks.length ? t('common.cancel') : t('workout.duplicates.skipDuplicates'),
   })
   return again ? picks : picks.filter((p) => !dupes.includes(p))
 }

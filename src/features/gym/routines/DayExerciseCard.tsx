@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from '@/core/i18n'
 import { addRoutineSet, patchRoutineSet, removeRoutineSet } from './routineLogic'
 import { trackFor, trackHeaders } from '../log/trackLogic'
 import { MAX_SETS, setLabels, type RoutineExercise } from '../types'
@@ -24,6 +25,7 @@ type Props = {
 const GRID = 'grid grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_2rem] items-center gap-3 sm:gap-4'
 
 export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Props) => {
+  const { t } = useTranslation()
   const prefs = useWeightPrefs()
 
   const entry = entryFor(ex.exerciseId, prefs)
@@ -47,7 +49,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       bar={track === 'weightReps' && isBarbell(ex.exerciseId) ? barProps(ex.exerciseId, prefs) : undefined}
     />
     <div className={`${GRID} ${TABLE_HEAD}`} aria-hidden>
-      <span>Set</span>
+      <span>{t('common.set')}</span>
       <span>{colA}</span>
       <span>{colB}</span>
       <span />
@@ -66,7 +68,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                   entry={entry}
                   unit={prefs.unit}
                   values={{ weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM }}
-                  label={`${ex.name} set ${i + 1} target`}
+                  label={t('routines.editor.setTarget', { name: ex.name, n: i + 1 })}
                   onChange={({ weightKg, ...rest }) =>
                     onChange(patchRoutineSet(ex, i, weightKg === undefined ? rest : { ...rest, kg: weightKg }))
                   }
@@ -74,7 +76,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                 <button
                   type="button"
                   onClick={() => onChange(removeRoutineSet(ex, i))}
-                  aria-label={`Remove set ${i + 1}`}
+                  aria-label={t('exerciseCard.setRow.remove', { n: i + 1 })}
                   className={ROW_REMOVE}
                 >
                   <X className="size-4" aria-hidden />
@@ -91,7 +93,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
       onClick={() => onChange(addRoutineSet(ex))}
       className={ADD_SET_BTN}
     >
-      <Plus className="size-5" aria-hidden /> Add Set
+      <Plus className="size-5" aria-hidden /> {t('workout.card.addSet')}
     </button>
   </section>
   )

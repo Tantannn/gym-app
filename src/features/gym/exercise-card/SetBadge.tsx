@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
+import { useTranslation } from '@/core/i18n'
 import type { SetKind } from '../types'
 import { SET_BADGE, SET_KIND_TEXT } from './styles'
 
@@ -16,10 +17,10 @@ type Props = {
 }
 
 const OPTIONS = [
-  { kind: 'warmup', mark: 'W', name: 'Warm Up Set', hint: "Not counted in volume, sets or PRs" },
-  { kind: 'normal', mark: '1', name: 'Normal Set', hint: 'A regular working set' },
-  { kind: 'failure', mark: 'F', name: 'Failure Set', hint: 'Taken to failure; counts as a working set' },
-  { kind: 'drop', mark: 'D', name: 'Drop Set', hint: 'Lighter right after the last set; counts as a working set' },
+  { kind: 'warmup', mark: 'W', name: 'exerciseCard.setKind.warmupName', hint: 'exerciseCard.setKind.warmupHint' },
+  { kind: 'normal', mark: '1', name: 'exerciseCard.setKind.normalName', hint: 'exerciseCard.setKind.normalHint' },
+  { kind: 'failure', mark: 'F', name: 'exerciseCard.setKind.failureName', hint: 'exerciseCard.setKind.failureHint' },
+  { kind: 'drop', mark: 'D', name: 'exerciseCard.setKind.dropName', hint: 'exerciseCard.setKind.dropHint' },
 ] as const satisfies readonly { kind: SetKind; mark: string; name: string; hint: string }[]
 
 const ROW =
@@ -29,6 +30,7 @@ const ROW =
 export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Props) => {
   const [open, setOpen] = useState(false)
   useBackHandler(() => setOpen(false), open)
+  const { t } = useTranslation()
 
   const pick = (action: () => void) => {
     setOpen(false)
@@ -38,7 +40,10 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
   return (
     <Drawer.Root open={open} onOpenChange={setOpen}>
       <Drawer.Trigger
-        aria-label={`Set ${position} type: ${OPTIONS.find((o) => o.kind === kind)?.name ?? 'Normal Set'}`}
+        aria-label={t('exerciseCard.setKind.typeLabel', {
+          position,
+          name: t(OPTIONS.find((o) => o.kind === kind)?.name ?? 'exerciseCard.setKind.normalName'),
+        })}
         className={`${SET_BADGE} focus-visible:outline-2 focus-visible:outline-accent ${SET_KIND_TEXT[kind]}`}
       >
         {label}
@@ -47,8 +52,8 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
         <Drawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Drawer.Content className="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg rounded-t-3xl bg-surface text-fg outline-none">
           <div className="mx-auto mt-3 mb-4 h-1.5 w-12 rounded-full bg-line" aria-hidden />
-          <Drawer.Title className="border-b border-line pb-4 text-center text-lg font-semibold">Select Set Type</Drawer.Title>
-          <Drawer.Description className="sr-only">Set {position}</Drawer.Description>
+          <Drawer.Title className="border-b border-line pb-4 text-center text-lg font-semibold">{t('exerciseCard.setKind.selectType')}</Drawer.Title>
+          <Drawer.Description className="sr-only">{t('exerciseCard.setKind.position', { position })}</Drawer.Description>
           <ul className="m-4 divide-y divide-line overflow-hidden rounded-2xl bg-bg">
             {OPTIONS.map((o) => (
               <li key={o.kind}>
@@ -60,8 +65,8 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
                 >
                   <span className={`w-6 text-center text-xl font-bold ${SET_KIND_TEXT[o.kind]}`}>{o.mark}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{o.name}</span>
-                    <span className="block truncate text-xs text-muted">{o.hint}</span>
+                    <span className="block font-medium">{t(o.name)}</span>
+                    <span className="block truncate text-xs text-muted">{t(o.hint)}</span>
                   </span>
                   {o.kind === kind && <span className="size-2 rounded-full bg-accent" aria-hidden />}
                 </button>
@@ -70,7 +75,7 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
             <li>
               <button type="button" onClick={() => pick(onRemove)} className={ROW}>
                 <X className="size-6 text-danger" aria-hidden />
-                <span className="font-medium">Remove Set</span>
+                <span className="font-medium">{t('exerciseCard.setKind.removeSet')}</span>
               </button>
             </li>
           </ul>

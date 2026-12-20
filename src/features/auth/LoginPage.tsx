@@ -2,6 +2,7 @@ import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'fire
 import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { auth } from '@/core/firestore/firebase'
+import { useTranslation } from '@/core/i18n'
 import { authErrorMessage } from './authErrors'
 import { signInWithGoogle } from './googleSignIn'
 
@@ -10,6 +11,8 @@ type Mode = 'signIn' | 'signUp'
 const INPUT = 'h-11 w-full rounded-lg border border-line bg-bg px-3 outline-none focus:border-accent'
 
 export const LoginPage = () => {
+  const { t } = useTranslation()
+
   const [mode, setMode] = useState<Mode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -38,7 +41,7 @@ export const LoginPage = () => {
     if (!result.ok && !result.cancelled) setError(result.message)
   }
 
-  const submitLabel = mode === 'signIn' ? 'Sign in' : 'Sign up'
+  const submitLabel = mode === 'signIn' ? t('app.login.signIn') : t('app.login.signUp')
 
   return (
     <main className="pt-safe pb-safe flex min-h-full items-center justify-center p-4">
@@ -46,9 +49,9 @@ export const LoginPage = () => {
         <div className="flex items-center gap-2 text-xl font-semibold">
           <Dumbbell className="text-accent" aria-hidden /> Gym
         </div>
-        <h1 className="text-lg">{mode === 'signIn' ? 'Sign in' : 'Create account'}</h1>
+        <h1 className="text-lg">{mode === 'signIn' ? t('app.login.signIn') : t('app.login.createAccount')}</h1>
         <label className="block space-y-1">
-          <span className="text-sm text-muted">Email</span>
+          <span className="text-sm text-muted">{t('app.login.email')}</span>
           <input
             type="email"
             autoComplete="email"
@@ -59,7 +62,7 @@ export const LoginPage = () => {
           />
         </label>
         <label className="block space-y-1">
-          <span className="text-sm text-muted">Password</span>
+          <span className="text-sm text-muted">{t('app.login.password')}</span>
           <input
             type="password"
             autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
@@ -80,7 +83,7 @@ export const LoginPage = () => {
           disabled={busy}
           className="h-11 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-60"
         >
-          {busy ? 'Please wait…' : submitLabel}
+          {busy ? t('app.login.pleaseWait') : submitLabel}
         </button>
         <button
           type="button"
@@ -88,14 +91,14 @@ export const LoginPage = () => {
           onClick={() => void google()}
           className="h-11 w-full rounded-lg border border-line font-medium hover:bg-surface-2 disabled:opacity-60"
         >
-          Continue with Google
+          {t('app.login.google')}
         </button>
         <button
           type="button"
           onClick={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}
           className="h-11 w-full text-sm text-accent"
         >
-          {mode === 'signIn' ? 'No account? Create one' : 'Have an account? Sign in'}
+          {mode === 'signIn' ? t('app.login.toSignUp') : t('app.login.toSignIn')}
         </button>
       </form>
     </main>

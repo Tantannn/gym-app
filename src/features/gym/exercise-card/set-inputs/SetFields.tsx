@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { parseBoundedNumber } from '../../workout/sessionLogic'
 import {
   displayToMetres,
@@ -44,49 +45,59 @@ const DraftInput = ({
   const [draft, setDraft] = useState<string | null>(null)
 
   return (
+      <input
+        type="text"
+        inputMode={inputMode}
+        value={draft ?? shown}
+        onChange={(e) => {
+          setDraft(e.target.value)
+          onValue(parse(e.target.value))
+        }}
+        onBlur={() => setDraft(null)}
+        aria-label={label}
+        placeholder={placeholder}
+        className={NUM_INPUT}
+      />
+  )
+}
+
+const RepsInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' | 'onChange'>) => {
+  const { t } = useTranslation()
+
+  return (
     <input
-      type="text"
-      inputMode={inputMode}
-      value={draft ?? shown}
-      onChange={(e) => {
-        setDraft(e.target.value)
-        onValue(parse(e.target.value))
-      }}
-      onBlur={() => setDraft(null)}
-      aria-label={label}
-      placeholder={placeholder}
+      type="number"
+      inputMode="numeric"
+      min={0}
+      max={MAX_REPS}
+      value={values.reps ?? ''}
+      onChange={(e) => onChange({ reps: parseBoundedNumber(e.target.value, MAX_REPS, true) })}
+      aria-label={t('exerciseCard.fields.reps', { label })}
+      placeholder="—"
       className={NUM_INPUT}
     />
   )
 }
 
-const RepsInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' | 'onChange'>) => (
-  <input
-    type="number"
-    inputMode="numeric"
-    min={0}
-    max={MAX_REPS}
-    value={values.reps ?? ''}
-    onChange={(e) => onChange({ reps: parseBoundedNumber(e.target.value, MAX_REPS, true) })}
-    aria-label={`${label} reps`}
-    placeholder="—"
-    className={NUM_INPUT}
-  />
-)
+const TimeInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' | 'onChange'>) => {
+  const { t } = useTranslation()
 
-const TimeInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' | 'onChange'>) => (
-  <DraftInput
-    shown={values.durationSec === null ? '' : formatDuration(values.durationSec)}
-    parse={parseDuration}
-    onValue={(durationSec) => onChange({ durationSec })}
-    label={`${label} time (m:ss)`}
-    inputMode="numeric"
-    placeholder="0:00"
-  />
-)
+  return (
+    <DraftInput
+      shown={values.durationSec === null ? '' : formatDuration(values.durationSec)}
+      parse={parseDuration}
+      onValue={(durationSec) => onChange({ durationSec })}
+      label={t('exerciseCard.fields.time', { label })}
+      inputMode="numeric"
+      placeholder="0:00"
+    />
+  )
+}
 
 /** The two value cells of a set row; which fields appear depends on the exercise's track. */
 export const SetFields = ({ track, exerciseId, entry, unit, values, label, onChange }: Props) => {
+  const { t } = useTranslation()
+
   switch (track) {
     case 'weightReps':
       return (
@@ -95,7 +106,7 @@ export const SetFields = ({ track, exerciseId, entry, unit, values, label, onCha
             totalKg={values.weightKg}
             exerciseId={exerciseId}
             entry={entry}
-            label={`${label} weight`}
+            label={t('exerciseCard.fields.weight', { label })}
             onChange={(weightKg) => onChange({ weightKg })}
           />
           <RepsInput values={values} label={label} onChange={onChange} />
@@ -104,7 +115,7 @@ export const SetFields = ({ track, exerciseId, entry, unit, values, label, onCha
     case 'reps':
       return (
         <>
-          <span className="text-center text-xs text-muted">BW</span>
+          <span className="text-center text-xs text-muted">{t('exerciseCard.fields.bodyweight')}</span>
           <RepsInput values={values} label={label} onChange={onChange} />
         </>
       )
@@ -120,12 +131,12 @@ export const SetFields = ({ track, exerciseId, entry, unit, values, label, onCha
         <>
           <DraftInput
             shown={values.distanceM === null ? '' : String(metresToDisplay(values.distanceM, unit))}
-            parse={(t) => {
-              const n = Number(t)
-              return t.trim() === '' || !Number.isFinite(n) ? null : displayToMetres(Math.max(0, n), unit)
+            parse={(text) => {
+              const n = Number(text)
+              return text.trim() === '' || !Number.isFinite(n) ? null : displayToMetres(Math.max(0, n), unit)
             }}
             onValue={(distanceM) => onChange({ distanceM })}
-            label={`${label} distance in ${distanceUnit(unit)}`}
+            label={t('exerciseCard.fields.distance', { label, unit: distanceUnit(unit) })}
             inputMode="decimal"
           />
           <TimeInput values={values} label={label} onChange={onChange} />

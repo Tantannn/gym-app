@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLanguage } from '@/core/i18n'
 import { useCustomExercises } from '../data/useGymData'
 import { resolveExerciseMedia, thumbPath } from '../exercise/exerciseMedia'
 import { trackFor } from '../log/trackLogic'
@@ -42,6 +43,8 @@ export const useWorkoutNotification = (uid: string, session: ActiveSession | nul
   const prefs = useWeightPrefs()
   const customs = useCustomExercises()
   const { restVibrate } = useAlertPrefs()
+  // The notice text is built with t(): re-render (and so rebuild it) when the language changes.
+  useLanguage()
 
   const next = session && upNext(session, focusExerciseId)
   const photo = next && resolveExerciseMedia(next.exercise, customs.data ?? []).photo

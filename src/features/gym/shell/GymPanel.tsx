@@ -1,3 +1,4 @@
+import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
 import { useActiveSession } from '../workout/activeSessionStore'
 import type { SessionSource } from '../workout/sessionLogic'
@@ -39,6 +40,7 @@ export const GymPanel = ({
   onStartDay,
   onFinished,
 }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
   const session = useActiveSession(uid)
   const routines = useRoutines()
@@ -51,7 +53,7 @@ export const GymPanel = ({
     const here = { routineId: routine.id, dayId: day.id }
     // key remounts per day/mode so autoFocus moves focus in again. No Escape in the editor: Cancel checks unsaved edits.
     return location.editing ? (
-      <aside key={`${day.id}-edit`} role="dialog" aria-label={`Edit ${day.name}`} tabIndex={-1} autoFocus className={ASIDE}>
+      <aside key={`${day.id}-edit`} role="dialog" aria-label={t('app.panel.editDay', { name: day.name })} tabIndex={-1} autoFocus className={ASIDE}>
         <DayEditor routine={routine} day={day} isNew={false} onClose={() => onCloseEditor(here)} />
       </aside>
     ) : (
@@ -69,7 +71,7 @@ export const GymPanel = ({
 
   if (!session || !sessionOpen) return null
   return (
-    <aside aria-label="Workout in progress" className={ASIDE}>
+    <aside aria-label={t('app.panel.inProgress')} className={ASIDE}>
       <ActiveSessionView
         session={session}
         history={workouts.data ?? []}

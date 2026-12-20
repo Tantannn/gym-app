@@ -1,3 +1,4 @@
+import { t } from '@/core/i18n'
 import { askConfirm } from '@/ui'
 import { NoteField } from './NoteField'
 
@@ -6,7 +7,7 @@ export const askNote = async (title: string, before: string): Promise<string | n
   let note = before
   const ok = await askConfirm({
     title,
-    confirmLabel: 'Save Note',
+    confirmLabel: t('routines.note.save'),
     content: <NoteField tone="routine" initial={before} onChange={(text) => (note = text)} />,
   })
   const trimmed = note.trim()

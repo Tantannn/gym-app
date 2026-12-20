@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 
 type Props = {
   readonly title: string
@@ -9,7 +10,9 @@ type Props = {
 }
 
 /** Enter/blur save, Escape cancels; an empty title is rejected (Enter) or reverted (blur). */
-export const InlineTitle = ({ title, onSave, onDone, label = 'Task title' }: Props) => {
+export const InlineTitle = ({ title, onSave, onDone, label }: Props) => {
+  const { t } = useTranslation()
+
   const closed = useRef(false)
 
   const [draft, setDraft] = useState(title)
@@ -31,7 +34,7 @@ export const InlineTitle = ({ title, onSave, onDone, label = 'Task title' }: Pro
     <input
       autoFocus
       value={draft}
-      aria-label={label}
+      aria-label={label ?? t('app.ui.title')}
       aria-invalid={invalid}
       onChange={(e) => {
         setDraft(e.target.value)

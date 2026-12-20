@@ -1,3 +1,4 @@
+import { useTranslation } from '@/core/i18n'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
 import { ExerciseNote, type ExerciseNoteData } from './ExerciseNote'
@@ -25,43 +26,47 @@ type Props = {
   readonly note?: ExerciseNoteData
 }
 
-export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar, rir, note }: Props) => (
-  <header className="space-y-3">
-    <div className="flex items-center gap-2">
-      {handle}
-      <h3 className="flex min-w-0 flex-1">
-        <ExerciseInfoButton exercise={{ exerciseId, name }} withName />
-      </h3>
-      <ExerciseMenu name={name} actions={actions} />
-    </div>
-    <div className="flex flex-wrap gap-2">
-      <RestChip name={name} restSec={restSec} onChange={onRestChange} />
-      {perSide && (
-        <div className="flex">
+export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar, rir, note }: Props) => {
+  const { t } = useTranslation()
+
+  return (
+    <header className="space-y-3">
+      <div className="flex items-center gap-2">
+        {handle}
+        <h3 className="flex min-w-0 flex-1">
+          <ExerciseInfoButton exercise={{ exerciseId, name }} withName />
+        </h3>
+        <ExerciseMenu name={name} actions={actions} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <RestChip name={name} restSec={restSec} onChange={onRestChange} />
+        {perSide && (
+          <div className="flex">
+            <button
+              type="button"
+              aria-pressed={perSide.on}
+              onClick={perSide.onToggle}
+              title={t('exerciseCard.perSideHint')}
+              className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''} ${perSide.on && bar ? 'rounded-r-none' : ''}`}
+            >
+              {t('exerciseCard.perSide')}
+            </button>
+            {perSide.on && bar && <BarChip name={name} {...bar} />}
+          </div>
+        )}
+        {rir && (
           <button
             type="button"
-            aria-pressed={perSide.on}
-            onClick={perSide.onToggle}
-            title="Enter one side (one plate side, or one dumbbell); the total is worked out for you"
-            className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''} ${perSide.on && bar ? 'rounded-r-none' : ''}`}
+            aria-pressed={rir.on}
+            onClick={rir.onToggle}
+            title={t('exerciseCard.rirHint')}
+            className={`${CHIP} transition-colors ${rir.on ? 'bg-accent/15 text-accent' : ''}`}
           >
-            Per side
+            {t('exerciseCard.rir')}
           </button>
-          {perSide.on && bar && <BarChip name={name} {...bar} />}
-        </div>
-      )}
-      {rir && (
-        <button
-          type="button"
-          aria-pressed={rir.on}
-          onClick={rir.onToggle}
-          title="Ask how many reps you had left after each set"
-          className={`${CHIP} transition-colors ${rir.on ? 'bg-accent/15 text-accent' : ''}`}
-        >
-          RIR
-        </button>
-      )}
-    </div>
-    {note && <ExerciseNote note={note} />}
-  </header>
-)
+        )}
+      </div>
+      {note && <ExerciseNote note={note} />}
+    </header>
+  )
+}

@@ -1,4 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
+import { useTranslation } from '@/core/i18n'
 import type { RoutineDay } from '../types'
 import type { DragHandle } from '../exercise-card/SortableList'
 import { NoteCard } from '../note/NoteCard'
@@ -18,6 +19,8 @@ type Props = {
  * Buttons can't nest, so the name button stretches an invisible layer (::after) over the card.
  */
 export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Props) => {
+  const { t } = useTranslation()
+
   const summary = day.exercises.map((e) => e.name).join(', ')
   return (
     <article
@@ -44,7 +47,7 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
         <button
           type="button"
           aria-haspopup="menu"
-          aria-label={`More actions for ${day.name}`}
+          aria-label={t('routines.card.moreActions', { name: day.name })}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
             onMenu(r.right, r.bottom)
@@ -54,7 +57,7 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
           <MoreHorizontal className="size-5" aria-hidden />
         </button>
       </div>
-      <p className="mt-1 line-clamp-2 text-muted">{summary || 'No exercises yet'}</p>
+      <p className="mt-1 line-clamp-2 text-muted">{summary || t('routines.card.noExercises')}</p>
       {day.note?.trim() && (
         <div className="mt-2">
           <NoteCard note={day.note.trim()} tone="routine" clamp />
@@ -63,10 +66,10 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
       <button
         type="button"
         onClick={onStart}
-        aria-label={`Start ${day.name}`}
+        aria-label={t('routines.card.startAria', { name: day.name })}
         className="relative z-10 mt-3 h-12 w-full rounded-xl bg-accent font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        Start Workout
+        {t('routines.card.start')}
       </button>
     </article>
   )

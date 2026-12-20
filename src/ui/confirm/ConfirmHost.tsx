@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
+import { useTranslation } from '@/core/i18n'
 import { settleConfirm, useConfirmRequest, type ConfirmOptions } from './confirmStore'
 
 const BTN = 'h-12 w-full rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 /** Mount once at the app shell. Renders askConfirm() requests as a bottom sheet (swipe/tap outside = cancel). */
 export const ConfirmHost = () => {
+  const { t } = useTranslation()
   const request = useConfirmRequest()
   useBackHandler(() => settleConfirm(false), request !== null)
 
@@ -35,7 +37,7 @@ export const ConfirmHost = () => {
               {shown?.confirmLabel}
             </button>
             <button type="button" onClick={() => settleConfirm(false)} className={`${BTN} bg-surface-2`}>
-              {shown?.cancelLabel ?? 'Cancel'}
+              {shown?.cancelLabel ?? t('common.cancel')}
             </button>
           </div>
         </Drawer.Content>

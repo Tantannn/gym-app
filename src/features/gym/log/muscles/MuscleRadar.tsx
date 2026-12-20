@@ -1,5 +1,6 @@
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts'
-import { GROUP_LABEL, type MuscleGroup } from '../../exercise/bodyRegions'
+import { useTranslation } from '@/core/i18n'
+import type { MuscleGroup } from '../../exercise/bodyRegions'
 import type { GroupSets } from '../../exercise/muscleLogic'
 
 type Props = {
@@ -12,8 +13,10 @@ const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 }
 
 /** Spider chart of sets per muscle group; the previous period as a dashed outline behind. */
 export const MuscleRadar = ({ current, previous }: Props) => {
+  const { t } = useTranslation()
+
   const before = new Map<MuscleGroup, number>(previous?.map((g) => [g.group, g.sets]))
-  const data = current.map((g) => ({ group: GROUP_LABEL[g.group], current: g.sets, previous: before.get(g.group) ?? 0 }))
+  const data = current.map((g) => ({ group: t(`progress.group.${g.group}`), current: g.sets, previous: before.get(g.group) ?? 0 }))
 
   return (
     // Decorative: the group list next to it carries the same numbers for screen readers.

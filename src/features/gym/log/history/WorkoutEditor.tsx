@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
+import { useTranslation } from '@/core/i18n'
 import { askConfirm, dismissUndo, showUndo } from '@/ui'
 import { deleteWorkout, saveWorkout } from '../../data/gymRepo'
 import { prSetFor } from '../prLogic'
@@ -38,6 +39,7 @@ type Props = {
 
 /** Same set table as a live workout, on a local draft; nothing is written until Save. */
 export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
+  const { t } = useTranslation()
   const uid = useUid()
 
   const [draft, setDraft] = useState(workout)
@@ -54,9 +56,9 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
       return
     }
     const ok = await askConfirm({
-      title: 'Nothing left to save',
-      message: 'Every set is empty. Delete this workout from history?',
-      confirmLabel: 'Delete Workout',
+      title: t('history.editor.nothingLeftTitle'),
+      message: t('history.editor.nothingLeftMessage'),
+      confirmLabel: t('history.deleteWorkout'),
       tone: 'danger',
     })
     if (!ok) return
@@ -65,8 +67,8 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
   }
 
   const cancel = async () => {
-    if (draft !== workout && !(await askConfirm({ title: 'Discard changes?', confirmLabel: 'Discard Changes', tone: 'danger' })))
-      return
+    const confirm = { title: t('history.editor.discardTitle'), confirmLabel: t('history.editor.discardConfirm'), tone: 'danger' } as const
+    if (draft !== workout && !(await askConfirm(confirm))) return
     onDone()
   }
 
@@ -79,11 +81,11 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg px-2 py-2">
         <button type="button" onClick={() => void cancel()} className="h-10 rounded-lg px-3 text-muted hover:bg-surface-2">
-          Cancel
+          {t('common.cancel')}
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-center text-lg font-semibold">Edit Workout</h2>
+        <h2 className="min-w-0 flex-1 truncate text-center text-lg font-semibold">{t('history.editor.title')}</h2>
         <button type="button" onClick={() => void save()} className="h-10 rounded-lg bg-accent px-4 font-semibold text-white">
-          Save
+          {t('common.save')}
         </button>
       </header>
 
@@ -91,14 +93,14 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
         <input
           value={draft.name}
           onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-          aria-label="Workout name"
+          aria-label={t('workout.name')}
           className="h-12 w-full rounded-xl bg-surface px-4 text-lg font-semibold outline-none focus:ring-2 focus:ring-accent"
         />
         <DurationField durationSec={draft.durationSec} onChange={(sec) => setDraft((d) => withDuration(d, sec))} />
         <NoteField tone="workout" initial={workout.note ?? ''} onChange={(note) => setDraft((d) => ({ ...d, note }))} />
         <SortableList
           items={draft.exercises}
-          label="Workout exercises"
+          label={t('workout.exercisesList')}
           onReorder={(activeId, overId) => setDraft(reorderSessionExercises(draft, activeId, overId))}
           renderItem={(ex, i, handle) => (
             <ExerciseCard
@@ -121,7 +123,7 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
                 const index = ex.sets.findIndex((s) => s.id === setId)
                 const removed = ex.sets[index]
                 setDraft(removeSet(draft, ex.id, setId))
-                if (removed) showUndo(`Set ${index + 1} deleted`, () => setDraft((d) => insertSet(d, ex.id, index, removed)))
+                if (removed) showUndo(t('workout.setDeleted', { n: index + 1 }), () => setDraft((d) => insertSet(d, ex.id, index, removed)))
               }}
             />
           )}
@@ -131,9 +133,9 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
           onClick={() => setPicking({ kind: 'add' })}
           className="flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-accent font-semibold text-white"
         >
-          <Plus className="size-5" aria-hidden /> Add Exercise
+          <Plus className="size-5" aria-hidden /> {t('workout.addExercise')}
         </button>
-        <p className="text-center text-sm text-muted">Empty sets are removed when you save.</p>
+        <p className="text-center text-sm text-muted">{t('history.editor.emptyHint')}</p>
       </div>
 
       {picking?.kind === 'add' && (

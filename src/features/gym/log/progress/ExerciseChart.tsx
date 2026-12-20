@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from '@/core/i18n'
 import { exerciseSeries, METRIC_INFO, METRICS_FOR, type ExerciseMetric } from '../progressLogic'
 import { rangeStartMs, type TimeRange } from '../rangeLogic'
 import { trackFor } from '../trackLogic'
@@ -13,6 +14,7 @@ type Props = { readonly workouts: readonly Workout[]; readonly exercise: Exercis
 
 /** Metric pills + per-session line chart for one exercise. Used by Profile and the exercise page. */
 export const ExerciseChart = ({ workouts, exercise }: Props) => {
+  const { t } = useTranslation()
   const { unit } = useWeightPrefs()
 
   const [picked, setPicked] = useState<ExerciseMetric | null>(null)
@@ -22,7 +24,8 @@ export const ExerciseChart = ({ workouts, exercise }: Props) => {
   const metrics: readonly [ExerciseMetric, ...ExerciseMetric[]] = METRICS_FOR[trackFor(exercise.exerciseId)]
   // A metric picked for another exercise type falls back to this type's first metric.
   const metric = picked && metrics.includes(picked) ? picked : metrics[0]
-  const { label, kind } = METRIC_INFO[metric]
+  const { kind } = METRIC_INFO[metric]
+  const label = t(`progress.metric.${metric}`)
   const from = rangeStartMs(new Date(), range)
   const points = exerciseSeries(workouts, exercise, metric).filter((p) => p.time >= from)
   const format = (v: number) => formatMetric(kind, v, unit)
@@ -34,20 +37,29 @@ export const ExerciseChart = ({ workouts, exercise }: Props) => {
       <RangeToggle value={range} onChange={setRange} />
       {first && last ? (
         <>
-          <TrendChart points={points} kind="line" format={format} title={`${exercise.name} ${label}`} />
+          <TrendChart points={points} kind="line" format={format} title={t('progress.chartTitle', { name: exercise.name, metric: label })} />
           <p className="text-sm text-muted">
-            {points.length} sessions · {label} {format(first.value)} → {format(last.value)} · best{' '}
-            {format(Math.max(...points.map((p) => p.value)))}
+            {t('progress.sessionsSummary', {
+              n: points.length,
+              metric: label,
+              first: format(first.value),
+              last: format(last.value),
+              best: format(Math.max(...points.map((p) => p.value))),
+            })}
           </p>
         </>
       ) : (
         <p className="text-sm text-muted">
-          No {label.toLowerCase()} logged for {exercise.name} {range === 'all' ? 'yet' : 'in this range'}.
+          {t(range === 'all' ? 'progress.noDataYet' : 'progress.noDataInRange', {
+            metric: label,
+            metricLower: label.toLowerCase(),
+            name: exercise.name,
+          })}
         </p>
       )}
       <MetricToggle
-        label="Exercise metric"
-        options={metrics.map((m) => ({ value: m, label: METRIC_INFO[m].label }))}
+        label={t('progress.exerciseMetric')}
+        options={metrics.map((m) => ({ value: m, label: t(`progress.metric.${m}`) }))}
         value={metric}
         onChange={setPicked}
       />

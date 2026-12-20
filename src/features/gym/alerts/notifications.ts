@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
+import { t } from '@/core/i18n'
 import { REMINDER_CHANNEL, REST_CHANNEL, RETIRED_CHANNEL_IDS, type AlertPrefs } from './alertLogic'
 
 // Android system notifications: they fire with the screen off or the app closed.
@@ -80,8 +81,8 @@ export const scheduleRestEnd = (rest: RestAlert, prefs: Pick<AlertPrefs, 'restSo
     if (!prefs.restSound || rest.endsAt <= Date.now()) return
     await scheduleOne({
       id: IDS.rest,
-      title: 'Rest time is over!',
-      body: rest.upNext ? `Next: ${rest.upNext}` : `Rested after ${rest.exerciseName}`,
+      title: t('settings.alarm.restTitle'),
+      body: rest.upNext ? t('settings.alarm.restNext', { next: rest.upNext }) : t('settings.alarm.restAfter', { name: rest.exerciseName }),
       channelId: REST_CHANNEL.id,
       schedule: { at: new Date(rest.endsAt), allowWhileIdle: true },
       autoCancel: true,
@@ -105,8 +106,11 @@ export const scheduleFinishReminder = (at: number | null, workoutName = '', idle
     if (at === null) return
     await scheduleOne({
       id: IDS.finishReminder,
-      title: 'Forgot to finish your workout?',
-      body: `${workoutName || 'Your workout'} is still running with no changes for ${idleLabel || 'a while'}. Tap to finish it so the time is right.`,
+      title: t('settings.alarm.finishTitle'),
+      body: t('settings.alarm.finishBody', {
+        name: workoutName || t('settings.alarm.yourWorkout'),
+        idle: idleLabel || t('settings.alarm.aWhile'),
+      }),
       channelId: REMINDER_CHANNEL.id,
       schedule: { at: new Date(at), allowWhileIdle: true },
       autoCancel: true,

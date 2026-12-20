@@ -1,8 +1,9 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { useBackHandler } from '@/core/backButton'
+import { useTranslation } from '@/core/i18n'
 import { EQUIPMENT, EXERCISE_LIBRARY, MUSCLES, type Equipment, type Muscle } from '../exerciseLibrary'
-import { EQUIPMENT_LABEL, MUSCLE_LABEL, filterExercises } from '../exerciseLogic'
+import { filterExercises } from '../exerciseLogic'
 import type { ExercisePick } from '../../routines/routineLogic'
 import { useCustomExercises } from '../../data/useGymData'
 import { applyPerSideToNew } from '../../weight/weightPrefs'
@@ -21,6 +22,7 @@ export const ExercisePicker = (props: Props) => {
   const { onClose } = props
   
   const custom = useCustomExercises()
+  const { t } = useTranslation()
   useBackHandler(onClose)
   
   const [queryText, setQueryText] = useState('')
@@ -31,7 +33,7 @@ export const ExercisePicker = (props: Props) => {
   const all = [...EXERCISE_LIBRARY, ...(custom.data ?? [])]
   const results = filterExercises(all, { query: queryText, muscle, equipment })
   const isPicked = (id: string) => picked.some((p) => p.exerciseId === id)
-  const title = props.mode === 'add' ? 'Add exercises' : `Replace ${props.replacing}`
+  const title = props.mode === 'add' ? t('picker.addExercises') : t('picker.replaceTitle', { name: props.replacing })
   const toggle = (pick: ExercisePick) =>
     setPicked((prev) =>
       prev.some((p) => p.exerciseId === pick.exerciseId)
@@ -65,7 +67,7 @@ export const ExercisePicker = (props: Props) => {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('common.close')}
           className="flex size-11 items-center justify-center text-muted"
         >
           <X className="size-5" aria-hidden />
@@ -76,42 +78,42 @@ export const ExercisePicker = (props: Props) => {
           type="search"
           value={queryText}
           onChange={(e) => setQueryText(e.target.value)}
-          placeholder="Search exercises"
-          aria-label="Search exercises"
+          placeholder={t('picker.searchExercises')}
+          aria-label={t('picker.searchExercises')}
           className="h-11 w-full rounded-lg bg-surface-2 px-3 outline-none focus:ring-2 focus:ring-accent"
         />
         <div className="flex gap-2">
           <select
-            aria-label="Filter by muscle"
+            aria-label={t('picker.filterByMuscle')}
             value={muscle ?? ''}
             onChange={(e) => setMuscle(MUSCLES.find((m) => m === e.target.value) ?? null)}
             className={SELECT}
           >
-            <option value="">All muscles</option>
+            <option value="">{t('picker.allMuscles')}</option>
             {MUSCLES.map((m) => (
               <option key={m} value={m}>
-                {MUSCLE_LABEL[m]}
+                {t(`picker.muscle.${m}`)}
               </option>
             ))}
           </select>
           <select
-            aria-label="Filter by equipment"
+            aria-label={t('picker.filterByEquipment')}
             value={equipment ?? ''}
             onChange={(e) => setEquipment(EQUIPMENT.find((q) => q === e.target.value) ?? null)}
             className={SELECT}
           >
-            <option value="">All equipment</option>
+            <option value="">{t('picker.allEquipment')}</option>
             {EQUIPMENT.map((q) => (
               <option key={q} value={q}>
-                {EQUIPMENT_LABEL[q]}
+                {t(`picker.equipment.${q}`)}
               </option>
             ))}
           </select>
         </div>
       </div>
 
-      <ul className="flex-1 overflow-y-auto px-2" aria-label="Exercises">
-        {results.length === 0 && <li className="p-4 text-center text-muted">No matching exercises.</li>}
+      <ul className="flex-1 overflow-y-auto px-2" aria-label={t('picker.exercises')}>
+        {results.length === 0 && <li className="p-4 text-center text-muted">{t('picker.noMatches')}</li>}
         {results.map((e) => {
           const on = isPicked(e.id)
           return (
@@ -127,7 +129,7 @@ export const ExercisePicker = (props: Props) => {
                 <span className="flex-1">
                   <span className="block">{e.name}</span>
                   <span className="block text-xs text-muted">
-                    {MUSCLE_LABEL[e.muscle]} · {EQUIPMENT_LABEL[e.equipment]}
+                    {t(`picker.muscle.${e.muscle}`)} · {t(`picker.equipment.${e.equipment}`)}
                   </span>
                 </span>
                 <span
@@ -154,7 +156,7 @@ export const ExercisePicker = (props: Props) => {
             onClick={confirmAdd}
             className="h-12 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-50"
           >
-            Add {picked.length > 0 ? `${picked.length} ` : ''}exercise{picked.length === 1 ? '' : 's'}
+            {picked.length > 0 ? t('picker.addCount', { count: picked.length }) : t('picker.addExercises')}
           </button>
         )}
       </footer>

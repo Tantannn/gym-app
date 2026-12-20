@@ -1,4 +1,4 @@
-import { REGION_LABEL } from '../bodyRegions'
+import { useTranslation } from '@/core/i18n'
 import type { ExerciseRef, WorkoutSet } from '../../types'
 import { BodyMap } from './BodyMap'
 import { useCombinedMedia, useMuscleDistribution } from './useWorkoutMuscles'
@@ -11,6 +11,7 @@ type Props = { readonly exercises: readonly (ExerciseRef & { readonly sets: read
 export const MuscleSplit = ({ exercises }: Props) => {
   const media = useCombinedMedia(exercises)
   const split = useMuscleDistribution(exercises)
+  const { t } = useTranslation()
 
   if (split.length === 0) return null
 
@@ -20,7 +21,7 @@ export const MuscleSplit = ({ exercises }: Props) => {
       <ul className="space-y-2.5">
         {split.map((m) => (
           <li key={m.region} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-3">
-            <span className="truncate text-sm">{REGION_LABEL[m.region]}</span>
+            <span className="truncate text-sm">{t(`picker.region.${m.region}`)}</span>
             <span className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden>
               {/* Bar length is data; the label next to it carries the number for screen readers. */}
               <span className="block h-full rounded-full bg-accent" style={{ width: percent(m.share) }} />

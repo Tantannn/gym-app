@@ -36,13 +36,13 @@ describe('personalRecords', () => {
       workout('1', '2026-11-30T10:00:00Z', [set(100, 1), set(60, 10)]),
       workout('2', '2026-12-02T10:00:00Z', [set(90, 5)]),
     ]
-    const byLabel = Object.fromEntries(personalRecords(ws, bench, 'weightReps').map((r) => [r.label, r]))
-    expect(byLabel['Heaviest weight']?.value).toBe(100)
-    expect(byLabel['Best est. 1RM']?.value).toBe(105) // 90 × (1 + 5/30)
-    expect(byLabel['Best est. 1RM']?.time).toBe(Date.parse('2026-12-02T10:00:00Z'))
-    expect(byLabel['Best set volume']?.value).toBe(600)
-    expect(byLabel['Best session volume']?.value).toBe(700)
-    expect(byLabel['Most reps']?.value).toBe(10)
+    const byName = Object.fromEntries(personalRecords(ws, bench, 'weightReps').map((r) => [r.name, r]))
+    expect(byName.heaviestWeight?.value).toBe(100)
+    expect(byName.bestE1rm?.value).toBe(105) // 90 × (1 + 5/30)
+    expect(byName.bestE1rm?.time).toBe(Date.parse('2026-12-02T10:00:00Z'))
+    expect(byName.bestSetVolume?.value).toBe(600)
+    expect(byName.bestSessionVolume?.value).toBe(700)
+    expect(byName.mostReps?.value).toBe(10)
   })
 
   it('is empty without history', () => {
