@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { assertNever } from '@/core/assertNever'
+import { UpdateBanner } from '@/core/update/UpdateBanner'
 import { useUid } from '@/features/auth'
 import { useFinishReminder } from '../alerts/useFinishReminder'
 import { useWorkoutNotification } from '../alerts/useWorkoutNotification'
@@ -77,6 +78,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
   return (
     <MotionConfig reducedMotion="user">
       <section className="pt-safe flex min-w-0 flex-1 flex-col">
+        <UpdateBanner />
         <div className="relative flex-1 overflow-y-auto px-4">
           <div className={minimized ? 'pb-28' : 'pb-8'}>
             <AnimatePresence mode="wait" initial={false}>

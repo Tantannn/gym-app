@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { displayWeight, entryFor, formatTotal, storedWeight, type WeightPrefs } from '../weightLogic'
+import { displayWeight, entryFor, formatTotal, hasPerSide, prefsForExercise, storedWeight, type WeightPrefs } from '../weightLogic'
 
 const kg: WeightPrefs = { unit: 'kg', barKg: 20, perSide: {}, perSideForNew: false,
   barKgByExercise: {}, platesOff: { kg: [], lb: [] } }
@@ -36,5 +36,21 @@ describe('entryFor', () => {
     expect(entryFor('bench-press-dumbbell', kg)).toBe('total')
     expect(entryFor('bench-press-barbell', { ...kg, perSide: { 'bench-press-barbell': false } })).toBe('total')
     expect(entryFor(undefined, kg)).toBe('total')
+  })
+})
+
+describe('smith machine', () => {
+  const SMITH = 'overhead-press-smith-machine'
+
+  it('can be entered per side, defaulting to total', () => {
+    expect(hasPerSide(SMITH)).toBe(true)
+    expect(entryFor(SMITH, kg)).toBe('total')
+    expect(entryFor(SMITH, { ...kg, perSide: { [SMITH]: true } })).toBe('perSide')
+  })
+
+  it('has no bar weight unless the user sets one', () => {
+    expect(prefsForExercise(kg, SMITH).barKg).toBe(0)
+    expect(storedWeight(5, 'perSide', prefsForExercise(kg, SMITH))).toBe(10)
+    expect(prefsForExercise({ ...kg, barKgByExercise: { [SMITH]: 7 } }, SMITH).barKg).toBe(7)
   })
 })

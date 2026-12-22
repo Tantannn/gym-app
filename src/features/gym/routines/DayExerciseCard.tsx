@@ -4,7 +4,7 @@ import { useTranslation } from '@/core/i18n'
 import { addRoutineSet, patchRoutineSet, removeRoutineSet } from './routineLogic'
 import { trackFor, trackHeaders } from '../log/trackLogic'
 import { MAX_SETS, setLabels, type RoutineExercise } from '../types'
-import { entryFor, hasPerSide, isBarbell } from '../weight/weightLogic'
+import { entryFor, hasBar, hasPerSide } from '../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../weight/weightPrefs'
 import { barProps } from '../exercise-card/header/barProps'
 import { SetFields } from '../exercise-card/set-inputs/SetFields'
@@ -46,7 +46,7 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
           ? { on: entry === 'perSide', onToggle: () => togglePerSide(ex.exerciseId, entry === 'perSide') }
           : undefined
       }
-      bar={track === 'weightReps' && isBarbell(ex.exerciseId) ? barProps(ex.exerciseId, prefs) : undefined}
+      bar={track === 'weightReps' && hasBar(ex.exerciseId) ? barProps(ex.exerciseId, prefs) : undefined}
     />
     <div className={`${GRID} ${TABLE_HEAD}`} aria-hidden>
       <span>{t('common.set')}</span>

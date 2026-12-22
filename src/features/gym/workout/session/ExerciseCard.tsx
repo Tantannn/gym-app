@@ -8,7 +8,7 @@ import { isImplausibleJump } from '../plausibilityLogic'
 import { previousSet } from '../sessionLogic'
 import { labelSets, type WorkoutExercise, type WorkoutSet } from '../../types'
 import { formatPrevious, trackFor, trackHeaders } from '../../log/trackLogic'
-import { entryFor, hasPerSide, isBarbell, prefsForExercise } from '../../weight/weightLogic'
+import { entryFor, hasBar, hasPerSide, prefsForExercise } from '../../weight/weightLogic'
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
 import { barProps } from '../../exercise-card/header/barProps'
 import { ExerciseHeader } from '../../exercise-card/header/ExerciseHeader'
@@ -62,7 +62,7 @@ export const ExerciseCard = ({
   const id = exercise.exerciseId
   const track = trackFor(id)
   const [colA, colB] = trackHeaders(track, entry, prefs.unit)
-  const barbell = track === 'weightReps' && isBarbell(id)
+  const barbell = track === 'weightReps' && hasBar(id)
   const sided = track === 'weightReps' && hasPerSide(id)
   const exPrefs = prefsForExercise(prefs, id)
   const rirCapable = onBumpWeights !== undefined && id !== undefined && (track === 'weightReps' || track === 'reps')

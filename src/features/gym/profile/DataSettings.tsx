@@ -1,6 +1,7 @@
 import { APP_VERSION_LABEL } from '@/core/appVersion'
 import { forgetSyncMarkers } from '@/core/firestore/deltaSync'
 import { useTranslation } from '@/core/i18n'
+import { UpdateRow } from '@/core/update/UpdateRow'
 import { askConfirm } from '@/ui'
 
 /** Escape hatch for delta sync: re-download everything once, e.g. if something deleted elsewhere still shows. */
@@ -20,6 +21,7 @@ export const DataSettings = () => {
 
   return (
     <div className="space-y-2 text-sm">
+      <UpdateRow />
       <p className="text-muted">
         {t('settings.dataSync.hint')}
       </p>

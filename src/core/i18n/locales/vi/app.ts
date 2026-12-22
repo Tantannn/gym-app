@@ -9,6 +9,11 @@ export const app: Translation['app'] = {
   connecting: 'Đang kết nối…',
   connectGoogle: 'Kết nối tài khoản Google (ảnh đại diện)',
   signOut: 'Đăng xuất',
+  update: {
+    message: 'Đã có phiên bản {{version}}.',
+    download: 'Tải về',
+    dismiss: 'Không hiện lại',
+  },
   login: {
     signIn: 'Đăng nhập',
     signUp: 'Đăng ký',

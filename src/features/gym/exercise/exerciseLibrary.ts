@@ -58,6 +58,7 @@ export const EXERCISE_LIBRARY = [
   { id: 't-bar-row-barbell', name: 'T-Bar Row (Barbell)', muscle: 'back', equipment: 'barbell' },
   { id: 'row-dumbbell', name: 'Row (Dumbbell)', muscle: 'back', equipment: 'dumbbell' },
   { id: 'seated-cable-row-cable', name: 'Seated Cable Row (Cable)', muscle: 'back', equipment: 'cable' },
+  { id: 'seated-cable-row-wide-grip-cable', name: 'Seated Cable Row - Wide Grip (Cable)', muscle: 'back', equipment: 'cable' },
   { id: 'lat-pulldown-cable', name: 'Lat Pulldown (Cable)', muscle: 'back', equipment: 'cable' },
   { id: 'close-grip-lat-pulldown-cable', name: 'Close Grip Lat Pulldown (Cable)', muscle: 'back', equipment: 'cable' },
   { id: 'straight-arm-pulldown-cable', name: 'Straight Arm Pulldown (Cable)', muscle: 'back', equipment: 'cable' },

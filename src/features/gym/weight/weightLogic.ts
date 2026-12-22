@@ -30,13 +30,19 @@ const equipmentOf = (exerciseId: string | undefined) =>
 
 export const isBarbell = (exerciseId: string | undefined): boolean => equipmentOf(exerciseId) === 'barbell'
 
+/** Smith machine lifts: plates load on each side of a bar the rails counterbalance. */
+export const isSmith = (exerciseId: string | undefined): boolean => exerciseId?.includes('smith') === true
+
+/** Exercises where the user can pick the bar weight: barbells and Smith machines. */
+export const hasBar = (exerciseId: string | undefined): boolean => isBarbell(exerciseId) || isSmith(exerciseId)
+
 /**
- * Who can enter weight per side: barbells (plates on one side, total = 2 x side + bar) and dumbbells
- * (one dumbbell, total = 2 x it; no bar). Everything else is always the total.
+ * Who can enter weight per side: barbells and Smith machines (plates on one side, total = 2 x side + bar)
+ * and dumbbells (one dumbbell, total = 2 x it; no bar). Everything else is always the total.
  */
 export const hasPerSide = (exerciseId: string | undefined): boolean => {
   const eq = equipmentOf(exerciseId)
-  return eq === 'barbell' || eq === 'dumbbell'
+  return eq === 'barbell' || eq === 'dumbbell' || isSmith(exerciseId)
 }
 
 /**
@@ -68,7 +74,9 @@ export const prefsForExercise = (prefs: WeightPrefs, exerciseId: string | undefi
   // A dumbbell pair has no bar: per side is simply half the total.
   if (equipmentOf(exerciseId) === 'dumbbell') return { ...prefs, barKg: 0 }
   const own = exerciseId === undefined ? undefined : prefs.barKgByExercise[exerciseId]
-  return own === undefined ? prefs : { ...prefs, barKg: own }
+  if (own !== undefined) return { ...prefs, barKg: own }
+  // The Smith bar is counterbalanced: no bar weight unless the user sets one.
+  return isSmith(exerciseId) ? { ...prefs, barKg: 0 } : prefs
 }
 
 /** Stored total kg -> the number shown in the field (plates on one side when per-side). */

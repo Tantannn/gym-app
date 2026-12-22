@@ -35,6 +35,7 @@ export const EXERCISE_MEDIA: Readonly<Record<LibraryExerciseId, ExerciseMedia>> 
   't-bar-row-barbell': { photo: 'T-Bar_Row_with_Handle', primary: ['upper-back'], secondary: ['biceps'] },
   'row-dumbbell': { photo: 'One-Arm_Dumbbell_Row', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
   'seated-cable-row-cable': { photo: 'Seated_Cable_Rows', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
+  'seated-cable-row-wide-grip-cable': { photo: 'Seated_Cable_Rows', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
   'lat-pulldown-cable': { photo: 'Wide-Grip_Lat_Pulldown', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
   'close-grip-lat-pulldown-cable': { photo: 'Close-Grip_Front_Lat_Pulldown', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
   'straight-arm-pulldown-cable': { photo: 'Straight-Arm_Pulldown', primary: ['upper-back'], secondary: [] },

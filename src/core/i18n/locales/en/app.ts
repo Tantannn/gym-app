@@ -8,6 +8,11 @@ export const app = {
   connecting: 'Connecting…',
   connectGoogle: 'Connect Google account (photo)',
   signOut: 'Sign out',
+  update: {
+    message: 'Version {{version}} is available.',
+    download: 'Download',
+    dismiss: "Don't show again",
+  },
   login: {
     signIn: 'Sign in',
     signUp: 'Sign up',

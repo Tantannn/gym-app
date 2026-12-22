@@ -33,6 +33,7 @@ const PHOTO = {
   't-bar-row-barbell': 'T-Bar_Row_with_Handle',
   'row-dumbbell': 'One-Arm_Dumbbell_Row',
   'seated-cable-row-cable': 'Seated_Cable_Rows',
+  'seated-cable-row-wide-grip-cable': 'Seated_Cable_Rows',
   'lat-pulldown-cable': 'Wide-Grip_Lat_Pulldown',
   'close-grip-lat-pulldown-cable': 'Close-Grip_Front_Lat_Pulldown',
   'straight-arm-pulldown-cable': 'Straight-Arm_Pulldown',
