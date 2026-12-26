@@ -1,10 +1,15 @@
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useFirestoreCollection } from '@/core/firestore/useFirestoreCollection'
 import { useUid } from '@/features/auth'
+import type { ExerciseNote } from '../types'
 import {
   customExercisesCol,
   customExercisesQuery,
+  exerciseNotesCol,
+  exerciseNotesQuery,
   mapCustomExercises,
+  mapExerciseNotes,
   mapRoutines,
   mapWorkouts,
   migrateLegacyTemplates,
@@ -17,6 +22,7 @@ import {
 export const gymKeys = {
   routines: (uid: string) => ['users', uid, 'routines'] as const,
   customExercises: (uid: string) => ['users', uid, 'customExercises'] as const,
+  exerciseNotes: (uid: string) => ['users', uid, 'exerciseNotes'] as const,
   workouts: (uid: string) => ['users', uid, 'workouts'] as const,
 }
 
@@ -39,6 +45,19 @@ export const useRoutines = () => {
 export const useCustomExercises = () => {
   const uid = useUid()
   return useFirestoreCollection(gymKeys.customExercises(uid), customExercisesCol(uid), customExercisesQuery(uid), mapCustomExercises)
+}
+
+/** Keeps the exercise notes loaded and live. Mounted once, at the gym shell; cards read with useExerciseNote. */
+export const useExerciseNotesSync = (): void => {
+  const uid = useUid()
+  useFirestoreCollection(gymKeys.exerciseNotes(uid), exerciseNotesCol(uid), exerciseNotesQuery(uid), mapExerciseNotes)
+}
+
+/** One exercise's note: "" when it has none, undefined while loading. Reads the cache only, so a long list adds no listeners. */
+export const useExerciseNote = (exerciseId: string | undefined): string | undefined => {
+  const uid = useUid()
+  const { data } = useQuery<ExerciseNote[]>({ queryKey: gymKeys.exerciseNotes(uid), queryFn: skipToken, staleTime: Infinity })
+  return data && (data.find((n) => n.exerciseId === exerciseId)?.note.trim() ?? '')
 }
 
 /** Newest first. */

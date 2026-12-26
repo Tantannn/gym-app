@@ -5,6 +5,7 @@ import { setLabels, type RoutineExercise } from '../../types'
 import { entryFor, prefsForExercise } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
+import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
 import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 // Fixed layout: a narrow Set column, the two value columns share the rest equally. Same in every card,
@@ -33,6 +34,7 @@ const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) =
   return (
     <li className="space-y-3 rounded-2xl bg-surface p-4">
       <ExerciseInfoButton exercise={exercise} withName />
+      <ExerciseNoteCard exerciseId={exercise.exerciseId} />
       <p className="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-sm text-muted">
         <Timer className="size-4" aria-hidden /> {t('routines.detail.rest', { time: restLabel(exercise.restSec) ?? t('routines.detail.restOff') })}
       </p>

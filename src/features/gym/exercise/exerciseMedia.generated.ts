@@ -43,6 +43,7 @@ export const EXERCISE_MEDIA: Readonly<Record<LibraryExerciseId, ExerciseMedia>> 
   'chin-up': { photo: 'Chin-Up', primary: ['upper-back'], secondary: ['biceps', 'forearm'] },
   'inverted-row': { photo: 'Inverted_Row', primary: ['upper-back'], secondary: [] },
   'seated-row-machine': { photo: 'Leverage_Iso_Row', primary: ['upper-back'], secondary: ['biceps'] },
+  'seated-row-wide-grip-machine': { photo: 'Leverage_Iso_Row', primary: ['upper-back'], secondary: ['biceps'] },
   'lat-pulldown-machine': { photo: 'Wide-Grip_Lat_Pulldown', primary: ['upper-back'], secondary: ['biceps', 'back-deltoids'] },
   'rack-pull-barbell': { photo: 'Rack_Pulls', primary: ['lower-back'], secondary: ['forearm', 'gluteal', 'hamstring', 'trapezius'] },
   'back-extension': { photo: 'Hyperextensions_Back_Extensions', primary: ['lower-back'], secondary: ['gluteal', 'hamstring'] },

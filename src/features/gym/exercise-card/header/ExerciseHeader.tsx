@@ -1,7 +1,12 @@
 import { useTranslation } from '@/core/i18n'
+import { useUid } from '@/features/auth'
+import { saveExerciseNote } from '../../data/gymRepo'
+import { useExerciseNote } from '../../data/useGymData'
+import { askNote } from '../../note/askNote'
+import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
 import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu'
-import { ExerciseNote, type ExerciseNoteData } from './ExerciseNote'
+import { WeightSuggestion, type WeightSuggestionData } from './WeightSuggestion'
 import { BarChip } from './BarChip'
 import type { BarProps } from './barProps'
 import { RestChip } from './RestChip'
@@ -22,12 +27,22 @@ type Props = {
   readonly bar?: BarProps
   /** Live workouts only: ask reps in reserve after each tick. */
   readonly rir?: { readonly on: boolean; readonly onToggle: () => void }
-  /** Information line under the chips (weight suggestion, stall). */
-  readonly note?: ExerciseNoteData
+  readonly suggestion?: WeightSuggestionData
 }
 
-export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar, rir, note }: Props) => {
+export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle, actions, perSide, bar, rir, suggestion }: Props) => {
   const { t } = useTranslation()
+  const uid = useUid()
+  const note = useExerciseNote(exerciseId)
+
+  const editNote = async (id: string, before: string) => {
+    const next = await askNote(t('routines.group.noteTitle', { name }), before)
+    if (next !== null) saveExerciseNote(uid, id, next)
+  }
+
+  // Not offered until notes have loaded: "Add note" would overwrite one this device hasn't downloaded yet.
+  const noteAction =
+    exerciseId && note !== undefined ? { exists: note !== '', onEdit: () => void editNote(exerciseId, note) } : undefined
 
   return (
     <header className="space-y-3">
@@ -36,8 +51,9 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
         <h3 className="flex min-w-0 flex-1">
           <ExerciseInfoButton exercise={{ exerciseId, name }} withName />
         </h3>
-        <ExerciseMenu name={name} actions={actions} />
+        <ExerciseMenu name={name} actions={actions} note={noteAction} />
       </div>
+      <ExerciseNoteCard exerciseId={exerciseId} />
       <div className="flex flex-wrap gap-2">
         <RestChip name={name} restSec={restSec} onChange={onRestChange} />
         {perSide && (
@@ -66,7 +82,7 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
           </button>
         )}
       </div>
-      {note && <ExerciseNote note={note} />}
+      {suggestion && <WeightSuggestion {...suggestion} />}
     </header>
   )
 }

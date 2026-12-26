@@ -9,15 +9,13 @@ export const exerciseCard: Translation['exerciseCard'] = {
     removeTitle: 'Bỏ {{name}}?',
   },
   perSide: 'Mỗi bên',
-  perSideHint: 'Nhập một bên (một bên bánh tạ, hoặc một quả tạ đơn); tổng sẽ được tính giúp bạn',
+  perSideHint: 'Nhập một bên (một bên bánh tạ, một tay máy, hoặc một quả tạ đơn); tổng sẽ được tính giúp bạn',
   rir: 'RIR',
   rirHint: 'Hỏi số lần còn dư sau mỗi hiệp',
   reorder: 'Sắp xếp lại {{name}}',
   note: {
     bump: 'Hiệp nặng nhất thấy nhẹ · thử {{label}}',
     apply: 'Áp dụng',
-    stalled_one: 'Không có kỷ lục mới trong {{count}} buổi',
-    stalled_other: 'Không có kỷ lục mới trong {{count}} buổi',
   },
   rest: {
     label: 'Nghỉ {{name}}: {{value}}, thay đổi',
@@ -47,6 +45,8 @@ export const exerciseCard: Translation['exerciseCard'] = {
     time: '{{label}} thời gian (p:gg)',
     distance: '{{label}} quãng đường theo {{unit}}',
     bodyweight: 'BW',
+    startTimer: 'Bắt đầu bấm giờ, {{label}}',
+    stopTimer: 'Dừng bấm giờ, {{label}}',
   },
   setKind: {
     typeLabel: 'Loại hiệp {{position}}: {{name}}',

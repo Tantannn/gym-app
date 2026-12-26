@@ -2,7 +2,6 @@ import { newId } from '@/core/newId'
 import { useTranslation } from '@/core/i18n'
 import { ChevronDown, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
-import { sessionsSinceBest } from '../../log/stallLogic'
 import { prSetFor } from '../../log/prLogic'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
@@ -29,9 +28,10 @@ import {
   setRestSec,
   updateSet,
 } from '../sessionLogic'
+import { startSetTimer, stopSetTimer } from '../setTimerLogic'
 import { adjustRestBy, focusExercise, resetRestTimer, skipRest, startRestAfterTick, syncRestWithSession, useRestTimer } from '../restTimer'
 import type { ActiveSession, Workout, WorkoutExercise, WorkoutSet } from '../../types'
-import { daysWithRest, moveItem } from '../../routines/routineLogic'
+import { daysWithRest, moveItem, type ExercisePick } from '../../routines/routineLogic'
 import { useRoutines } from '../../data/useGymData'
 import { useTick } from '@/core/useTick'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -39,6 +39,7 @@ import { formatMetric } from '../../log/progress/formatMetric'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
+import { NoteCard } from '../../note/NoteCard'
 import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
@@ -84,6 +85,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     onTogglePause: () => update(paused ? resumeSession(session) : pauseSession(session)),
   }
   const stats = sessionStats(session)
+  const dayNote = routines.data?.find((r) => r.id === session.routineId)?.days.find((d) => d.id === session.dayId)?.note?.trim()
   // Every workout change goes through here, so the running rest always matches the workout.
   const update = (next: ActiveSession) => {
     setActiveSession(uid, next)
@@ -93,7 +95,8 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const prFor = (ex: WorkoutExercise) => prSetFor(history, ex)
 
   const changeSet = (ex: WorkoutExercise, setId: string, patch: Partial<Omit<WorkoutSet, 'id'>>) => {
-    const next = updateSet(session, ex.id, setId, patch)
+    // Ticking a set that is being timed also stops its timer.
+    const next = updateSet(patch.isDone ? stopSetTimer(session, setId) : session, ex.id, setId, patch)
     update(next)
     focusExercise(ex.id)
     const after = next.exercises.find((e) => e.id === ex.id)
@@ -105,6 +108,16 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     if (record?.setId === setId && prFor(ex)?.setId !== setId)
       setPr({ key: newId(), exerciseId: ex.exerciseId, name: ex.name, value: record.value })
   }
+
+  const timerFor = (ex: WorkoutExercise, setId: string) => ({
+    startedAt: session.setTimer?.setId === setId ? session.setTimer.startedAt : null,
+    onStart: () => {
+      skipRest()
+      update(startSetTimer(session, setId))
+      focusExercise(ex.id)
+    },
+    onStop: () => update(stopSetTimer(session, setId)),
+  })
 
   // Finish always asks first. Then, maybe, the routine offer: its answer never cancels the finish.
   const finish = async () => {
@@ -154,6 +167,14 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       resetRestTimer()
       setActiveSession(uid, null)
     }
+  }
+
+  const addPicked = async (picks: readonly ExercisePick[]) => {
+    setPicking(null)
+    const toAdd = await confirmDuplicatePicks(picks, session.exercises)
+    // Into the latest workout: a set may have been ticked from the notification meanwhile.
+    const latest = getActiveSession(uid)
+    if (latest && toAdd.length > 0) update(addExercises(latest, toAdd))
   }
 
   // A rest picked mid-workout sticks to the routine day, so next time starts with it.
@@ -221,6 +242,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
 
       {/* Extra bottom room while the rest bar covers the end of the list. */}
       <div className={`flex-1 space-y-3 py-3 ${rest ? 'pb-28' : ''}`}>
+        {dayNote && <NoteCard note={dayNote} tone="routine" />}
         {session.exercises.length === 0 && <p className="p-4 text-center text-muted">{t('workout.emptyHint')}</p>}
         <SortableList
           items={session.exercises}
@@ -231,7 +253,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
               mode="live"
               exercise={ex}
               lastSets={lastPerformance(history, ex)}
-              stalled={sessionsSinceBest(history, ex)}
+              timerFor={(setId) => timerFor(ex, setId)}
               prSetId={prFor(ex)?.setId ?? null}
               handle={handle}
               actions={{
@@ -283,13 +305,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
         <ExercisePicker
           mode="add"
           onClose={() => setPicking(null)}
-          onAdd={async (picks) => {
-            setPicking(null)
-            const toAdd = await confirmDuplicatePicks(picks, session.exercises)
-            // Into the latest workout: a set may have been ticked from the notification meanwhile.
-            const latest = getActiveSession(uid)
-            if (latest && toAdd.length > 0) update(addExercises(latest, toAdd))
-          }}
+          onAdd={(picks) => void addPicked(picks)}
         />
       )}
       {picking?.kind === 'replace' && (

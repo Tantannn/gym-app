@@ -1,7 +1,8 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
 import { workingSets, type Routine, type RoutineDay } from '../../types'
+import { NoteCard } from '../../note/NoteCard'
 import { DayExerciseList } from './DayExerciseList'
 import { DayTrend } from './DayTrend'
 
@@ -32,8 +33,15 @@ export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
           <ArrowLeft className="size-6" aria-hidden />
         </button>
         <p className="min-w-0 flex-1 truncate text-center font-medium">{t('routines.detail.routine')}</p>
-        {/* Balances the back button so the title stays centred. */}
-        <span className="size-11" aria-hidden />
+        {/* Same size as the back button, so the title stays centred. */}
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={t('routines.detail.edit')}
+          className="flex size-11 items-center justify-center rounded-full text-accent hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <Pencil className="size-5" aria-hidden />
+        </button>
       </header>
 
       <div className="space-y-1 pt-1">
@@ -42,6 +50,8 @@ export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
           {routine.name} · {t('routines.detail.exerciseCount', { count: day.exercises.length })} · {t('routines.detail.setCount', { count: setCount })}
         </p>
       </div>
+
+      {day.note?.trim() && <NoteCard note={day.note.trim()} tone="routine" />}
 
       <button
         type="button"
@@ -54,14 +64,9 @@ export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
       <DayTrend routineId={routine.id} dayId={day.id} dayName={day.name} />
 
       <section aria-labelledby="day-exercises-heading" className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 id="day-exercises-heading" className="flex-1 text-xl font-semibold">
-            {t('routines.detail.exercises')}
-          </h2>
-          <button type="button" onClick={onEdit} className="h-11 rounded-lg px-2 text-lg text-accent focus-visible:outline-2 focus-visible:outline-accent">
-            {t('routines.detail.edit')}
-          </button>
-        </div>
+        <h2 id="day-exercises-heading" className="text-xl font-semibold">
+          {t('routines.detail.exercises')}
+        </h2>
         <DayExerciseList exercises={day.exercises} />
       </section>
     </div>

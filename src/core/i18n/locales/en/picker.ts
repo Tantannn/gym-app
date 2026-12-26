@@ -10,6 +10,8 @@ export const picker = {
   allMuscles: 'All muscles',
   allEquipment: 'All equipment',
   exercises: 'Exercises',
+  logsDistance: '{{unit}} + time',
+  logsTime: 'time only',
   noMatches: 'No matching exercises.',
   createCustom: 'Create custom exercise',
   exerciseName: 'Exercise name',

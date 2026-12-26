@@ -7,15 +7,13 @@ export const exerciseCard = {
     removeTitle: 'Remove {{name}}?',
   },
   perSide: 'Per side',
-  perSideHint: 'Enter one side (one plate side, or one dumbbell); the total is worked out for you',
+  perSideHint: 'Enter one side (one plate side, one machine arm, or one dumbbell); the total is worked out for you',
   rir: 'RIR',
   rirHint: 'Ask how many reps you had left after each set',
   reorder: 'Reorder {{name}}',
   note: {
     bump: 'Top set felt easy · try {{label}}',
     apply: 'Apply',
-    stalled_one: 'No new best in {{count}} session',
-    stalled_other: 'No new best in {{count}} sessions',
   },
   rest: {
     label: '{{name}} rest {{value}}, change',
@@ -45,6 +43,8 @@ export const exerciseCard = {
     time: '{{label}} time (m:ss)',
     distance: '{{label}} distance in {{unit}}',
     bodyweight: 'BW',
+    startTimer: 'Start timer, {{label}}',
+    stopTimer: 'Stop timer, {{label}}',
   },
   setKind: {
     typeLabel: 'Set {{position}} type: {{name}}',

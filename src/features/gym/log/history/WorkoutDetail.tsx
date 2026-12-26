@@ -17,6 +17,7 @@ import { formatMetric } from '../progress/formatMetric'
 import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { MuscleSplit } from '../../exercise/media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
+import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
 import { NoteCard } from '../../note/NoteCard'
 import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
@@ -119,6 +120,7 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
                 <h3 className="flex min-w-0">
                   <ExerciseInfoButton exercise={e} withName />
                 </h3>
+                <ExerciseNoteCard exerciseId={e.exerciseId} />
                 <ol className="space-y-1">
                   {e.sets.map((s, i) => (
                     <li key={s.id} className="flex items-center gap-3 rounded-lg px-1 py-1 tabular-nums odd:bg-surface">

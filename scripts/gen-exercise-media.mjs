@@ -41,6 +41,7 @@ const PHOTO = {
   'chin-up': 'Chin-Up',
   'inverted-row': 'Inverted_Row',
   'seated-row-machine': 'Leverage_Iso_Row',
+  'seated-row-wide-grip-machine': 'Leverage_Iso_Row',
   'lat-pulldown-machine': 'Wide-Grip_Lat_Pulldown',
   'rack-pull-barbell': 'Rack_Pulls',
   'back-extension': 'Hyperextensions_Back_Extensions',

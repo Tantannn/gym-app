@@ -2,6 +2,7 @@ import { t } from '@/core/i18n'
 import { newId } from '@/core/newId'
 import { matchesExercise } from '../exercise/exerciseLogic'
 import { workoutVolume } from '../log/progressLogic'
+import { withoutSetTimer } from './setTimerLogic'
 import { reorderById, type ExercisePick } from '../routines/routineLogic'
 import {
   DEFAULT_REST_SEC,
@@ -163,7 +164,7 @@ export const resumeSession = (s: ActiveSession, now = new Date()): ActiveSession
 
 /** Keeps only done sets; exercises with none are dropped. Paused time doesn't count. */
 export const finishSession = (s: ActiveSession, now = new Date()): Workout => ({
-  ...s,
+  ...withoutSetTimer(s),
   exercises: s.exercises
     .map((e) => ({ ...e, sets: e.sets.filter((set) => set.isDone) }))
     .filter((e) => e.sets.length > 0),

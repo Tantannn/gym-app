@@ -19,10 +19,13 @@ import type { Equipment, Muscle } from '../exercise/exerciseLibrary'
 import { newDay, sortRoutines, templateToRoutine } from '../routines/routineLogic'
 import {
   customExerciseSchema,
+  exerciseNoteDocId,
+  exerciseNoteSchema,
   legacyTemplateSchema,
   routineSchema,
   workoutSchema,
   type CustomExercise,
+  type ExerciseNote,
   type Routine,
   type RoutineDay,
   type Workout,
@@ -30,12 +33,14 @@ import {
 
 export const routinesCol = (uid: string) => collection(db, 'users', uid, 'routines')
 export const customExercisesCol = (uid: string) => collection(db, 'users', uid, 'customExercises')
+export const exerciseNotesCol = (uid: string) => collection(db, 'users', uid, 'exerciseNotes')
 export const workoutsCol = (uid: string) => collection(db, 'users', uid, 'workouts')
 const legacyTemplatesCol = (uid: string) => collection(db, 'users', uid, 'workoutTemplates')
 const migrationDoc = (uid: string) => doc(db, 'users', uid, 'gymSettings', 'migration')
 
 export const routinesQuery = (uid: string) => query(routinesCol(uid), orderBy('createdAt'))
 export const customExercisesQuery = (uid: string) => query(customExercisesCol(uid), orderBy('name'))
+export const exerciseNotesQuery = (uid: string) => query(exerciseNotesCol(uid), orderBy('exerciseId'))
 export const workoutsQuery = (uid: string) => query(workoutsCol(uid), orderBy('startedAt', 'desc'))
 
 const parseDocs =
@@ -50,11 +55,13 @@ const parseDocs =
 
 const parseRoutines = parseDocs(routineSchema, 'routines')
 const parseCustomExercises = parseDocs(customExerciseSchema, 'customExercises')
+const parseExerciseNotes = parseDocs(exerciseNoteSchema, 'exerciseNotes')
 const parseWorkouts = parseDocs(workoutSchema, 'workouts')
 const parseLegacyTemplates = parseDocs(legacyTemplateSchema, 'workoutTemplates')
 
 export const mapRoutines = (snap: QuerySnapshot) => sortRoutines(parseRoutines(snap.docs))
 export const mapCustomExercises = (snap: QuerySnapshot) => parseCustomExercises(snap.docs)
+export const mapExerciseNotes = (snap: QuerySnapshot) => parseExerciseNotes(snap.docs)
 export const mapWorkouts = (snap: QuerySnapshot) => parseWorkouts(snap.docs)
 
 const logWriteError = (err: unknown) => console.error('[gym] write failed', err)
@@ -96,6 +103,12 @@ export const createCustomExercise = (uid: string, name: string, muscle: Muscle, 
   const exercise: CustomExercise = { id: ref.id, name, muscle, equipment, createdAt: new Date().toISOString() }
   setDoc(ref, { ...exercise, ...syncStamp() }).catch(logWriteError)
   return exercise
+}
+
+export const saveExerciseNote = (uid: string, exerciseId: string, note: string) => {
+  const id = exerciseNoteDocId(exerciseId)
+  const data: ExerciseNote = { id, exerciseId, note }
+  setDoc(doc(exerciseNotesCol(uid), id), { ...data, ...syncStamp() }).catch(logWriteError)
 }
 
 export const saveWorkout = (uid: string, workout: Workout) => {

@@ -66,6 +66,7 @@ export const EXERCISE_LIBRARY = [
   { id: 'chin-up', name: 'Chin Up', muscle: 'back', equipment: 'bodyweight' },
   { id: 'inverted-row', name: 'Inverted Row', muscle: 'back', equipment: 'bodyweight' },
   { id: 'seated-row-machine', name: 'Seated Row (Machine)', muscle: 'back', equipment: 'machine' },
+  { id: 'seated-row-wide-grip-machine', name: 'Seated Row - Wide Grip (Machine)', muscle: 'back', equipment: 'machine' },
   { id: 'lat-pulldown-machine', name: 'Lat Pulldown (Machine)', muscle: 'back', equipment: 'machine' },
   { id: 'rack-pull-barbell', name: 'Rack Pull (Barbell)', muscle: 'back', equipment: 'barbell' },
   { id: 'back-extension', name: 'Back Extension', muscle: 'back', equipment: 'bodyweight' },

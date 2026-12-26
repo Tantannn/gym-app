@@ -6,6 +6,7 @@ import type { PreviousCell, Track } from '../../log/trackLogic'
 import { isWarmup, type WorkoutSet } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
 import { SetFields } from '../../exercise-card/set-inputs/SetFields'
+import type { SetTimerProps } from '../../exercise-card/set-inputs/SetTimer'
 import { SetBadge } from '../../exercise-card/SetBadge'
 import { SwipeReveal } from '../../exercise-card/SwipeReveal'
 import { ROW_MOTION, ROW_REMOVE, SET_GRID, type SetRowMode } from '../../exercise-card/styles'
@@ -30,9 +31,10 @@ type Props = {
   readonly asksRir: boolean
   readonly onChange: (patch: Partial<Omit<WorkoutSet, 'id'>>) => void
   readonly onRemove: () => void
+  readonly timer?: SetTimerProps
 }
 
-export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible, previous, entry, track, unit, asksRir, onChange, onRemove }: Props) => {
+export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible, previous, entry, track, unit, asksRir, onChange, onRemove, timer }: Props) => {
   const { t } = useTranslation()
 
   const [rirAnchor, setRirAnchor] = useState<DOMRect | null>(null)
@@ -56,7 +58,7 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
             <span className="max-w-full truncate">{previous?.main ?? '—'}</span>
             {previous?.sub && <span className="max-w-full truncate text-[10px] leading-none">{previous.sub}</span>}
           </span>
-          <SetFields track={track} exerciseId={exerciseId} entry={entry} unit={unit} values={set} label={name} onChange={onChange} />
+          <SetFields track={track} exerciseId={exerciseId} entry={entry} unit={unit} values={set} label={name} onChange={onChange} timer={set.isDone ? undefined : timer} />
           {mode === 'live' && (
             <button
               type="button"

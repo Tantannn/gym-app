@@ -36,17 +36,21 @@ export const isSmith = (exerciseId: string | undefined): boolean => exerciseId?.
 /** Exercises where the user can pick the bar weight: barbells and Smith machines. */
 export const hasBar = (exerciseId: string | undefined): boolean => isBarbell(exerciseId) || isSmith(exerciseId)
 
+/** Machines with one plate-loaded arm per side: total = 2 x side, no bar. */
+const TWO_ARM_MACHINES: ReadonlySet<string> = new Set(['seated-row-machine', 'seated-row-wide-grip-machine', 'high-row-machine'])
+const isTwoArmMachine = (exerciseId: string | undefined): boolean => exerciseId !== undefined && TWO_ARM_MACHINES.has(exerciseId)
+
 /**
  * Who can enter weight per side: barbells and Smith machines (plates on one side, total = 2 x side + bar)
- * and dumbbells (one dumbbell, total = 2 x it; no bar). Everything else is always the total.
+ * and dumbbells or two-arm machines (one dumbbell / arm, total = 2 x it; no bar). Everything else is always the total.
  */
 export const hasPerSide = (exerciseId: string | undefined): boolean => {
   const eq = equipmentOf(exerciseId)
-  return eq === 'barbell' || eq === 'dumbbell' || isSmith(exerciseId)
+  return eq === 'barbell' || eq === 'dumbbell' || isSmith(exerciseId) || isTwoArmMachine(exerciseId)
 }
 
 /**
- * Barbells default to per side; dumbbells to total (stored weights are totals, so flipping their
+ * Barbells default to per side; dumbbells and machines to total (stored weights are totals, so flipping their
  * default would halve how existing history reads). The user's toggle overrides either.
  */
 export const entryFor = (exerciseId: string | undefined, prefs: WeightPrefs): WeightEntry => {
@@ -69,10 +73,10 @@ export const perSideAfterAdding = (
   return { ...prefs.perSide, ...Object.fromEntries(fresh.map((id) => [id, true])) }
 }
 
-/** Prefs as one exercise sees them: its own bar (0 for dumbbells), else the default. Feed this to the weight maths. */
+/** Prefs as one exercise sees them: its own bar (0 for dumbbells and two-arm machines), else the default. Feed this to the weight maths. */
 export const prefsForExercise = (prefs: WeightPrefs, exerciseId: string | undefined): WeightPrefs => {
-  // A dumbbell pair has no bar: per side is simply half the total.
-  if (equipmentOf(exerciseId) === 'dumbbell') return { ...prefs, barKg: 0 }
+  // A dumbbell pair or two-arm machine has no bar: per side is simply half the total.
+  if (equipmentOf(exerciseId) === 'dumbbell' || isTwoArmMachine(exerciseId)) return { ...prefs, barKg: 0 }
   const own = exerciseId === undefined ? undefined : prefs.barKgByExercise[exerciseId]
   if (own !== undefined) return { ...prefs, barKg: own }
   // The Smith bar is counterbalanced: no bar weight unless the user sets one.

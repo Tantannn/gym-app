@@ -5,8 +5,9 @@ import { useTranslation } from '@/core/i18n'
 import { EQUIPMENT, EXERCISE_LIBRARY, MUSCLES, type Equipment, type Muscle } from '../exerciseLibrary'
 import { filterExercises } from '../exerciseLogic'
 import type { ExercisePick } from '../../routines/routineLogic'
+import { distanceUnit, trackFor } from '../../log/trackLogic'
 import { useCustomExercises } from '../../data/useGymData'
-import { applyPerSideToNew } from '../../weight/weightPrefs'
+import { applyPerSideToNew, useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../media/ExerciseInfoButton'
 import { CustomExerciseForm } from './CustomExerciseForm'
 
@@ -23,6 +24,7 @@ export const ExercisePicker = (props: Props) => {
   
   const custom = useCustomExercises()
   const { t } = useTranslation()
+  const { unit } = useWeightPrefs()
   useBackHandler(onClose)
   
   const [queryText, setQueryText] = useState('')
@@ -32,6 +34,12 @@ export const ExercisePicker = (props: Props) => {
 
   const all = [...EXERCISE_LIBRARY, ...(custom.data ?? [])]
   const results = filterExercises(all, { query: queryText, muscle, equipment })
+  // Says what gets logged when it isn't weight, so cardio Rowing isn't mistaken for a row weight machine.
+  const logs = (id: string) => {
+    const track = trackFor(id)
+    if (track === 'distanceDuration') return ` · ${t('picker.logsDistance', { unit: distanceUnit(unit) })}`
+    return track === 'duration' ? ` · ${t('picker.logsTime')}` : ''
+  }
   const isPicked = (id: string) => picked.some((p) => p.exerciseId === id)
   const title = props.mode === 'add' ? t('picker.addExercises') : t('picker.replaceTitle', { name: props.replacing })
   const toggle = (pick: ExercisePick) =>
@@ -129,7 +137,7 @@ export const ExercisePicker = (props: Props) => {
                 <span className="flex-1">
                   <span className="block">{e.name}</span>
                   <span className="block text-xs text-muted">
-                    {t(`picker.muscle.${e.muscle}`)} · {t(`picker.equipment.${e.equipment}`)}
+                    {t(`picker.muscle.${e.muscle}`)} · {t(`picker.equipment.${e.equipment}`)}{logs(e.id)}
                   </span>
                 </span>
                 <span

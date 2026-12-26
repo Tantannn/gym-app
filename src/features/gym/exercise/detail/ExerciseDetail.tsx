@@ -6,6 +6,7 @@ import { useWorkouts } from '../../data/useGymData'
 import type { ExerciseRef } from '../../types'
 import { useExerciseMedia } from '../media/useExerciseMedia'
 import { FullScreenLayer } from '../../shell/FullScreenLayer'
+import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
 import { HistoryTab } from './HistoryTab'
 import { HowToTab } from './HowToTab'
 import { SummaryTab } from './SummaryTab'
@@ -71,7 +72,8 @@ export const ExerciseDetail = ({ exercise, onClose }: Props) => {
           ))}
         </div>
       </header>
-      <div role="tabpanel" id={`${ids}-panel`} aria-labelledby={`${ids}-${tab}`} className="p-4">
+      <div role="tabpanel" id={`${ids}-panel`} aria-labelledby={`${ids}-${tab}`} className="space-y-4 p-4">
+        <ExerciseNoteCard exerciseId={exercise.exerciseId} />
         {body}
       </div>
     </FullScreenLayer>

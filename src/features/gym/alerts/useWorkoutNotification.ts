@@ -5,6 +5,7 @@ import { resolveExerciseMedia, thumbPath } from '../exercise/exerciseMedia'
 import { trackFor } from '../log/trackLogic'
 import { getActiveSession, setActiveSession } from '../workout/activeSessionStore'
 import { adjustRestBy, getRestTimer, skipRest, startRestAfterTick, useRestTimer } from '../workout/restTimer'
+import { stopSetTimer } from '../workout/setTimerLogic'
 import { updateSet, upNext } from '../workout/sessionLogic'
 import { REST_STEP_SEC, type ActiveSession } from '../types'
 import { entryFor, prefsForExercise } from '../weight/weightLogic'
@@ -18,7 +19,7 @@ const completeShownSet = (uid: string) => {
   const session = getActiveSession(uid)
   const next = session && upNext(session, getRestTimer().focusExerciseId)
   if (!session || !next) return
-  const after = updateSet(session, next.exercise.id, next.set.id, { isDone: true })
+  const after = updateSet(stopSetTimer(session, next.set.id), next.exercise.id, next.set.id, { isDone: true })
   setActiveSession(uid, after)
   const ex = after.exercises.find((e) => e.id === next.exercise.id)
   if (ex) startRestAfterTick(after, ex, next.set)

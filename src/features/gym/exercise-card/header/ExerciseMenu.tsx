@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, MoreVertical, Replace, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, MoreVertical, Replace, StickyNote, Trash2 } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { askConfirm } from '@/ui'
 import { AnchoredPopover } from './AnchoredPopover'
@@ -11,11 +11,16 @@ export type ExerciseMenuActions = {
   readonly onRemove: () => void
 }
 
-type Props = { readonly name: string; readonly actions: ExerciseMenuActions }
+type Props = {
+  readonly name: string
+  readonly actions: ExerciseMenuActions
+  /** Missing for old exercises without an id, and while notes load. */
+  readonly note?: { readonly exists: boolean; readonly onEdit: () => void }
+}
 
 const ITEM = 'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-surface-2 disabled:opacity-40'
 
-export const ExerciseMenu = ({ name, actions }: Props) => {
+export const ExerciseMenu = ({ name, actions, note }: Props) => {
   const { t } = useTranslation()
 
   return (
@@ -26,6 +31,11 @@ export const ExerciseMenu = ({ name, actions }: Props) => {
     >
       {(close) => (
         <div className="flex flex-col">
+          {note && (
+            <button type="button" {...close} onClick={note.onEdit} className={ITEM}>
+              <StickyNote className="size-4" aria-hidden /> {note.exists ? t('routines.group.editNote') : t('routines.group.addNote')}
+            </button>
+          )}
           <button type="button" {...close} onClick={actions.onReplace} className={ITEM}>
             <Replace className="size-4" aria-hidden /> {t('exerciseCard.menu.replace')}
           </button>

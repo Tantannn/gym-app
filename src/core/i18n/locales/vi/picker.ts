@@ -11,6 +11,8 @@ export const picker: Translation['picker'] = {
   allMuscles: 'Tất cả nhóm cơ',
   allEquipment: 'Tất cả dụng cụ',
   exercises: 'Bài tập',
+  logsDistance: '{{unit}} + thời gian',
+  logsTime: 'chỉ thời gian',
   noMatches: 'Không có bài tập phù hợp.',
   createCustom: 'Tạo bài tập riêng',
   exerciseName: 'Tên bài tập',

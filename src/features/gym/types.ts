@@ -166,11 +166,13 @@ export const activeSessionSchema = z.object({
   /** Paused time already over, left out of the duration. */
   pausedSec: z.number().int().min(0).default(0),
   exercises: z.array(workoutExerciseSchema),
+  /** Timed set being counted right now (setTimerLogic); absent when none. startedAt is epoch ms. */
+  setTimer: z.object({ setId: z.string(), startedAt: z.number() }).optional().catch(undefined),
 })
 export type ActiveSession = z.infer<typeof activeSessionSchema>
 
 /** Finished session: stored in Firestore. */
-export const workoutSchema = activeSessionSchema.extend({
+export const workoutSchema = activeSessionSchema.omit({ setTimer: true }).extend({
   note: noteSchema,
   finishedAt: z.string(),
   durationSec: z.number().int().min(0),
@@ -179,6 +181,19 @@ export type Workout = z.infer<typeof workoutSchema>
 
 /** What identifies an exercise across routines, sessions and history. */
 export type ExerciseRef = { readonly exerciseId?: string; readonly name: string }
+
+// --- Exercise notes: users/{uid}/exerciseNotes/{exerciseNoteDocId} ---
+
+/** One standing note per exercise (seat height, grip), shared by every routine. Empty = removed. */
+export const exerciseNoteSchema = z.object({
+  id: z.string(),
+  exerciseId: z.string(),
+  note: z.string().transform((t) => clipWords(t)),
+})
+export type ExerciseNote = z.infer<typeof exerciseNoteSchema>
+
+/** Legacy ids hold free-text names, which may contain "/": not allowed in a Firestore doc id. */
+export const exerciseNoteDocId = (exerciseId: string): string => encodeURIComponent(exerciseId)
 
 // --- Custom exercises: users/{uid}/customExercises/{id} ---
 

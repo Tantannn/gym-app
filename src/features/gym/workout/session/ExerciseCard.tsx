@@ -12,8 +12,8 @@ import { entryFor, hasBar, hasPerSide, prefsForExercise } from '../../weight/wei
 import { togglePerSide, useWeightPrefs } from '../../weight/weightPrefs'
 import { barProps } from '../../exercise-card/header/barProps'
 import { ExerciseHeader } from '../../exercise-card/header/ExerciseHeader'
-import type { ExerciseNoteData } from '../../exercise-card/header/ExerciseNote'
-import { STALL_SESSIONS } from '../../log/stallLogic'
+import type { WeightSuggestionData } from '../../exercise-card/header/WeightSuggestion'
+import type { SetTimerProps } from '../../exercise-card/set-inputs/SetTimer'
 import type { ExerciseMenuActions } from '../../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../../exercise-card/SortableList'
 import { ADD_SET_BTN, CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../../exercise-card/styles'
@@ -34,8 +34,8 @@ type Props = {
   readonly onRemoveSet: (setId: string) => void
   /** Live workouts: fill the suggested weights in. Without it, no RIR or suggestion UI. */
   readonly onBumpWeights?: (bumps: readonly WeightBump[]) => void
-  /** Sessions in a row without a new best (live workouts). */
-  readonly stalled?: number
+  /** Live workouts: start/stop button on each timed set. */
+  readonly timerFor?: (setId: string) => SetTimerProps
 }
 
 export const ExerciseCard = ({
@@ -50,7 +50,7 @@ export const ExerciseCard = ({
   onAddSet,
   onRemoveSet,
   onBumpWeights,
-  stalled,
+  timerFor,
 }: Props) => {
   const { t } = useTranslation()
   const prefs = useWeightPrefs()
@@ -68,12 +68,8 @@ export const ExerciseCard = ({
   const rirCapable = onBumpWeights !== undefined && id !== undefined && (track === 'weightReps' || track === 'reps')
   const asksRir = rirCapable && rirIds.includes(id)
   const bumps = asksRir && track === 'weightReps' ? suggestBumps(lastSets, exercise.sets, prefs.unit) : []
-  // The suggestion wins over the stall: it is something to act on.
-  const noteFor = (): ExerciseNoteData | undefined => {
-    if (bumps.length > 0 && onBumpWeights) return { kind: 'bump', label: `+${STEP[prefs.unit]} ${prefs.unit}`, onApply: () => onBumpWeights(bumps) }
-    if (stalled !== undefined && stalled >= STALL_SESSIONS) return { kind: 'stalled', sessions: stalled }
-    return undefined
-  }
+  const suggestion: WeightSuggestionData | undefined =
+    bumps.length > 0 && onBumpWeights ? { label: `+${STEP[prefs.unit]} ${prefs.unit}`, onApply: () => onBumpWeights(bumps) } : undefined
   const previousCell = (i: number) => {
     const last = previousSet(lastSets, exercise.sets, i)
     return last && formatPrevious(last, track, sided, entry, exPrefs)
@@ -90,7 +86,7 @@ export const ExerciseCard = ({
       perSide={id && sided ? { on: entry === 'perSide', onToggle: () => togglePerSide(id, entry === 'perSide') } : undefined}
       bar={id && barbell ? barProps(id, prefs) : undefined}
       rir={rirCapable ? { on: asksRir, onToggle: () => toggleRir(id) } : undefined}
-      note={noteFor()}
+      suggestion={suggestion}
     />
     <div className={`${SET_GRID[mode]} ${TABLE_HEAD}`}>
       <span aria-hidden>{t('common.set')}</span>
@@ -135,6 +131,7 @@ export const ExerciseCard = ({
             asksRir={asksRir}
             onChange={(patch) => onSetChange(set.id, patch)}
             onRemove={() => onRemoveSet(set.id)}
+            timer={timerFor?.(set.id)}
           />
         ))}
       </AnimatePresence>

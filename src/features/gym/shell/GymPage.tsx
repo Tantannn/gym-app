@@ -6,6 +6,7 @@ import { useUid } from '@/features/auth'
 import { useFinishReminder } from '../alerts/useFinishReminder'
 import { useWorkoutNotification } from '../alerts/useWorkoutNotification'
 import { keepPhotosDownloaded } from '../exercise/photoCache'
+import { useExerciseNotesSync } from '../data/useGymData'
 import { useActiveSession } from '../workout/activeSessionStore'
 import type { SessionSource } from '../workout/sessionLogic'
 import type { GymLocation, GymTab } from '../types'
@@ -34,6 +35,7 @@ type Props = {
 export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) => {
   const uid = useUid()
   const session = useActiveSession(uid)
+  useExerciseNotesSync()
   useFinishReminder(session)
   useWorkoutNotification(uid, session)
   const startWorkout = useStartWorkout(uid)

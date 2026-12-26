@@ -22,6 +22,15 @@ describe('entryFor', () => {
     expect(prefsForExercise(prefs({}), 'bench-press-dumbbell').barKg).toBe(0)
   })
 
+  it('offers two-arm row machines per side as opt-in, with no bar', () => {
+    for (const id of ['seated-row-machine', 'seated-row-wide-grip-machine', 'high-row-machine']) {
+      expect(entryFor(id, prefs({}))).toBe('total')
+      expect(entryFor(id, prefs({ [id]: true }))).toBe('perSide')
+      expect(prefsForExercise(prefs({}), id).barKg).toBe(0)
+    }
+    expect(entryFor('t-bar-row-machine', prefs({ 't-bar-row-machine': true }))).toBe('total')
+  })
+
   it('ignores a stored per-side choice on exercises without a bar or dumbbells', () => {
     expect(entryFor('lat-pulldown-cable', prefs({ 'lat-pulldown-cable': true }))).toBe('total')
     expect(entryFor(undefined, prefs({}))).toBe('total')

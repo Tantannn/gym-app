@@ -13,6 +13,7 @@ import {
 import { MAX_REPS } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
 import { NUM_INPUT } from '../styles'
+import { RunningTime, SetTimerButton, type SetTimerProps } from './SetTimer'
 import { WeightInput } from './WeightInput'
 
 type Props = {
@@ -24,6 +25,8 @@ type Props = {
   readonly values: SetValues
   readonly label: string
   readonly onChange: (patch: Partial<SetValues>) => void
+  /** Live, unticked sets: time-only exercises get a start/stop button. */
+  readonly timer?: SetTimerProps
 }
 
 /** Text field with a raw draft while focused, so "1:" or "5." aren't reformatted mid-typing. */
@@ -95,7 +98,7 @@ const TimeInput = ({ values, label, onChange }: Pick<Props, 'values' | 'label' |
 }
 
 /** The two value cells of a set row; which fields appear depends on the exercise's track. */
-export const SetFields = ({ track, exerciseId, entry, unit, values, label, onChange }: Props) => {
+export const SetFields = ({ track, exerciseId, entry, unit, values, label, onChange, timer }: Props) => {
   const { t } = useTranslation()
 
   switch (track) {
@@ -122,8 +125,12 @@ export const SetFields = ({ track, exerciseId, entry, unit, values, label, onCha
     case 'duration':
       return (
         <>
-          <span aria-hidden />
-          <TimeInput values={values} label={label} onChange={onChange} />
+          {timer ? <SetTimerButton timer={timer} label={label} /> : <span aria-hidden />}
+          {timer && timer.startedAt !== null ? (
+            <RunningTime startedAt={timer.startedAt} />
+          ) : (
+            <TimeInput values={values} label={label} onChange={onChange} />
+          )}
         </>
       )
     case 'distanceDuration':
