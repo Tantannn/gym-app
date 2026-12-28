@@ -4,7 +4,7 @@ import { useBackHandler } from '@/core/backButton'
 import { useUid } from '@/features/auth'
 import { createRoutine } from '../../data/gymRepo'
 import { useTranslation } from '@/core/i18n'
-import { Button } from '@/ui'
+import { BottomSheet, Button } from '@/ui'
 import { ROUTINE_TEMPLATES, routineNameFor, templateDays, templateName, type RoutineTemplateId } from './routineTemplates'
 
 type Props = {
@@ -46,51 +46,47 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
 
   return (
     <Drawer.Root open={open} onOpenChange={(o) => !o && close()}>
-      <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Drawer.Content className="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg rounded-t-3xl bg-surface px-4 pt-3 text-fg outline-none">
-          <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-line" aria-hidden />
-          <Drawer.Title className="text-center text-lg font-semibold">{t('routines.names.newRoutine')}</Drawer.Title>
-          <Drawer.Description className="sr-only">{t('routines.newSheet.description')}</Drawer.Description>
-          <form onSubmit={submit} className="mt-5 space-y-5 pb-4">
-            <label className="block space-y-1.5">
-              <span className="text-sm text-muted">{t('routines.newSheet.name')}</span>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={routineNameFor('', template)}
-                enterKeyHint="done"
-                className="h-12 w-full rounded-xl bg-surface-2 px-4 outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent"
-              />
-            </label>
-            <fieldset className="space-y-2">
-              <legend className="mb-1.5 text-sm text-muted">{t('routines.newSheet.startFrom')}</legend>
-              {ROUTINE_TEMPLATES.map((tpl) => (
-                <label key={tpl.id} className={OPTION}>
-                  <input
-                    type="radio"
-                    name="template"
-                    value={tpl.id}
-                    checked={tpl.id === templateId}
-                    onChange={() => setTemplateId(tpl.id)}
-                    className="size-4 accent-accent"
-                  />
-                  <span className="flex-1 font-medium">{templateName(tpl)}</span>
-                  <span className="text-sm text-muted">{t('routines.newSheet.days', { count: tpl.days.length })}</span>
-                </label>
-              ))}
-            </fieldset>
-            <Button
-              submit
-              size="lg"
-              variant="primary"
-              className="w-full"
-            >
-              {t('routines.newSheet.create')}
-            </Button>
-          </form>
-        </Drawer.Content>
-      </Drawer.Portal>
+      <BottomSheet className="px-4">
+        <Drawer.Title className="pt-1 text-center text-lg font-semibold">{t('routines.names.newRoutine')}</Drawer.Title>
+        <Drawer.Description className="sr-only">{t('routines.newSheet.description')}</Drawer.Description>
+        <form onSubmit={submit} className="mt-5 space-y-5 pb-4">
+          <label className="block space-y-1.5">
+            <span className="text-sm text-muted">{t('routines.newSheet.name')}</span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={routineNameFor('', template)}
+              enterKeyHint="done"
+              className="h-12 w-full rounded-xl bg-surface-2 px-4 outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent"
+            />
+          </label>
+          <fieldset className="space-y-2">
+            <legend className="mb-1.5 text-sm text-muted">{t('routines.newSheet.startFrom')}</legend>
+            {ROUTINE_TEMPLATES.map((tpl) => (
+              <label key={tpl.id} className={OPTION}>
+                <input
+                  type="radio"
+                  name="template"
+                  value={tpl.id}
+                  checked={tpl.id === templateId}
+                  onChange={() => setTemplateId(tpl.id)}
+                  className="size-4 accent-accent"
+                />
+                <span className="flex-1 font-medium">{templateName(tpl)}</span>
+                <span className="text-sm text-muted">{t('routines.newSheet.days', { count: tpl.days.length })}</span>
+              </label>
+            ))}
+          </fieldset>
+          <Button
+            submit
+            size="lg"
+            variant="primary"
+            className="w-full"
+          >
+            {t('routines.newSheet.create')}
+          </Button>
+        </form>
+      </BottomSheet>
     </Drawer.Root>
   )
 }

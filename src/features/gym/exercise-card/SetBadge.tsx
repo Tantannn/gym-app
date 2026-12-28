@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
-import { Pressable } from '@/ui'
+import { BottomSheet, Caption, Pressable } from '@/ui'
 import type { SetKind } from '../types'
 import { SET_BADGE, SET_KIND_TEXT } from './styles'
 
@@ -51,38 +51,34 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
       >
         {label}
       </Drawer.Trigger>
-      <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/60" />
-        <Drawer.Content className="pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg rounded-t-3xl bg-surface text-fg outline-none">
-          <div className="mx-auto mt-3 mb-4 h-1.5 w-12 rounded-full bg-line" aria-hidden />
-          <Drawer.Title className="border-b border-line pb-4 text-center text-lg font-semibold">{t('exerciseCard.setKind.selectType')}</Drawer.Title>
-          <Drawer.Description className="sr-only">{t('exerciseCard.setKind.position', { position })}</Drawer.Description>
-          <ul className="m-4 divide-y divide-line overflow-hidden rounded-2xl bg-bg">
-            {OPTIONS.map((o) => (
-              <li key={o.kind}>
-                <Pressable
-                  aria-current={o.kind === kind}
-                  onClick={() => pick(() => o.kind !== kind && onKindChange(o.kind))}
-                  className={ROW}
-                >
-                  <span className={`w-6 text-center text-xl font-bold ${SET_KIND_TEXT[o.kind]}`}>{o.mark}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{t(o.name)}</span>
-                    <span className="block truncate text-xs text-muted">{t(o.hint)}</span>
-                  </span>
-                  {o.kind === kind && <span className="size-2 rounded-full bg-accent" aria-hidden />}
-                </Pressable>
-              </li>
-            ))}
-            <li>
-              <Pressable onClick={() => pick(onRemove)} className={ROW}>
-                <X className="size-6 text-danger" aria-hidden />
-                <span className="font-medium">{t('exerciseCard.setKind.removeSet')}</span>
+      <BottomSheet>
+        <Drawer.Title className="border-b border-line pb-4 text-center text-lg font-semibold">{t('exerciseCard.setKind.selectType')}</Drawer.Title>
+        <Drawer.Description className="sr-only">{t('exerciseCard.setKind.position', { position })}</Drawer.Description>
+        <ul className="m-4 divide-y divide-line overflow-hidden rounded-2xl bg-bg">
+          {OPTIONS.map((o) => (
+            <li key={o.kind}>
+              <Pressable
+                aria-current={o.kind === kind}
+                onClick={() => pick(() => o.kind !== kind && onKindChange(o.kind))}
+                className={ROW}
+              >
+                <span className={`w-6 text-center text-xl font-bold ${SET_KIND_TEXT[o.kind]}`}>{o.mark}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{t(o.name)}</span>
+                  <Caption>{t(o.hint)}</Caption>
+                </span>
+                {o.kind === kind && <span className="size-2 rounded-full bg-accent" aria-hidden />}
               </Pressable>
             </li>
-          </ul>
-        </Drawer.Content>
-      </Drawer.Portal>
+          ))}
+          <li>
+            <Pressable onClick={() => pick(onRemove)} className={ROW}>
+              <X className="size-6 text-danger" aria-hidden />
+              <span className="font-medium">{t('exerciseCard.setKind.removeSet')}</span>
+            </Pressable>
+          </li>
+        </ul>
+      </BottomSheet>
     </Drawer.Root>
   )
 }

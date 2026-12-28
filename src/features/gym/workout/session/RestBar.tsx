@@ -3,7 +3,7 @@ import { formatDuration, restFraction, restRemainingSec, type Rest } from '../se
 import { REST_STEP_SEC } from '../../types'
 import { useTick } from '@/core/useTick'
 import { useTranslation } from '@/core/i18n'
-import { Button } from '@/ui'
+import { Button, Caption } from '@/ui'
 
 type Props = {
   readonly rest: Rest
@@ -52,7 +52,7 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
           >
             {done ? t('workout.restBar.over') : formatDuration(remaining)}
           </motion.span>
-          <span className="block truncate text-xs text-muted">{rest.exerciseName}</span>
+          <Caption>{rest.exerciseName}</Caption>
         </div>
         <Button variant="neutral" onClick={() => onAdjust(REST_STEP_SEC)} aria-label={t('workout.restBar.more', { n: REST_STEP_SEC })} className="w-16 text-sm tabular-nums">
           +{REST_STEP_SEC}

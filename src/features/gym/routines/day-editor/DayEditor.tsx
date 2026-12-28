@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm, Button, IconButton } from '@/ui'
+import { askConfirm, Button, Caption, IconButton } from '@/ui'
 import { updateRoutine } from '../../data/gymRepo'
 import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise, type ExercisePick } from '../routineLogic'
 import type { Routine, RoutineDay, RoutineExercise } from '../../types'
@@ -88,9 +88,9 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
           </IconButton>
           <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 focus-within:bg-surface-2 hover:bg-surface-2">
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs text-muted">
+              <Caption>
                 {isNew ? t('routines.editor.newDayOf', { routine: routine.name }) : t('routines.editor.editingOf', { routine: routine.name })}
-              </span>
+              </Caption>
               <input
                 value={draft.name}
                 onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
