@@ -3,6 +3,7 @@ import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { auth } from '@/core/firestore/firebase'
 import { useTranslation } from '@/core/i18n'
+import { UpdateRow } from '@/core/update/UpdateRow'
 import { Button } from '@/ui'
 import { authErrorMessage } from './authErrors'
 import { signInWithGoogle } from './googleSignIn'
@@ -45,7 +46,11 @@ export const LoginPage = () => {
   const submitLabel = mode === 'signIn' ? t('app.login.signIn') : t('app.login.signUp')
 
   return (
-    <main className="pt-safe pb-safe flex min-h-full items-center justify-center p-4">
+    <main className="pt-safe pb-safe flex min-h-full flex-col items-center p-4">
+      {/* Equal space above and below keeps the form centred, so it stays put when the notice arrives. */}
+      <div className="w-full max-w-sm grow basis-0 py-4 text-sm">
+        <UpdateRow />
+      </div>
       <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-4 rounded-2xl bg-surface p-6 shadow-sm">
         <div className="flex items-center gap-2 text-xl font-semibold">
           <Dumbbell className="text-accent" aria-hidden /> Gym
@@ -103,6 +108,7 @@ export const LoginPage = () => {
           {mode === 'signIn' ? t('app.login.toSignUp') : t('app.login.toSignIn')}
         </Button>
       </form>
+      <div className="grow basis-0 py-4" aria-hidden />
     </main>
   )
 }
