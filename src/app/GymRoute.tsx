@@ -1,6 +1,6 @@
 import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-import { GymPage } from '@/features/gym'
+import { GymPage, ImportNoteDialog } from '@/features/gym'
 import { ConfirmHost, UndoHost } from '@/ui'
 import { AccountSheet } from './AccountSheet'
 
@@ -12,6 +12,7 @@ export const GymRoute = () => {
   const { history } = useRouter()
 
   const [accountOpen, setAccountOpen] = useState(false)
+  const [importingNote, setImportingNote] = useState(false)
 
   return (
     <>
@@ -28,7 +29,21 @@ export const GymRoute = () => {
         onBack={(fallback) => (history.canGoBack() ? history.back() : fallback())}
         onMenu={() => setAccountOpen(true)}
       />
-      {accountOpen && <AccountSheet onClose={() => setAccountOpen(false)} />}
+      {accountOpen && (
+        <AccountSheet
+          onClose={() => setAccountOpen(false)}
+          onImportNote={() => {
+            setAccountOpen(false)
+            setImportingNote(true)
+          }}
+        />
+      )}
+      {importingNote && (
+        <ImportNoteDialog
+          onClose={() => setImportingNote(false)}
+          onImported={(routine, day) => void navigate({ search: { tab: 'workout', routine, day } })}
+        />
+      )}
       <ConfirmHost />
       <UndoHost />
     </>

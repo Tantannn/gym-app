@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { suggestBumps, wasTooEasy } from '../progressionLogic'
+import { suggestBumps, wasTooEasy } from '../progression/progressionLogic'
 import type { SetKind, WorkoutSet } from '../../types'
 
 const set = (id: string, weightKg: number | null, rir: number | null, kind: SetKind = 'normal', isDone = true): WorkoutSet => ({

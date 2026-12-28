@@ -1,6 +1,6 @@
 import { t } from '@/core/i18n'
-import type { RoutineDay } from '../types'
-import { newDay } from './routineLogic'
+import type { RoutineDay } from '../../types'
+import { newDay } from '../routineLogic'
 
 /** Starting points for a new routine: named days only, the user adds exercises. Names are i18n keys, translated when used. */
 export const ROUTINE_TEMPLATES = [

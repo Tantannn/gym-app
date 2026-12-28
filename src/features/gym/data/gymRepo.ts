@@ -18,12 +18,15 @@ import { db } from '@/core/firestore/firebase'
 import type { Equipment, Muscle } from '../exercise/exerciseLibrary'
 import { newDay, sortRoutines, templateToRoutine } from '../routines/routineLogic'
 import {
+  bodyWeightSchema,
+  clipWords,
   customExerciseSchema,
   exerciseNoteDocId,
   exerciseNoteSchema,
   legacyTemplateSchema,
   routineSchema,
   workoutSchema,
+  type BodyWeight,
   type CustomExercise,
   type ExerciseNote,
   type Routine,
@@ -35,6 +38,7 @@ export const routinesCol = (uid: string) => collection(db, 'users', uid, 'routin
 export const customExercisesCol = (uid: string) => collection(db, 'users', uid, 'customExercises')
 export const exerciseNotesCol = (uid: string) => collection(db, 'users', uid, 'exerciseNotes')
 export const workoutsCol = (uid: string) => collection(db, 'users', uid, 'workouts')
+export const bodyWeightsCol = (uid: string) => collection(db, 'users', uid, 'bodyWeights')
 const legacyTemplatesCol = (uid: string) => collection(db, 'users', uid, 'workoutTemplates')
 const migrationDoc = (uid: string) => doc(db, 'users', uid, 'gymSettings', 'migration')
 
@@ -42,6 +46,7 @@ export const routinesQuery = (uid: string) => query(routinesCol(uid), orderBy('c
 export const customExercisesQuery = (uid: string) => query(customExercisesCol(uid), orderBy('name'))
 export const exerciseNotesQuery = (uid: string) => query(exerciseNotesCol(uid), orderBy('exerciseId'))
 export const workoutsQuery = (uid: string) => query(workoutsCol(uid), orderBy('startedAt', 'desc'))
+export const bodyWeightsQuery = (uid: string) => query(bodyWeightsCol(uid))
 
 const parseDocs =
   <S extends z.ZodType>(schema: S, label: string) =>
@@ -57,20 +62,22 @@ const parseRoutines = parseDocs(routineSchema, 'routines')
 const parseCustomExercises = parseDocs(customExerciseSchema, 'customExercises')
 const parseExerciseNotes = parseDocs(exerciseNoteSchema, 'exerciseNotes')
 const parseWorkouts = parseDocs(workoutSchema, 'workouts')
+const parseBodyWeights = parseDocs(bodyWeightSchema, 'bodyWeights')
 const parseLegacyTemplates = parseDocs(legacyTemplateSchema, 'workoutTemplates')
 
 export const mapRoutines = (snap: QuerySnapshot) => sortRoutines(parseRoutines(snap.docs))
 export const mapCustomExercises = (snap: QuerySnapshot) => parseCustomExercises(snap.docs)
 export const mapExerciseNotes = (snap: QuerySnapshot) => parseExerciseNotes(snap.docs)
 export const mapWorkouts = (snap: QuerySnapshot) => parseWorkouts(snap.docs)
+export const mapBodyWeights = (snap: QuerySnapshot) => parseBodyWeights(snap.docs)
 
 const logWriteError = (err: unknown) => console.error('[gym] write failed', err)
 
 // Fire-and-forget writes: the snapshot listener shows them instantly, even offline.
-export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [newDay('Day 1')]): string => {
+export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [newDay('Day 1')], note = ''): string => {
   const ref = doc(routinesCol(uid))
   const now = new Date()
-  const routine: Routine = { id: ref.id, name, days, createdAt: now.toISOString(), sortOrder: now.getTime() }
+  const routine: Routine = { id: ref.id, name, days, createdAt: now.toISOString(), sortOrder: now.getTime(), ...(note !== '' && { note: clipWords(note) }) }
   setDoc(ref, { ...routine, ...syncStamp() }).catch(logWriteError)
   return ref.id
 }
@@ -117,6 +124,14 @@ export const saveWorkout = (uid: string, workout: Workout) => {
 
 export const deleteWorkout = (uid: string, id: string) => {
   updateDoc(doc(workoutsCol(uid), id), tombstone()).catch(logWriteError)
+}
+
+export const saveBodyWeight = (uid: string, weight: BodyWeight) => {
+  setDoc(doc(bodyWeightsCol(uid), weight.id), { ...weight, ...syncStamp() }).catch(logWriteError)
+}
+
+export const deleteBodyWeight = (uid: string, id: string) => {
+  updateDoc(doc(bodyWeightsCol(uid), id), tombstone()).catch(logWriteError)
 }
 
 /**

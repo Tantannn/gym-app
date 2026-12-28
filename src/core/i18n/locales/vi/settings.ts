@@ -21,6 +21,23 @@ export const settings: Translation['settings'] = {
     testName: 'Thử thông báo',
     webOnly: 'Thông báo khi tắt màn hình chỉ hoạt động trong ứng dụng Android.',
   },
+  backup: {
+    hint: 'Lưu buổi tập, giáo án, bài tập tự tạo, ghi chú bài tập và cân nặng vào một tệp. Nhập chỉ thêm những gì còn thiếu. Cần có mạng.',
+    export: 'Xuất',
+    import: 'Nhập',
+    exported_one: 'Đã xuất {{count}} mục.',
+    exported_other: 'Đã xuất {{count}} mục.',
+    exportFailed: 'Không xuất được. Kiểm tra kết nối mạng rồi thử lại.',
+    importFailed: 'Chưa nhập xong. Kiểm tra kết nối mạng rồi nhập lại chính tệp này.',
+    invalid: 'Đây không phải tệp sao lưu của Lift Log hoặc tệp bị hỏng. Không có gì thay đổi.',
+    nothingMissing: 'Bạn đã có mọi thứ trong tệp này.',
+    confirmTitle_one: 'Thêm {{count}} mục?',
+    confirmTitle_other: 'Thêm {{count}} mục?',
+    confirmMessage:
+      'Buổi tập: {{workouts}}. Giáo án: {{routines}}. Bài tập tự tạo: {{exercises}}. Ghi chú bài tập: {{notes}}. Cân nặng: {{bodyWeights}}. Những gì bạn đang có không bị thay đổi. Những thứ bạn đã xóa sau bản sao lưu này sẽ trở lại.',
+    imported_one: 'Đã thêm {{count}} mục.',
+    imported_other: 'Đã thêm {{count}} mục.',
+  },
   dataSync: {
     confirmTitle: 'Tải lại toàn bộ dữ liệu?',
     confirmMessage: 'Mọi thứ sẽ được tải lại từ máy chủ. Dùng khi điện thoại này hiển thị thứ đã được thay đổi ở nơi khác.',

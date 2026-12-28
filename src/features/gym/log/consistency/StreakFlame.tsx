@@ -3,10 +3,11 @@ import { motion, useReducedMotion } from 'motion/react'
 import type { FlameTier, StreakStatus } from '../calendarLogic'
 import { TIER_LOOK } from './flameLook'
 
-const COLD_FLAME = {
-  atRisk: 'fill-fire/25 text-fire/60',
-  none: 'fill-surface-2 text-muted',
-} as const
+const FLAME_COLOR = {
+  lit: (look) => look.flame,
+  atRisk: (look) => look.dim,
+  none: () => 'fill-surface-2 text-muted',
+} as const satisfies Record<StreakStatus, (look: (typeof TIER_LOOK)[FlameTier]) => string>
 
 type Props = { readonly status: StreakStatus; readonly tier: FlameTier }
 
@@ -15,7 +16,7 @@ const glowFor = (lit: boolean, burning: boolean) => {
   return lit ? { opacity: [0.45, 0.9, 0.45] } : undefined
 }
 
-/** Big streak flame: burns (flicker + glow + hot core) when this week is done, cools down otherwise. */
+/** Big streak flame: burns (flicker + glow + hot core) when this week is done, dims to its tier color while the week is open, grey with no streak. */
 export const StreakFlame = ({ status, tier }: Props) => {
   const reduceMotion = useReducedMotion()
 
@@ -49,7 +50,7 @@ export const StreakFlame = ({ status, tier }: Props) => {
         }
         transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <Flame className={`size-full ${lit ? look.flame : COLD_FLAME[status === 'none' ? 'none' : 'atRisk']}`} strokeWidth={1.5} />
+        <Flame className={`size-full ${FLAME_COLOR[status](look)}`} strokeWidth={1.5} />
         {lit && (
           <motion.span
             className="absolute bottom-[8%] left-1/2 size-[45%] origin-bottom -translate-x-1/2"

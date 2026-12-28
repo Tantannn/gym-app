@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowUp, MoreVertical, Replace, StickyNote, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Link2, MoreVertical, Replace, StickyNote, Trash2, Unlink2 } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
-import { askConfirm } from '@/ui'
+import { askConfirm, PopoverItem } from '@/ui'
+import type { SupersetActions } from '../superset/supersetLogic'
 import { AnchoredPopover } from './AnchoredPopover'
 
 export type ExerciseMenuActions = {
@@ -9,6 +10,7 @@ export type ExerciseMenuActions = {
   readonly onReplace: () => void
   readonly onMove: (delta: -1 | 1) => void
   readonly onRemove: () => void
+  readonly superset: SupersetActions
 }
 
 type Props = {
@@ -18,10 +20,10 @@ type Props = {
   readonly note?: { readonly exists: boolean; readonly onEdit: () => void }
 }
 
-const ITEM = 'flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-surface-2 disabled:opacity-40'
-
 export const ExerciseMenu = ({ name, actions, note }: Props) => {
   const { t } = useTranslation()
+
+  const { onLinkNext, onUnlink } = actions.superset
 
   return (
     <AnchoredPopover
@@ -32,21 +34,31 @@ export const ExerciseMenu = ({ name, actions, note }: Props) => {
       {(close) => (
         <div className="flex flex-col">
           {note && (
-            <button type="button" {...close} onClick={note.onEdit} className={ITEM}>
+            <PopoverItem {...close} onClick={note.onEdit}>
               <StickyNote className="size-4" aria-hidden /> {note.exists ? t('routines.group.editNote') : t('routines.group.addNote')}
-            </button>
+            </PopoverItem>
           )}
-          <button type="button" {...close} onClick={actions.onReplace} className={ITEM}>
+          <PopoverItem {...close} onClick={actions.onReplace}>
             <Replace className="size-4" aria-hidden /> {t('exerciseCard.menu.replace')}
-          </button>
-          <button type="button" {...close} disabled={actions.isFirst} onClick={() => actions.onMove(-1)} className={ITEM}>
+          </PopoverItem>
+          <PopoverItem {...close} disabled={actions.isFirst} onClick={() => actions.onMove(-1)}>
             <ArrowUp className="size-4" aria-hidden /> {t('exerciseCard.menu.moveUp')}
-          </button>
-          <button type="button" {...close} disabled={actions.isLast} onClick={() => actions.onMove(1)} className={ITEM}>
+          </PopoverItem>
+          <PopoverItem {...close} disabled={actions.isLast} onClick={() => actions.onMove(1)}>
             <ArrowDown className="size-4" aria-hidden /> {t('exerciseCard.menu.moveDown')}
-          </button>
-          <button
-            type="button"
+          </PopoverItem>
+          {onLinkNext && (
+            <PopoverItem {...close} onClick={onLinkNext}>
+              <Link2 className="size-4" aria-hidden /> {t('exerciseCard.superset.linkNext')}
+            </PopoverItem>
+          )}
+          {onUnlink && (
+            <PopoverItem {...close} onClick={onUnlink}>
+              <Unlink2 className="size-4" aria-hidden /> {t('exerciseCard.superset.unlink')}
+            </PopoverItem>
+          )}
+          <PopoverItem
+            danger
             {...close}
             onClick={() =>
               void askConfirm({
@@ -55,10 +67,9 @@ export const ExerciseMenu = ({ name, actions, note }: Props) => {
                 tone: 'danger',
               }).then((ok) => ok && actions.onRemove())
             }
-            className={`${ITEM} text-danger`}
           >
             <Trash2 className="size-4" aria-hidden /> {t('common.remove')}
-          </button>
+          </PopoverItem>
         </div>
       )}
     </AnchoredPopover>

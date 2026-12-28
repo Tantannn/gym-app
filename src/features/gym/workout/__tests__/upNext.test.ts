@@ -34,6 +34,15 @@ describe('upNext', () => {
     expect(upNext(done, 'squat')?.set.id).toBe('c')
   })
 
+  it('takes turns inside a superset', () => {
+    const pair = (squatDone: boolean) => [
+      { ...ex('squat', [set('a', squatDone), set('b', false)]), supersetId: 'x' },
+      { ...ex('bench', [set('c', false)]), supersetId: 'x' },
+    ]
+    expect(upNext(session(pair(false)), null)?.set.id).toBe('a')
+    expect(upNext(session(pair(true)), 'squat')?.set.id).toBe('c')
+  })
+
   it('is null when every set is ticked', () => {
     expect(upNext(session([ex('squat', [set('a', true)])]), 'squat')).toBeNull()
   })

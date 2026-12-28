@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from '@/core/i18n'
 import { inPreviousRange, inRange, TIME_RANGES, type TimeRange } from '../rangeLogic'
 import type { Workout } from '../../types'
-import { RangeToggle } from '../progress/RangeToggle'
+import { RangeToggle } from '../chart/RangeToggle'
 import { MuscleCompare } from './MuscleCompare'
 
 /** Where the work went over a chosen period, against the same length of time just before it. */

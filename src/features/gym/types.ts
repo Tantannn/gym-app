@@ -87,6 +87,8 @@ export const routineExerciseSchema = z.object({
   exerciseId: z.string(),
   name: z.string(),
   restSec: restSecSchema,
+  /** Neighbours with the same id are done as a superset (exercise-card/superset). Absent = on its own. */
+  supersetId: z.string().optional(),
   sets: z.array(routineSetSchema).max(MAX_SETS).default([]),
 })
 export type RoutineExercise = z.infer<typeof routineExerciseSchema>
@@ -151,6 +153,8 @@ export const workoutExerciseSchema = z.object({
   name: z.string(),
   sets: z.array(setSchema),
   restSec: restSecSchema,
+  /** Neighbours with the same id are done as a superset (exercise-card/superset). Absent = on its own. */
+  supersetId: z.string().optional(),
 })
 export type WorkoutExercise = z.infer<typeof workoutExerciseSchema>
 
@@ -194,6 +198,18 @@ export type ExerciseNote = z.infer<typeof exerciseNoteSchema>
 
 /** Legacy ids hold free-text names, which may contain "/": not allowed in a Firestore doc id. */
 export const exerciseNoteDocId = (exerciseId: string): string => encodeURIComponent(exerciseId)
+
+// --- Body weight: users/{uid}/bodyWeights/{YYYY-MM-DD}, one per local day ---
+
+export const MIN_BODY_KG = 20
+export const MAX_BODY_KG = 1000
+
+export const bodyWeightSchema = z.object({
+  /** The local day, `YYYY-MM-DD`. */
+  id: z.iso.date(),
+  kg: z.number().min(MIN_BODY_KG).max(MAX_BODY_KG),
+})
+export type BodyWeight = z.infer<typeof bodyWeightSchema>
 
 // --- Custom exercises: users/{uid}/customExercises/{id} ---
 

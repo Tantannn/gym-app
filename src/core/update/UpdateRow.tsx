@@ -1,7 +1,7 @@
 import { useTranslation } from '@/core/i18n'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
-/** Profile entry: always visible while behind, even after the banner was dismissed. */
+/** Settings entry: always visible while behind, even after the banner was dismissed. */
 export const UpdateRow = () => {
   const { t } = useTranslation()
   const release = useUpdateAvailable()

@@ -5,7 +5,7 @@ import type { SessionSource } from '../workout/sessionLogic'
 import type { GymLocation } from '../types'
 import { useRoutines, useWorkouts } from '../data/useGymData'
 import { DayDetail } from '../routines/day-detail/DayDetail'
-import { DayEditor } from '../routines/DayEditor'
+import { DayEditor } from '../routines/day-editor/DayEditor'
 import { ActiveSessionView } from '../workout/session/ActiveSessionView'
 
 type Props = {

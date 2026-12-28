@@ -13,13 +13,13 @@ import type { GymLocation, GymTab } from '../types'
 import { GymPanel } from './GymPanel'
 import { WorkoutDetail } from '../log/history/WorkoutDetail'
 import { ExerciseDetailHost } from '../exercise/detail/ExerciseDetailHost'
-import { HomePanel } from './HomePanel'
+import { HomePanel } from './tabs/HomePanel'
 import { ProfilePanel } from '../profile/ProfilePanel'
 import { MonthReport } from '../profile/report/MonthReport'
 import { MiniWorkoutBar } from '../workout/session/MiniWorkoutBar'
 import { BottomNav } from './BottomNav'
 import { useStartWorkout } from '../workout/useStartWorkout'
-import { WorkoutPanel } from './WorkoutPanel'
+import { WorkoutPanel } from './tabs/WorkoutPanel'
 
 type Props = {
   readonly tab: GymTab

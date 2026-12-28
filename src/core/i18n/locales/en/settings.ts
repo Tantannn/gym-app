@@ -19,6 +19,23 @@ export const settings = {
     testName: 'Test alert',
     webOnly: 'Alerts with the screen off work in the Android app only.',
   },
+  backup: {
+    hint: 'Save your workouts, routines, custom exercises, exercise notes and body weight to a file. Import only adds what is missing. Needs internet.',
+    export: 'Export',
+    import: 'Import',
+    exported_one: 'Exported {{count}} item.',
+    exported_other: 'Exported {{count}} items.',
+    exportFailed: "Couldn't export. Check your internet connection and try again.",
+    importFailed: "Couldn't finish the import. Check your internet connection, then import the same file again.",
+    invalid: 'This is not a Lift Log backup, or the file is damaged. Nothing was changed.',
+    nothingMissing: 'You already have everything in this file.',
+    confirmTitle_one: 'Add {{count}} item?',
+    confirmTitle_other: 'Add {{count}} items?',
+    confirmMessage:
+      'Workouts: {{workouts}}. Routines: {{routines}}. Custom exercises: {{exercises}}. Exercise notes: {{notes}}. Body weights: {{bodyWeights}}. What you already have is not changed. Things you deleted after this backup come back.',
+    imported_one: 'Added {{count}} item.',
+    imported_other: 'Added {{count}} items.',
+  },
   dataSync: {
     confirmTitle: 'Re-download all data?',
     confirmMessage: 'Everything is fetched from the server once more. Use this if this phone shows something that was changed elsewhere.',

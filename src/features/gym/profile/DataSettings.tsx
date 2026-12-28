@@ -2,9 +2,10 @@ import { APP_VERSION_LABEL } from '@/core/appVersion'
 import { forgetSyncMarkers } from '@/core/firestore/deltaSync'
 import { useTranslation } from '@/core/i18n'
 import { UpdateRow } from '@/core/update/UpdateRow'
-import { askConfirm } from '@/ui'
+import { askConfirm, Button } from '@/ui'
+import { BackupButtons } from './backup/BackupButtons'
 
-/** Escape hatch for delta sync: re-download everything once, e.g. if something deleted elsewhere still shows. */
+/** App update, backup file, and the escape hatch for delta sync: re-download everything once, e.g. if something deleted elsewhere still shows. */
 export const DataSettings = () => {
   const { t } = useTranslation()
 
@@ -22,12 +23,13 @@ export const DataSettings = () => {
   return (
     <div className="space-y-2 text-sm">
       <UpdateRow />
+      <BackupButtons />
       <p className="text-muted">
         {t('settings.dataSync.hint')}
       </p>
-      <button type="button" onClick={() => void resync()} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
+      <Button onClick={() => void resync()} className="w-full">
         {t('settings.dataSync.button')}
-      </button>
+      </Button>
       <p className="text-center text-xs text-muted">{t('settings.dataSync.version', { version: APP_VERSION_LABEL })}</p>
     </div>
   )

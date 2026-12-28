@@ -2,6 +2,7 @@ import { t } from '@/core/i18n'
 import { newId } from '@/core/newId'
 import { matchesExercise } from '../exercise/exerciseLogic'
 import { workoutVolume } from '../log/progressLogic'
+import { nextInSuperset } from '../exercise-card/superset/supersetLogic'
 import { withoutSetTimer } from './setTimerLogic'
 import { reorderById, type ExercisePick } from '../routines/routineLogic'
 import {
@@ -49,6 +50,7 @@ export const startSession = (source: SessionSource | null, now = new Date(), new
     exerciseId: e.exerciseId,
     name: e.name,
     restSec: e.restSec,
+    ...(e.supersetId !== undefined && { supersetId: e.supersetId }),
     sets: e.sets.map((s) => ({ ...emptySet(newId), weightKg: s.kg, reps: s.reps, durationSec: s.durationSec, distanceM: s.distanceM, kind: s.kind })),
   })),
 })
@@ -286,13 +288,14 @@ const firstUndone = (exercise: WorkoutExercise): UpNext | null => {
   return set ? { exercise, set, setIndex } : null
 }
 
-/** First unticked set of the exercise being worked on, else of the first exercise (in order) that has one. */
+/** Next set of the exercise being worked on (in a superset, exercises take turns), else of the first exercise (in order) that has one. */
 export const upNext = (s: ActiveSession, focusExerciseId: string | null): UpNext | null => {
+  const nextFor = (e: WorkoutExercise) => nextInSuperset(s.exercises, e.id) ?? firstUndone(e)
   const focused = s.exercises.find((e) => e.id === focusExerciseId)
-  const inFocus = focused && firstUndone(focused)
+  const inFocus = focused && nextFor(focused)
   if (inFocus) return inFocus
   for (const e of s.exercises) {
-    const next = firstUndone(e)
+    const next = nextFor(e)
     if (next) return next
   }
   return null

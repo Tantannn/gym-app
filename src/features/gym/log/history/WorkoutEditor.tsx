@@ -22,6 +22,7 @@ import {
   withDuration,
 } from '../../workout/sessionLogic'
 import type { Workout, WorkoutExercise } from '../../types'
+import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { ExerciseCard } from '../../workout/session/ExerciseCard'
@@ -115,6 +116,7 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
                 onReplace: () => setPicking({ kind: 'replace', exercise: ex }),
                 onMove: (delta) => setDraft({ ...draft, exercises: moveItem(draft.exercises, i, delta) }),
                 onRemove: () => setDraft(removeExercise(draft, ex.id)),
+                superset: supersetActions(draft.exercises, i, (exercises) => setDraft({ ...draft, exercises })),
               }}
               onSetChange={(setId, patch) => setDraft(updateSet(draft, ex.id, setId, patch))}
               onRestChange={(sec) => setDraft(setRestSec(draft, ex.id, sec))}

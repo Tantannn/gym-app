@@ -8,7 +8,7 @@ import { trackFor } from '../../log/trackLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseThumb } from '../../exercise/media/ExerciseThumb'
 import { useExerciseMedia } from '../../exercise/media/useExerciseMedia'
-import { formatMetric } from '../../log/progress/formatMetric'
+import { formatMetric } from '../../log/chart/formatMetric'
 
 export type PrNotice = {
   /** Unique per PR, so a second PR restarts the timer. */

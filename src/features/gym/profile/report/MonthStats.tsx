@@ -1,7 +1,7 @@
 import { useTranslation } from '@/core/i18n'
-import { changeVs, type MonthTotals } from '../../log/monthLogic'
+import { changeVs, type MonthTotals } from './monthLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
-import { formatMetric } from '../../log/progress/formatMetric'
+import { formatMetric } from '../../log/chart/formatMetric'
 
 type Props = { readonly totals: MonthTotals; readonly previous: MonthTotals }
 

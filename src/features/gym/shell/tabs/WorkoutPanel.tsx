@@ -1,12 +1,13 @@
 import { ClipboardList, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from '@/core/i18n'
-import type { SessionSource } from '../workout/sessionLogic'
-import type { GymLocation } from '../types'
-import { useRoutines } from '../data/useGymData'
-import { NewRoutineSheet } from '../routines/NewRoutineSheet'
-import { RoutineList } from '../routines/RoutineList'
-import { PageHeader } from './PageHeader'
+import { RowButton } from '@/ui'
+import type { SessionSource } from '../../workout/sessionLogic'
+import type { GymLocation } from '../../types'
+import { useRoutines } from '../../data/useGymData'
+import { NewRoutineSheet } from '../../routines/new-routine/NewRoutineSheet'
+import { RoutineList } from '../../routines/RoutineList'
+import { PageHeader } from '../PageHeader'
 
 type Props = {
   /** Day open in the editor panel (ringed in the list). */
@@ -15,9 +16,6 @@ type Props = {
   readonly onOpen: (location: GymLocation) => void
   readonly onStart: (source: SessionSource | null) => void
 }
-
-const BIG_BUTTON =
-  'flex h-14 w-full items-center gap-3 rounded-xl bg-surface px-4 text-left font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent'
 
 /** Workout tab: start empty, then routines. Days and the running workout open in GymPanel. */
 export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
@@ -30,19 +28,19 @@ export const WorkoutPanel = ({ location, onOpen, onStart }: Props) => {
     <>
       <PageHeader title={t('app.nav.workout')} />
       <div className="space-y-5 pt-2">
-        <button type="button" onClick={() => onStart(null)} className={BIG_BUTTON}>
+        <RowButton onClick={() => onStart(null)}>
           <Plus className="size-6" aria-hidden />
           {t('app.workoutTab.startEmpty')}
-        </button>
+        </RowButton>
 
         <section aria-labelledby="routines-heading" className="space-y-3">
           <h2 id="routines-heading" className="text-xl font-semibold">
             {t('app.workoutTab.routines')}
           </h2>
-          <button type="button" onClick={() => setCreatingRoutine(true)} className={BIG_BUTTON}>
+          <RowButton onClick={() => setCreatingRoutine(true)}>
             <ClipboardList className="size-6" aria-hidden />
             {t('app.workoutTab.newRoutine')}
-          </button>
+          </RowButton>
 
           {routines.isPending && <p className="text-muted">{t('common.loading')}</p>}
           {routines.isError && (

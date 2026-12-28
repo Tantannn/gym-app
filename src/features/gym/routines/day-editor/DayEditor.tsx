@@ -4,12 +4,13 @@ import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
 import { useBackHandler } from '@/core/backButton'
 import { askConfirm } from '@/ui'
-import { updateRoutine } from '../data/gymRepo'
-import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise } from './routineLogic'
-import type { Routine, RoutineDay, RoutineExercise } from '../types'
-import { SortableList } from '../exercise-card/SortableList'
-import { ExercisePicker } from '../exercise/picker/ExercisePicker'
-import { confirmDuplicatePicks } from '../exercise/picker/confirmDuplicatePicks'
+import { updateRoutine } from '../../data/gymRepo'
+import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise, type ExercisePick } from '../routineLogic'
+import type { Routine, RoutineDay, RoutineExercise } from '../../types'
+import { supersetActions } from '../../exercise-card/superset/supersetLogic'
+import { SortableList } from '../../exercise-card/SortableList'
+import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
+import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
 import { DayExerciseCard } from './DayExerciseCard'
 
 type Props = {
@@ -48,6 +49,13 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
     const days = isNew ? [...routine.days, saved] : patchDay(routine.days, day.id, { name, exercises })
     updateRoutine(uid, routine.id, { days })
     onClose()
+  }
+
+  const addPicked = async (picks: readonly ExercisePick[]) => {
+    setPicking(null)
+    const toAdd = await confirmDuplicatePicks(picks, exercises)
+    // Functional update: the draft may have changed while the confirm was open.
+    setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p))] }))
   }
 
   const cancel = async () => {
@@ -125,6 +133,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
               onReplace: () => setPicking({ kind: 'replace', exercise: ex }),
               onMove: (delta) => setExercises(moveItem(exercises, i, delta)),
               onRemove: () => setExercises(exercises.filter((e) => e.id !== ex.id)),
+              superset: supersetActions(exercises, i, setExercises),
             }}
           />
         )}
@@ -142,12 +151,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
         <ExercisePicker
           mode="add"
           onClose={() => setPicking(null)}
-          onAdd={async (picks) => {
-            setPicking(null)
-            const toAdd = await confirmDuplicatePicks(picks, exercises)
-            // Functional update: the draft may have changed while the confirm was open.
-            setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p))] }))
-          }}
+          onAdd={(picks) => void addPicked(picks)}
         />
       )}
       {picking?.kind === 'replace' && (

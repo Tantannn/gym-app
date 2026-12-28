@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { getAlertPrefs } from '../alerts/alertPrefs'
 import { clearRestEnd, nativeAlerts, scheduleRestEnd } from '../alerts/notifications'
+import { isMidRound } from '../exercise-card/superset/supersetLogic'
 import type { ActiveSession, WorkoutExercise, WorkoutSet } from '../types'
 import { adjustRest, restSecAfter, setPosition, startRest, upNext, type Rest } from './sessionLogic'
 
@@ -115,6 +116,8 @@ export const focusExercise = (exerciseId: string): void => {
 /** After ticking `set` of `ex`; `session` is the state with the tick applied. */
 export const startRestAfterTick = (session: ActiveSession, ex: WorkoutExercise, set: WorkoutSet): void => {
   focusExercise(ex.id)
+  // Superset: straight to the next exercise. A rest still running from the last round is over too.
+  if (isMidRound(session.exercises, ex, set)) return skipRest()
   const seconds = restSecAfter(ex, set)
   if (seconds <= 0) return
   runRest(startRest(ex.id, ex.name, seconds), upNextLabelFor(session, ex.id))

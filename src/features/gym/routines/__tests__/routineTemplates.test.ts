@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROUTINE_TEMPLATES, routineNameFor, templateDays } from '../routineTemplates'
+import { ROUTINE_TEMPLATES, routineNameFor, templateDays } from '../new-routine/routineTemplates'
 
 const [blank, ppl] = ROUTINE_TEMPLATES
 

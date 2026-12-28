@@ -35,7 +35,8 @@ import { daysWithRest, moveItem, type ExercisePick } from '../../routines/routin
 import { useRoutines } from '../../data/useGymData'
 import { useTick } from '@/core/useTick'
 import { useWeightPrefs } from '../../weight/weightPrefs'
-import { formatMetric } from '../../log/progress/formatMetric'
+import { formatMetric } from '../../log/chart/formatMetric'
+import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
@@ -262,6 +263,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
                 onReplace: () => setPicking({ kind: 'replace', exercise: ex }),
                 onMove: (delta) => update({ ...session, exercises: moveItem(session.exercises, i, delta) }),
                 onRemove: () => update(removeExercise(session, ex.id)),
+                superset: supersetActions(session.exercises, i, (exercises) => update({ ...session, exercises })),
               }}
               onSetChange={(setId, patch) => changeSet(ex, setId, patch)}
               onRestChange={(sec) => changeRestSec(ex, sec)}

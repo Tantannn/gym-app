@@ -8,6 +8,11 @@ export const exerciseCard: Translation['exerciseCard'] = {
     moveDown: 'Xuống dưới',
     removeTitle: 'Bỏ {{name}}?',
   },
+  superset: {
+    label: 'Superset {{letter}}',
+    linkNext: 'Tạo superset với bài sau',
+    unlink: 'Bỏ khỏi superset',
+  },
   perSide: 'Mỗi bên',
   perSideHint: 'Nhập một bên (một bên bánh tạ, một tay máy, hoặc một quả tạ đơn); tổng sẽ được tính giúp bạn',
   rir: 'RIR',

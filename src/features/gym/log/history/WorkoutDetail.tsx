@@ -12,8 +12,10 @@ import { hasPerSide, prefsForExercise } from '../../weight/weightLogic'
 import { formatWorkoutTime } from '../../workout/sessionLogic'
 import { setLabels, workingSets, type Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
+import { SupersetBadge } from '../../exercise-card/superset/SupersetBadge'
+import { supersetLetter } from '../../exercise-card/superset/supersetLogic'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
-import { formatMetric } from '../progress/formatMetric'
+import { formatMetric } from '../chart/formatMetric'
 import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { MuscleSplit } from '../../exercise/media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
@@ -112,11 +114,12 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
         </div>
 
         <ul className="space-y-5 border-t border-line pt-5">
-          {w.exercises.map((e) => {
+          {w.exercises.map((e, exIndex) => {
             const track = trackFor(e.exerciseId)
             const exPrefs = prefsForExercise(prefs, e.exerciseId)
             return (
               <li key={e.id} className="space-y-2">
+                <SupersetBadge letter={supersetLetter(w.exercises, exIndex)} />
                 <h3 className="flex min-w-0">
                   <ExerciseInfoButton exercise={e} withName />
                 </h3>

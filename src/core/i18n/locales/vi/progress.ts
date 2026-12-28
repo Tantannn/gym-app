@@ -1,6 +1,24 @@
 import type { Translation } from '../en'
 
 export const progress: Translation['progress'] = {
+  bodyWeight: {
+    title: 'Cân nặng cơ thể',
+    weight: 'Cân nặng',
+    weightIn: 'Cân nặng ({{unit}})',
+    date: 'Ngày',
+    update: 'Cập nhật',
+    average: 'Trung bình 7 ngày',
+    avgValue: 'Trung bình {{weight}}',
+    averageHint: 'Trung bình 7 ngày qua.',
+    change: '{{change}} so với 7 ngày trước đó.',
+    needMore: 'Cân ít nhất {{n}} ngày mỗi tuần để so sánh các tuần.',
+    legend: 'Chấm: từng ngày. Đường: trung bình 7 ngày, hãy nhìn vào đường này.',
+    empty: 'Cân vào buổi sáng, trước khi ăn. Từng ngày sẽ dao động; số trung bình mới cho thấy xu hướng.',
+    emptyRange: 'Chưa ghi gì trong khoảng này.',
+    outOfRange: 'Nhập từ {{min}} đến {{max}} {{unit}}, cho hôm nay hoặc ngày trước đó.',
+    deleteTitle: 'Xóa cân nặng ngày {{date}}?',
+    loadFailed: 'Không tải được cân nặng: {{message}}',
+  },
   exerciseProgress: 'Tiến bộ bài tập',
   exercise: 'Bài tập',
   exerciseMetric: 'Chỉ số bài tập',

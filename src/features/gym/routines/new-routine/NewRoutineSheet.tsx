@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useUid } from '@/features/auth'
-import { createRoutine } from '../data/gymRepo'
+import { createRoutine } from '../../data/gymRepo'
 import { useTranslation } from '@/core/i18n'
 import { ROUTINE_TEMPLATES, routineNameFor, templateDays, templateName, type RoutineTemplateId } from './routineTemplates'
 

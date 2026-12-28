@@ -104,9 +104,12 @@ export const patchExercise = (
 
 // --- From a workout back into a routine ---
 
+/** Never write supersetId: undefined; Firestore rejects undefined fields. */
+const supersetOf = ({ supersetId }: Pick<WorkoutExercise, 'supersetId'>) => (supersetId === undefined ? {} : { supersetId })
+
 /** Sets as they stand in the session become the targets. Legacy exercises without an id can't be saved. */
 export const fromWorkoutExercises = (exercises: readonly WorkoutExercise[], newId = defaultId): RoutineExercise[] =>
-  exercises.flatMap(({ exerciseId, name, restSec, sets }) =>
+  exercises.flatMap(({ exerciseId, name, restSec, supersetId, sets }) =>
     exerciseId === undefined
       ? []
       : [
@@ -115,6 +118,7 @@ export const fromWorkoutExercises = (exercises: readonly WorkoutExercise[], newI
             exerciseId,
             name,
             restSec,
+            ...supersetOf({ supersetId }),
             sets: sets.slice(0, MAX_SETS).map((s) => ({
               kg: s.weightKg,
               reps: s.reps,
@@ -148,7 +152,7 @@ export const exercisesNotInDay = (day: RoutineDay, exercises: readonly WorkoutEx
 
 export type DayAfterWorkout = {
   readonly day: RoutineDay
-  /** Day exercises whose sets or rest changed. */
+  /** Day exercises whose sets, rest or superset changed. */
   readonly updated: readonly string[]
   /** Workout exercises the day didn't have. */
   readonly added: readonly string[]
@@ -188,13 +192,13 @@ export const dayAfterWorkout = (
     const kept = day.exercises.find((d) => !used.has(d.id) && matchesExercise(d, e))
     if (kept) {
       used.add(kept.id)
-      if (sameSets(sets, kept.sets) && kept.restSec === e.restSec) return [kept]
+      if (sameSets(sets, kept.sets) && kept.restSec === e.restSec && kept.supersetId === e.supersetId) return [kept]
       updated.push(kept.name)
-      return [{ ...kept, restSec: e.restSec, sets }]
+      return [{ id: kept.id, exerciseId: kept.exerciseId, name: kept.name, restSec: e.restSec, ...supersetOf(e), sets }]
     }
     if (e.exerciseId === undefined) return []
     added.push(e.name)
-    return [{ id: newId(), exerciseId: e.exerciseId, name: e.name, restSec: e.restSec, sets }]
+    return [{ id: newId(), exerciseId: e.exerciseId, name: e.name, restSec: e.restSec, ...supersetOf(e), sets }]
   })
   const removed = day.exercises.filter((d) => !used.has(d.id)).map((d) => d.name)
   const keptOrder = nextExercises.filter((e) => used.has(e.id)).map((e) => e.id)

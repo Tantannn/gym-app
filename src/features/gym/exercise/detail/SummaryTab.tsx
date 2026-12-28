@@ -7,7 +7,7 @@ import { trackFor } from '../../log/trackLogic'
 import type { ExerciseRef, Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseChart } from '../../log/progress/ExerciseChart'
-import { formatMetric } from '../../log/progress/formatMetric'
+import { formatMetric } from '../../log/chart/formatMetric'
 
 type Props = { readonly exercise: ExerciseRef; readonly media: ExerciseMedia; readonly workouts: readonly Workout[] }
 

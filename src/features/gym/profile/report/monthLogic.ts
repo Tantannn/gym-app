@@ -1,7 +1,7 @@
-import { normalizeExerciseName } from '../exercise/exerciseLogic'
-import { workingSets, type Workout } from '../types'
-import { prSetIdsIn } from './prLogic'
-import { workoutVolume } from './progressLogic'
+import { normalizeExerciseName } from '../../exercise/exerciseLogic'
+import { workingSets, type Workout } from '../../types'
+import { prSetIdsIn } from '../../log/prLogic'
+import { workoutVolume } from '../../log/progressLogic'
 
 /** Local calendar month as "YYYY-MM": the URL form of the report page. */
 export type MonthKey = string

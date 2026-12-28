@@ -1,6 +1,6 @@
 import { CalendarDays, ChevronRight } from 'lucide-react'
 import { useLanguage, useTranslation } from '@/core/i18n'
-import { monthKey, monthLabel, type MonthKey } from '../../log/monthLogic'
+import { monthKey, monthLabel, type MonthKey } from './monthLogic'
 
 /** Profile entry to the report, opening on the current month. */
 export const MonthReportLink = ({ onOpen }: { readonly onOpen: (month: MonthKey) => void }) => {

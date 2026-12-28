@@ -4,10 +4,13 @@ import { useFirestoreCollection } from '@/core/firestore/useFirestoreCollection'
 import { useUid } from '@/features/auth'
 import type { ExerciseNote } from '../types'
 import {
+  bodyWeightsCol,
+  bodyWeightsQuery,
   customExercisesCol,
   customExercisesQuery,
   exerciseNotesCol,
   exerciseNotesQuery,
+  mapBodyWeights,
   mapCustomExercises,
   mapExerciseNotes,
   mapRoutines,
@@ -24,6 +27,7 @@ export const gymKeys = {
   customExercises: (uid: string) => ['users', uid, 'customExercises'] as const,
   exerciseNotes: (uid: string) => ['users', uid, 'exerciseNotes'] as const,
   workouts: (uid: string) => ['users', uid, 'workouts'] as const,
+  bodyWeights: (uid: string) => ['users', uid, 'bodyWeights'] as const,
 }
 
 const migrationStarted = new Set<string>()
@@ -58,6 +62,12 @@ export const useExerciseNote = (exerciseId: string | undefined): string | undefi
   const uid = useUid()
   const { data } = useQuery<ExerciseNote[]>({ queryKey: gymKeys.exerciseNotes(uid), queryFn: skipToken, staleTime: Infinity })
   return data && (data.find((n) => n.exerciseId === exerciseId)?.note.trim() ?? '')
+}
+
+/** At most one per day. */
+export const useBodyWeights = () => {
+  const uid = useUid()
+  return useFirestoreCollection(gymKeys.bodyWeights(uid), bodyWeightsCol(uid), bodyWeightsQuery(uid), mapBodyWeights)
 }
 
 /** Newest first. */

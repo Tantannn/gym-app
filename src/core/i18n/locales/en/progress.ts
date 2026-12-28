@@ -1,5 +1,23 @@
 /** Progress charts, muscle distribution, records and the exercise detail screen. */
 export const progress = {
+  bodyWeight: {
+    title: 'Body weight',
+    weight: 'Weight',
+    weightIn: 'Weight ({{unit}})',
+    date: 'Date',
+    update: 'Update',
+    average: '7-day average',
+    avgValue: 'Average {{weight}}',
+    averageHint: 'Average of the last 7 days.',
+    change: '{{change}} vs the 7 days before.',
+    needMore: 'Weigh in at least {{n}} days a week to compare weeks.',
+    legend: 'Dots: each day. Line: 7-day average, the one to watch.',
+    empty: 'Weigh yourself in the morning, before eating. One day jumps around; the average shows the trend.',
+    emptyRange: 'Nothing logged in this range.',
+    outOfRange: 'Enter {{min}} to {{max}} {{unit}}, for today or an earlier day.',
+    deleteTitle: 'Delete the weight of {{date}}?',
+    loadFailed: "Couldn't load body weight: {{message}}",
+  },
   exerciseProgress: 'Exercise progress',
   exercise: 'Exercise',
   exerciseMetric: 'Exercise metric',

@@ -1,4 +1,7 @@
 export type { GymLocation, GymTab } from './types'
 export { gymTabSchema } from './types'
-export { MONTH_KEY_PATTERN } from './log/monthLogic'
+export { MONTH_KEY_PATTERN } from './profile/report/monthLogic'
 export { GymPage } from './shell/GymPage'
+export { AlertSettings } from './profile/AlertSettings'
+export { DataSettings } from './profile/DataSettings'
+export { ImportNoteDialog } from './routines/note-import/ImportNoteDialog'

@@ -6,6 +6,8 @@ import { entryFor, prefsForExercise } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
 import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
+import { SupersetBadge } from '../../exercise-card/superset/SupersetBadge'
+import { supersetLetter } from '../../exercise-card/superset/supersetLogic'
 import { SET_KIND_TEXT } from '../../exercise-card/styles'
 
 // Fixed layout: a narrow Set column, the two value columns share the rest equally. Same in every card,
@@ -23,7 +25,7 @@ const restLabel = (sec: number): string | null => {
   return s === 0 ? `${m} min` : `${m} min ${s} s`
 }
 
-const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) => {
+const ExerciseTargets = ({ exercise, superset }: { readonly exercise: RoutineExercise; readonly superset: string | null }) => {
   const { t } = useTranslation()
   const prefs = useWeightPrefs()
 
@@ -33,6 +35,7 @@ const ExerciseTargets = ({ exercise }: { readonly exercise: RoutineExercise }) =
   const labels = setLabels(exercise.sets)
   return (
     <li className="space-y-3 rounded-2xl bg-surface p-4">
+      <SupersetBadge letter={superset} />
       <ExerciseInfoButton exercise={exercise} withName />
       <ExerciseNoteCard exerciseId={exercise.exerciseId} />
       <p className="inline-flex h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-sm text-muted">
@@ -85,8 +88,8 @@ export const DayExerciseList = ({ exercises }: { readonly exercises: readonly Ro
   if (exercises.length === 0) return <p className="rounded-2xl bg-surface p-6 text-center text-muted">{t('routines.detail.empty')}</p>
   return (
     <ul className="space-y-3">
-      {exercises.map((e) => (
-        <ExerciseTargets key={e.id} exercise={e} />
+      {exercises.map((e, i) => (
+        <ExerciseTargets key={e.id} exercise={e} superset={supersetLetter(exercises, i)} />
       ))}
     </ul>
   )

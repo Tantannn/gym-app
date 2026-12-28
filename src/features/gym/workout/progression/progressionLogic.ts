@@ -1,6 +1,6 @@
-import { MAX_WEIGHT_KG, isWarmup, type WorkoutSet } from '../types'
-import { unitToKg, type WeightUnit } from '../weight/weightLogic'
-import { previousSet } from './sessionLogic'
+import { MAX_WEIGHT_KG, isWarmup, type WorkoutSet } from '../../types'
+import { unitToKg, type WeightUnit } from '../../weight/weightLogic'
+import { previousSet } from '../sessionLogic'
 
 /** Smallest jump most gyms can load: a pair of 1.25 kg plates, or 2.5 lb plates. */
 export const STEP: Record<WeightUnit, number> = { kg: 2.5, lb: 5 }

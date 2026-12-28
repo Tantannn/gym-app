@@ -1,4 +1,4 @@
-import { isWarmup, type WorkoutSet } from '../types'
+import { isWarmup, type WorkoutSet } from '../../types'
 
 /** A working set above this multiple of last time's heaviest set is probably a typo (225 for 22.5). */
 export const IMPLAUSIBLE_RATIO = 1.5

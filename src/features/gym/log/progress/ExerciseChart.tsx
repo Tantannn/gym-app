@@ -5,10 +5,10 @@ import { rangeStartMs, type TimeRange } from '../rangeLogic'
 import { trackFor } from '../trackLogic'
 import type { ExerciseRef, Workout } from '../../types'
 import { useWeightPrefs } from '../../weight/weightPrefs'
-import { formatMetric } from './formatMetric'
-import { MetricToggle } from './MetricToggle'
-import { RangeToggle } from './RangeToggle'
-import { TrendChart } from './TrendChart'
+import { formatMetric } from '../chart/formatMetric'
+import { MetricToggle } from '../chart/MetricToggle'
+import { RangeToggle } from '../chart/RangeToggle'
+import { TrendChart } from '../chart/TrendChart'
 
 type Props = { readonly workouts: readonly Workout[]; readonly exercise: ExerciseRef }
 

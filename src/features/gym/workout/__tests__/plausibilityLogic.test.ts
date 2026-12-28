@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WorkoutSet } from '../../types'
-import { isImplausibleJump } from '../plausibilityLogic'
+import { isImplausibleJump } from '../progression/plausibilityLogic'
 
 const mk = (weightKg: number | null, kind: WorkoutSet['kind'] = 'normal'): WorkoutSet =>
   ({ id: 'x', kind, weightKg, reps: 5, isDone: true, rir: null }) as WorkoutSet

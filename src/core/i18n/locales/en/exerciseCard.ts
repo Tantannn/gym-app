@@ -6,6 +6,11 @@ export const exerciseCard = {
     moveDown: 'Move down',
     removeTitle: 'Remove {{name}}?',
   },
+  superset: {
+    label: 'Superset {{letter}}',
+    linkNext: 'Superset with next',
+    unlink: 'Remove from superset',
+  },
   perSide: 'Per side',
   perSideHint: 'Enter one side (one plate side, one machine arm, or one dumbbell); the total is worked out for you',
   rir: 'RIR',

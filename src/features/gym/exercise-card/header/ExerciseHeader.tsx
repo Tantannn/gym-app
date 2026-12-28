@@ -11,6 +11,7 @@ import { BarChip } from './BarChip'
 import type { BarProps } from './barProps'
 import { RestChip } from './RestChip'
 import { CHIP } from '../styles'
+import { SupersetBadge } from '../superset/SupersetBadge'
 import type { DragHandle } from '../SortableList'
 
 type Props = {
@@ -46,6 +47,7 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
 
   return (
     <header className="space-y-3">
+      <SupersetBadge letter={actions.superset.letter} />
       <div className="flex items-center gap-2">
         {handle}
         <h3 className="flex min-w-0 flex-1">
