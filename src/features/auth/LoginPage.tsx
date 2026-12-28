@@ -1,6 +1,7 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
 import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { APP_VERSION_LABEL } from '@/core/appVersion'
 import { auth } from '@/core/firestore/firebase'
 import { useTranslation } from '@/core/i18n'
 import { UpdateRow } from '@/core/update/UpdateRow'
@@ -108,7 +109,9 @@ export const LoginPage = () => {
           {mode === 'signIn' ? t('app.login.toSignUp') : t('app.login.toSignIn')}
         </Button>
       </form>
-      <div className="grow basis-0 py-4" aria-hidden />
+      <div className="flex grow basis-0 items-end py-4">
+        <p className="text-xs text-muted">{t('settings.dataSync.version', { version: APP_VERSION_LABEL })}</p>
+      </div>
     </main>
   )
 }
