@@ -1,6 +1,7 @@
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
+import { Button, IconButton } from '@/ui'
 import { workingSets, type Routine, type RoutineDay } from '../../types'
 import { NoteCard } from '../../note/NoteCard'
 import { DayExerciseList } from './DayExerciseList'
@@ -24,24 +25,21 @@ export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
   return (
     <div className="space-y-5 pb-8">
       <header className="sticky top-0 z-10 -mx-4 flex items-center gap-2 border-b border-line bg-bg px-2 py-1">
-        <button
-          type="button"
+        <IconButton
           onClick={onBack}
           aria-label={t('routines.detail.back')}
-          className="flex size-11 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
         >
           <ArrowLeft className="size-6" aria-hidden />
-        </button>
+        </IconButton>
         <p className="min-w-0 flex-1 truncate text-center font-medium">{t('routines.detail.routine')}</p>
         {/* Same size as the back button, so the title stays centred. */}
-        <button
-          type="button"
+        <IconButton
+          tone="accent"
           onClick={onEdit}
           aria-label={t('routines.detail.edit')}
-          className="flex size-11 items-center justify-center rounded-full text-accent hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Pencil className="size-5" aria-hidden />
-        </button>
+        </IconButton>
       </header>
 
       <div className="space-y-1 pt-1">
@@ -53,13 +51,14 @@ export const DayDetail = ({ routine, day, onBack, onEdit, onStart }: Props) => {
 
       {day.note?.trim() && <NoteCard note={day.note.trim()} tone="routine" />}
 
-      <button
-        type="button"
+      <Button
+        size="xl"
+        variant="primary"
         onClick={onStart}
-        className="h-14 w-full rounded-2xl bg-accent text-lg font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="w-full"
       >
         {t('routines.detail.start')}
-      </button>
+      </Button>
 
       <DayTrend routineId={routine.id} dayId={day.id} dayName={day.name} />
 

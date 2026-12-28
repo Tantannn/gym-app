@@ -12,5 +12,3 @@ export const PageHeader = ({ title, actions }: Props) => (
   </header>
 )
 
-export const HEADER_ACTION =
-  'flex size-11 items-center justify-center rounded-full text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent'

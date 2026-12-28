@@ -3,6 +3,7 @@ import { Dumbbell } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { auth } from '@/core/firestore/firebase'
 import { useTranslation } from '@/core/i18n'
+import { Button } from '@/ui'
 import { authErrorMessage } from './authErrors'
 import { signInWithGoogle } from './googleSignIn'
 
@@ -78,28 +79,29 @@ export const LoginPage = () => {
             {error}
           </p>
         )}
-        <button
-          type="submit"
+        <Button
+          submit
+          variant="primary"
           disabled={busy}
-          className="h-11 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-60"
+          className="w-full"
         >
           {busy ? t('app.login.pleaseWait') : submitLabel}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="outline"
           disabled={busy}
           onClick={() => void google()}
-          className="h-11 w-full rounded-lg border border-line font-medium hover:bg-surface-2 disabled:opacity-60"
+          className="w-full"
         >
           {t('app.login.google')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="ghost"
           onClick={() => setMode(mode === 'signIn' ? 'signUp' : 'signIn')}
-          className="h-11 w-full text-sm text-accent"
+          className="w-full text-sm"
         >
           {mode === 'signIn' ? t('app.login.toSignUp') : t('app.login.toSignIn')}
-        </button>
+        </Button>
       </form>
     </main>
   )

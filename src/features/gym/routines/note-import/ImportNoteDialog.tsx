@@ -3,13 +3,13 @@ import { useState } from 'react'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
-import { Button } from '@/ui'
+import { Button, IconButton } from '@/ui'
 import { createRoutine } from '../../data/gymRepo'
 import { useCustomExercises } from '../../data/useGymData'
 import { EXERCISE_LIBRARY } from '../../exercise/exerciseLibrary'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { applyPerSideToNew } from '../../weight/weightPrefs'
-import { allExercises, changeExercise, draftPlans, toRoutineDays, type DraftExercise, type DraftPlan } from './importDraft'
+import { allExercises, changeExercise, draftPlans, hasPicks, toRoutineDays, type DraftExercise, type DraftPlan } from './importDraft'
 import { ImportReview } from './ImportReview'
 import { parseRoutineNote } from './parseRoutineNote'
 
@@ -31,7 +31,8 @@ export const ImportNoteDialog = ({ onClose, onImported }: Props) => {
   const [plans, setPlans] = useState<readonly DraftPlan[] | null>(null)
   const [picking, setPicking] = useState<DraftExercise | null>(null)
 
-  const picks = allExercises(plans ?? []).flatMap((e) => e.pick ?? [])
+  const creatable = (plans ?? []).filter(hasPicks)
+  const picks = allExercises(creatable).flatMap((e) => e.pick ?? [])
   const back = () => (plans ? setPlans(null) : onClose())
   useBackHandler(back)
 
@@ -42,11 +43,13 @@ export const ImportNoteDialog = ({ onClose, onImported }: Props) => {
   }
 
   const create = () => {
-    if (!plans) return
     applyPerSideToNew(picks.map((p) => p.exerciseId))
-    const created = plans.map((plan) => {
+    const now = Date.now()
+    const created = creatable.map((plan, i) => {
       const days = toRoutineDays(plan)
-      return { id: createRoutine(uid, plan.name.trim() || t('routines.names.newRoutine'), days, plan.note), firstDayId: days[0]?.id }
+      // 1 ms apart: routines sort by creation time, and these should keep the note's order.
+      const id = createRoutine(uid, plan.name.trim() || t('routines.names.newRoutine'), days, plan.note, new Date(now + i))
+      return { id, firstDayId: days[0]?.id }
     })
     onClose()
     const [first] = created
@@ -60,6 +63,12 @@ export const ImportNoteDialog = ({ onClose, onImported }: Props) => {
           if (el && !el.open) el.showModal()
         }}
         onClose={onClose}
+        onCancel={(e) => {
+          // Escape on the review step goes back like Android's back button, instead of dropping the work.
+          if (!plans || e.target !== e.currentTarget) return
+          e.preventDefault()
+          back()
+        }}
         aria-labelledby="import-note-title"
         className="m-auto flex h-[90dvh] w-[min(36rem,100vw-1rem)] flex-col rounded-xl bg-bg p-0 text-fg backdrop:bg-black/50"
       >
@@ -67,9 +76,9 @@ export const ImportNoteDialog = ({ onClose, onImported }: Props) => {
           <h2 id="import-note-title" className="min-w-0 flex-1 truncate px-2 font-semibold">
             {plans ? t('routines.importNote.reviewTitle') : t('routines.importNote.title')}
           </h2>
-          <Button onClick={onClose} aria-label={t('common.close')}>
+          <IconButton tone="muted" onClick={onClose} aria-label={t('common.close')}>
             <X className="size-5" aria-hidden />
-          </Button>
+          </IconButton>
         </header>
 
         {plans ? (
@@ -105,8 +114,8 @@ export const ImportNoteDialog = ({ onClose, onImported }: Props) => {
           {plans ? (
             <>
               <Button onClick={back}>{t('routines.importNote.back')}</Button>
-              <Button variant="primary" className="flex-1" disabled={picks.length === 0} onClick={create}>
-                {t('routines.importNote.create', { count: plans.length })}
+              <Button variant="primary" className="flex-1" disabled={creatable.length === 0} onClick={create}>
+                {t('routines.importNote.create', { count: Math.max(1, creatable.length) })}
               </Button>
             </>
           ) : (

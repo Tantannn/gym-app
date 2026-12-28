@@ -80,9 +80,15 @@ export const changeExercise = (
 export const allExercises = (plans: readonly DraftPlan[]): DraftExercise[] =>
   plans.flatMap((p) => p.days.flatMap((d) => d.exercises))
 
-/** Never write note: undefined; Firestore rejects undefined fields. */
+/** False when nothing in it was matched or picked: creating it would only give an empty routine. */
+export const hasPicks = (plan: DraftPlan): boolean => plan.days.some((d) => d.exercises.some((e) => e.pick !== null))
+
+/**
+ * A day whose exercises were all removed goes; one with only unmatched names stays, for its text.
+ * Never write note: undefined; Firestore rejects undefined fields.
+ */
 export const toRoutineDays = (plan: DraftPlan): RoutineDay[] =>
-  plan.days.map((day) => ({
+  plan.days.filter((day) => day.exercises.length > 0).map((day) => ({
     id: day.id,
     name: day.name,
     ...(day.note !== '' && { note: clipWords(day.note) }),

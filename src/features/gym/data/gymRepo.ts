@@ -74,9 +74,8 @@ export const mapBodyWeights = (snap: QuerySnapshot) => parseBodyWeights(snap.doc
 const logWriteError = (err: unknown) => console.error('[gym] write failed', err)
 
 // Fire-and-forget writes: the snapshot listener shows them instantly, even offline.
-export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [newDay('Day 1')], note = ''): string => {
+export const createRoutine = (uid: string, name: string, days: RoutineDay[] = [newDay('Day 1')], note = '', now = new Date()): string => {
   const ref = doc(routinesCol(uid))
-  const now = new Date()
   const routine: Routine = { id: ref.id, name, days, createdAt: now.toISOString(), sortOrder: now.getTime(), ...(note !== '' && { note: clipWords(note) }) }
   setDoc(ref, { ...routine, ...syncStamp() }).catch(logWriteError)
   return ref.id

@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useBackHandler } from '@/core/backButton'
 import { useLanguage, useTranslation } from '@/core/i18n'
+import { IconButton } from '@/ui'
 import { useWorkouts } from '../../data/useGymData'
 import { monthKey, monthLabel, monthReport, monthStart, shiftMonth, workoutsInMonth, type MonthKey } from './monthLogic'
 import { MuscleCompare } from '../../log/muscles/MuscleCompare'
@@ -11,9 +12,6 @@ type Props = {
   readonly onMonth: (month: MonthKey) => void
   readonly onBack: () => void
 }
-
-const ICON_BUTTON =
-  'flex size-11 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30'
 
 /** One month at a glance: totals vs last month, most-trained exercises, and where the work went. */
 export const MonthReport = ({ month, onMonth, onBack }: Props) => {
@@ -71,29 +69,27 @@ export const MonthReport = ({ month, onMonth, onBack }: Props) => {
   return (
     <div className="space-y-5 pb-8">
       <header className="sticky top-0 z-10 -mx-4 flex items-center gap-2 border-b border-line bg-bg px-2 py-1">
-        <button type="button" onClick={onBack} aria-label={t('history.back')} className={ICON_BUTTON}>
+        <IconButton onClick={onBack} aria-label={t('history.back')}>
           <ArrowLeft className="size-6" aria-hidden />
-        </button>
+        </IconButton>
         <h1 className="min-w-0 flex-1 truncate text-center font-medium">{t('history.report.title')}</h1>
         <span className="size-11" aria-hidden />
       </header>
 
       <div className="flex items-center justify-between">
-        <button type="button" onClick={() => onMonth(shiftMonth(month, -1))} aria-label={t('history.report.previousMonth')} className={ICON_BUTTON}>
+        <IconButton onClick={() => onMonth(shiftMonth(month, -1))} aria-label={t('history.report.previousMonth')}>
           <ChevronLeft className="size-6" aria-hidden />
-        </button>
+        </IconButton>
         <p aria-live="polite" className="text-2xl font-bold tracking-tight">
           {monthLabel(month, lang)}
         </p>
-        <button
-          type="button"
+        <IconButton
           onClick={() => onMonth(shiftMonth(month, 1))}
           disabled={isCurrent}
           aria-label={t('history.report.nextMonth')}
-          className={ICON_BUTTON}
         >
           <ChevronRight className="size-6" aria-hidden />
-        </button>
+        </IconButton>
       </div>
 
       {body}

@@ -1,5 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react'
-import { place } from '@/ui'
+import { place, Pressable } from '@/ui'
 
 /** Spread on a button inside the popover to close it on click (native popover target action). */
 export type CloseProps = { readonly popoverTarget: string; readonly popoverTargetAction: 'hide' }
@@ -22,8 +22,7 @@ export const AnchoredPopover = ({ label, trigger, triggerClassName, children }: 
 
   return (
     <>
-      <button
-        type="button"
+      <Pressable
         popoverTarget={id}
         aria-label={label}
         onClick={(e) => {
@@ -32,7 +31,7 @@ export const AnchoredPopover = ({ label, trigger, triggerClassName, children }: 
         className={triggerClassName}
       >
         {trigger}
-      </button>
+      </Pressable>
       <div
         id={id}
         popover="auto"

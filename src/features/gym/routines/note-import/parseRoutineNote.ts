@@ -1,3 +1,4 @@
+import { MAX_DURATION_SEC } from '../../log/trackLogic'
 import { MAX_REPS, MAX_REST_SEC, MAX_SETS } from '../../types'
 import { alternativeNames } from './alternativeNames'
 
@@ -30,6 +31,8 @@ const DAY_HEADER = /^(?:day|ngày|buổi)\s*(\d+)(?!\d)\s*[:.-]?\s*(.*)$/i
 /** "3x8", "3-5 sets", "1 top set", "top set + 2 back-offs". */
 const SCHEME = /^(?:\d+(?:-\d+)?\s*(?:x\s*\d|(?:[a-z]+\s+){0,3}(?:sets?|hiệp)(?![a-z]))|top\b.*back-?offs?)/i
 const INLINE_SCHEME = /^(.+?)[\s-]+(\d+(?:-\d+)?\s*(?:x\s*\d|(?:sets?|hiệp)(?![a-z])).*)$/i
+/** "80kg 3x5": loads aren't imported, and their number must not be read as the set count. */
+const LOAD = /\d+(?:[.,]\d+)?(?:-\d+(?:[.,]\d+)?)?\s*(?:kgs?|lbs?)(?![a-z])/gi
 const LABEL = /^(?:goal|setup|notes?|rest|tips?|warm-?\s?up|schedule|mục tiêu|ghi chú|nghỉ)\b/i
 const TIMED = /^\d+(?:-\d+)?\s*(?:min|minutes?|phút|sec|seconds?|giây|s)(?![a-z])/i
 
@@ -60,7 +63,10 @@ const parseSets = (scheme: string): number => {
 
 const parseAmount = (scheme: string): Pick<NoteExercise, 'reps' | 'durationSec'> => {
   const timed = /(?:x|of)\s*(\d+)(?:-\d+)?\s*(s|secs?|seconds?|giây|mins?|minutes?|phút)(?![a-z])/i.exec(scheme)
-  if (timed) return { reps: null, durationSec: Number(timed[1]) * (/^(?:m|p)/i.test(timed[2] ?? '') ? 60 : 1) }
+  if (timed) {
+    const sec = Number(timed[1]) * (/^(?:m|p)/i.test(timed[2] ?? '') ? 60 : 1)
+    return { reps: null, durationSec: Math.min(sec, MAX_DURATION_SEC) }
+  }
   const reps = firstNumber(scheme, /x\s*(\d+)/i, /(?:sets?|hiệp) (?:of )?(\d+)/i, /(\d+)(?:-\d+)?\s*(?:reps?|lần)/i, /\((\d+)-\d+\)/)
   return { reps: reps === null ? null : Math.min(reps, MAX_REPS), durationSec: null }
 }
@@ -74,7 +80,7 @@ const splitLine = (line: string): { readonly name: string; readonly scheme: stri
 
 /** Null = a remark. A bulleted line is an exercise unless it is labelled or timed (cardio); a plain line needs sets. */
 const parseExercise = (raw: string): NoteExercise | null => {
-  const line = normalize(raw.replace(BULLET, ''))
+  const line = normalize(raw.replace(BULLET, '')).replace(LOAD, ' ').trim()
   const { name, scheme } = splitLine(line)
   if (name === '' || LABEL.test(name) || TIMED.test(scheme)) return null
   if (!SCHEME.test(scheme) && !BULLET.test(raw)) return null

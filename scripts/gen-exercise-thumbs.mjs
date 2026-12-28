@@ -11,7 +11,7 @@ const QUALITY = 72
 const PARALLEL = 6
 
 const root = join(import.meta.dirname, '..')
-const generated = readFileSync(join(root, 'src/features/gym/exercises/exerciseMedia.generated.ts'), 'utf8')
+const generated = readFileSync(join(root, 'src/features/gym/exercise/exerciseMedia.generated.ts'), 'utf8')
 const sha = generated.match(/DATASET_SHA = '([0-9a-f]+)'/)?.[1]
 if (!sha) throw new Error('DATASET_SHA not found in exerciseMedia.generated.ts')
 const photos = [...new Set([...generated.matchAll(/photo: '([^']+)'/g)].map((m) => m[1]))]

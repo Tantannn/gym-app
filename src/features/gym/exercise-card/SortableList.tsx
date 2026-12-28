@@ -13,6 +13,7 @@ import { GripVertical } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 
 /** The rendered drag handle button; the item places it where it wants. */
 export type DragHandle = ReactNode
@@ -97,8 +98,7 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
   const { t } = useTranslation()
 
   const handle = (
-    <button
-      type="button"
+    <Pressable
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
@@ -106,7 +106,7 @@ const SortableRow = ({ id, name, animation, children }: RowProps) => {
       className="-ml-1 flex h-9 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted active:cursor-grabbing"
     >
       <GripVertical className="size-4" aria-hidden />
-    </button>
+    </Pressable>
   )
   return (
     <li

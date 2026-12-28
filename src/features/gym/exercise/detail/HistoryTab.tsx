@@ -1,6 +1,7 @@
 import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage, useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import { recordSetId } from '../../log/prLogic'
 import { exerciseHistory } from '../../log/recordsLogic'
 import { formatSetSummary, sideNote, trackFor } from '../../log/trackLogic'
@@ -36,17 +37,16 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
       <ul className="space-y-3">
         {sessions.map((s) => (
           <li key={s.workoutId} className="rounded-2xl bg-surface p-4">
-            <button
-              type="button"
+            <Pressable
               onClick={() => setOpenId(s.workoutId)}
-              className="flex w-full items-center gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-accent"
+              className="flex w-full items-center gap-2 rounded-lg text-left"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{s.workoutName}</span>
                 <span className="block text-sm text-muted">{formatDate(s.startedAt, lang)}</span>
               </span>
               <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-            </button>
+            </Pressable>
             <ol className="mt-3 space-y-1.5">
               {s.sets.map((set, i) => (
                 <li key={set.id} className="flex items-center gap-3 tabular-nums">

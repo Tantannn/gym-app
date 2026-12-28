@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { SegmentedToggle } from '@/ui'
 import { formatTotal, unitToKg, type WeightUnit } from '../weight/weightLogic'
 import { setWeightPrefs, useWeightPrefs } from '../weight/weightPrefs'
 
-const UNITS = ['kg', 'lb'] as const satisfies readonly WeightUnit[]
+const UNITS = [
+  { value: 'kg', label: 'kg' },
+  { value: 'lb', label: 'lb' },
+] as const satisfies readonly { value: WeightUnit; label: string }[]
 
 /** kg/lb switch + default bar weight (exercises can pick their own). Values convert; nothing stored changes. */
 export const WeightSettings = () => {
@@ -34,19 +38,7 @@ export const WeightSettings = () => {
           className="h-8 w-14 [appearance:textfield] rounded-md bg-surface-2 text-center text-fg tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
         />
       </label>
-      <div role="group" aria-label={t('settings.weight.unit')} className="inline-flex rounded-md bg-surface-2 p-0.5">
-        {UNITS.map((u) => (
-          <button
-            key={u}
-            type="button"
-            aria-pressed={prefs.unit === u}
-            onClick={() => setWeightPrefs({ unit: u })}
-            className={`h-7 rounded px-2.5 text-xs font-medium ${prefs.unit === u ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
-          >
-            {u}
-          </button>
-        ))}
-      </div>
+      <SegmentedToggle<WeightUnit> aria-label={t('settings.weight.unit')} options={UNITS} value={prefs.unit} onChange={(unit) => setWeightPrefs({ unit })} />
     </div>
   )
 }

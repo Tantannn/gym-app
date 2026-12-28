@@ -1,6 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslation } from '@/core/i18n'
+import { Button, Pressable } from '@/ui'
 import { addRoutineSet, patchRoutineSet, removeRoutineSet } from '../routineLogic'
 import { trackFor, trackHeaders } from '../../log/trackLogic'
 import { MAX_SETS, setLabels, type RoutineExercise } from '../../types'
@@ -13,7 +14,7 @@ import type { ExerciseMenuActions } from '../../exercise-card/header/ExerciseMen
 import type { DragHandle } from '../../exercise-card/SortableList'
 import { SetBadge } from '../../exercise-card/SetBadge'
 import { SwipeReveal } from '../../exercise-card/SwipeReveal'
-import { ADD_SET_BTN, CARD, ROW_MOTION, ROW_REMOVE, TABLE_HEAD } from '../../exercise-card/styles'
+import { CARD, ROW_MOTION, ROW_REMOVE, TABLE_HEAD } from '../../exercise-card/styles'
 
 type Props = {
   readonly exercise: RoutineExercise
@@ -73,28 +74,27 @@ export const DayExerciseCard = ({ exercise: ex, handle, actions, onChange }: Pro
                     onChange(patchRoutineSet(ex, i, weightKg === undefined ? rest : { ...rest, kg: weightKg }))
                   }
                 />
-                <button
-                  type="button"
+                <Pressable
                   onClick={() => onChange(removeRoutineSet(ex, i))}
                   aria-label={t('exerciseCard.setRow.remove', { n: i + 1 })}
                   className={ROW_REMOVE}
                 >
                   <X className="size-4" aria-hidden />
-                </button>
+                </Pressable>
               </div>
             </SwipeReveal>
           </motion.li>
         ))}
       </AnimatePresence>
     </ol>
-    <button
-      type="button"
+    <Button
+      variant="neutral"
       disabled={ex.sets.length >= MAX_SETS}
       onClick={() => onChange(addRoutineSet(ex))}
-      className={ADD_SET_BTN}
+      className="w-full"
     >
       <Plus className="size-5" aria-hidden /> {t('workout.card.addSet')}
-    </button>
+    </Button>
   </section>
   )
 }

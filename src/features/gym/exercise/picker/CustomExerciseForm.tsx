@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
+import { Button } from '@/ui'
 import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from '../exerciseLibrary'
 import { createCustomExercise } from '../../data/gymRepo'
 import type { CustomExercise } from '../../types'
@@ -24,13 +25,13 @@ export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
 
   if (name === null)
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         onClick={() => setName(initialName.trim())}
-        className="flex h-11 w-full items-center justify-center gap-1 rounded-lg text-sm text-accent hover:bg-surface-2"
+        className="w-full text-sm"
       >
         <Plus className="size-4" aria-hidden /> {t('picker.createCustom')}
-      </button>
+      </Button>
     )
 
   const submit = (e: FormEvent) => {
@@ -74,12 +75,12 @@ export const CustomExerciseForm = ({ initialName, onCreated }: Props) => {
           </option>
         ))}
       </select>
-      <button type="button" onClick={() => setName(null)} className="h-11 rounded-lg px-3 text-muted">
+      <Button variant="quiet" onClick={() => setName(null)}>
         {t('common.cancel')}
-      </button>
-      <button type="submit" className="h-11 rounded-lg bg-surface-2 px-3 font-medium text-accent">
+      </Button>
+      <Button submit>
         {t('picker.create')}
-      </button>
+      </Button>
     </form>
   )
 }

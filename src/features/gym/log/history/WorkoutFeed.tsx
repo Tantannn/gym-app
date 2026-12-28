@@ -2,7 +2,7 @@ import { ArrowUp, PartyPopper } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
-import { askConfirm } from '@/ui'
+import { askConfirm, Button, IconButton } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { MetricToggle } from '../chart/MetricToggle'
@@ -67,21 +67,21 @@ export const WorkoutFeed = () => {
       </ul>
       {remaining > 0 && (
         <div ref={moreRef} className="pt-4 pb-6">
-          <button type="button" onClick={showMore} className="h-11 w-full rounded-lg bg-surface-2 font-medium text-accent">
+          <Button onClick={showMore} className="w-full">
             {t('history.feed.showMore')}
-          </button>
+          </Button>
         </div>
       )}
       {shown > PAGE_SIZE && (
         <div className="pointer-events-none sticky bottom-4 flex justify-end">
-          <button
-            type="button"
+          <IconButton
+            tone="solid"
             aria-label={t('history.feed.backToTop')}
             onClick={() => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-surface-2 text-accent shadow-lg"
+            className="pointer-events-auto shadow-lg"
           >
             <ArrowUp className="size-5" aria-hidden />
-          </button>
+          </IconButton>
         </div>
       )}
       {remaining <= 0 && (

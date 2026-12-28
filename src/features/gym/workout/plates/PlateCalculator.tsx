@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
+import { ToggleChip } from '@/ui'
 import type { WorkoutSet } from '../../types'
 import { BARS, loadBar, PLATES } from '../../weight/plateLogic'
 import { formatTotal, prefsForExercise, unitToKg } from '../../weight/weightLogic'
@@ -16,9 +17,6 @@ type Props = {
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
 }
-
-const CHIP = 'h-11 shrink-0 rounded-full px-4 font-medium tabular-nums transition-colors'
-const on = (active: boolean) => (active ? 'bg-accent text-white' : 'bg-surface-2 text-fg')
 
 /** First unticked set with a weight, else the last set with one: the one you're about to load. */
 const defaultSetId = (sets: readonly WorkoutSet[]) =>
@@ -57,16 +55,17 @@ export const PlateCalculator = ({ exerciseName, exerciseId, sets, open, onOpenCh
             {weighted.length > 1 && (
               <div role="radiogroup" aria-label={t('common.set')} className="mt-4 flex gap-2 overflow-x-auto px-4">
                 {weighted.map((s) => (
-                  <button
+                  <ToggleChip
                     key={s.id}
-                    type="button"
                     role="radio"
                     aria-checked={s.id === target?.id}
                     onClick={() => setPickedId(s.id)}
-                    className={`${CHIP} h-9 text-sm ${on(s.id === target?.id)}`}
+                    active={s.id === target?.id}
+                    shape="pill"
+                    className="h-9 shrink-0 px-4 text-sm font-medium"
                   >
                     {t('exerciseCard.setRow.name', { n: sets.indexOf(s) + 1 })}
-                  </button>
+                  </ToggleChip>
                 ))}
               </div>
             )}
@@ -101,15 +100,16 @@ export const PlateCalculator = ({ exerciseName, exerciseId, sets, open, onOpenCh
                   <p className="text-sm text-muted">{t('exerciseCard.plates.platesHint', { unit })}</p>
                   <div className="flex gap-2 overflow-x-auto pb-1">
                     {PLATES[unit].map((p) => (
-                      <button
+                      <ToggleChip
                         key={p}
-                        type="button"
                         aria-pressed={!prefs.platesOff[unit].includes(p)}
                         onClick={() => togglePlate(p)}
-                        className={`${CHIP} min-w-11 px-3 ${on(!prefs.platesOff[unit].includes(p))}`}
+                        active={!prefs.platesOff[unit].includes(p)}
+                        shape="pill"
+                        className="h-11 min-w-11 shrink-0 px-3 font-medium"
                       >
                         {p}
-                      </button>
+                      </ToggleChip>
                     ))}
                   </div>
                 </div>
@@ -120,16 +120,17 @@ export const PlateCalculator = ({ exerciseName, exerciseId, sets, open, onOpenCh
                       const kg = unitToKg(b.value, unit)
                       const active = Math.abs(prefs.barKg - kg) < 0.01
                       return (
-                        <button
+                        <ToggleChip
                           key={b.value}
-                          type="button"
                           aria-pressed={active}
                           onClick={() => setExerciseBar(exerciseId, kg)}
-                          className={`${CHIP} ${on(active)}`}
+                          active={active}
+                          shape="pill"
+                          className="h-11 shrink-0 px-4 font-medium"
                         >
                           {b.label} ({b.value}
                           {unit})
-                        </button>
+                        </ToggleChip>
                       )
                     })}
                   </div>

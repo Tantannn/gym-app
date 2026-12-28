@@ -1,5 +1,6 @@
 import { MoreHorizontal } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
+import { Button, IconButton, Pressable } from '@/ui'
 import type { RoutineDay } from '../types'
 import type { DragHandle } from '../exercise-card/SortableList'
 import { NoteCard } from '../note/NoteCard'
@@ -34,28 +35,28 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
       <div className="flex items-center gap-1">
         <span className="relative z-10 flex">{handle}</span>
         <h3 className="min-w-0 flex-1">
-          <button
-            type="button"
+          <Pressable
+            focusRing="none"
             onClick={onOpen}
             aria-current={selected ? 'true' : undefined}
             data-ripple-host="article"
-            className="block w-full truncate text-left text-lg font-semibold outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-accent"
+            className="block w-full truncate text-left text-lg font-semibold after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-accent"
           >
             {day.name}
-          </button>
+          </Pressable>
         </h3>
-        <button
-          type="button"
+        <IconButton
+          size="sm"
           aria-haspopup="menu"
           aria-label={t('routines.card.moreActions', { name: day.name })}
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
             onMenu(r.right, r.bottom)
           }}
-          className="relative z-10 -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-line/50"
+          className="relative z-10 -mr-2"
         >
           <MoreHorizontal className="size-5" aria-hidden />
-        </button>
+        </IconButton>
       </div>
       <p className="mt-1 line-clamp-2 text-muted">{summary || t('routines.card.noExercises')}</p>
       {day.note?.trim() && (
@@ -63,14 +64,15 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
           <NoteCard note={day.note.trim()} tone="routine" clamp />
         </div>
       )}
-      <button
-        type="button"
+      <Button
+        size="lg"
+        variant="primary"
         onClick={onStart}
         aria-label={t('routines.card.startAria', { name: day.name })}
-        className="relative z-10 mt-3 h-12 w-full rounded-xl bg-accent font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="relative z-10 mt-3 w-full"
       >
         {t('routines.card.start')}
-      </button>
+      </Button>
     </article>
   )
 }

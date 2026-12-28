@@ -9,24 +9,24 @@ import {
   type NotificationAccess,
 } from '../alerts/notifications'
 import { useTranslation } from '@/core/i18n'
+import { Button, Pressable, SegmentedToggle } from '@/ui'
 
 const TEST_DELAY_MS = 5_000
 
 type SwitchProps = { readonly label: string; readonly checked: boolean; readonly onChange: (next: boolean) => void }
 
 const Switch = ({ label, checked, onChange }: SwitchProps) => (
-  <button
-    type="button"
+  <Pressable
     role="switch"
     aria-checked={checked}
     onClick={() => onChange(!checked)}
-    className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
+    className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
   >
     <span>{label}</span>
     <span aria-hidden className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${checked ? 'bg-success' : 'bg-surface-2'}`}>
       <span className={`size-6 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
     </span>
-  </button>
+  </Pressable>
 )
 
 /** Re-checked when the app comes back to the front: the user may have changed it in Android settings. */
@@ -48,13 +48,13 @@ const AccessNotice = () => {
 
   if (access === 'ask')
     return (
-      <button
-        type="button"
+      <Button
+        variant="primary"
         onClick={() => void ensureNotificationPermission().then(() => notificationAccess().then(setAccess))}
-        className="mb-2 h-11 w-full rounded-lg bg-accent text-sm font-semibold text-white"
+        className="mb-2 w-full text-sm"
       >
         {t('settings.alert.allow')}
-      </button>
+      </Button>
     )
   if (access === 'denied')
     return (
@@ -83,25 +83,18 @@ export const AlertSettings = () => {
 
       <div className="flex min-h-11 items-center justify-between gap-3 pt-2">
         <span id="finish-reminder-label">{t('settings.alert.finishReminder')}</span>
-        <div role="group" aria-labelledby="finish-reminder-label" className="inline-flex shrink-0 rounded-md bg-surface-2 p-0.5">
-          {FINISH_REMINDER_HOURS.map((h) => (
-            <button
-              key={h}
-              type="button"
-              aria-pressed={prefs.finishReminderHours === h}
-              onClick={() => setAlertPrefs({ finishReminderHours: h })}
-              className={`h-7 rounded px-2.5 text-xs font-medium ${prefs.finishReminderHours === h ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
-            >
-              {formatReminderDelay(h)}
-            </button>
-          ))}
-        </div>
+        <SegmentedToggle
+          aria-labelledby="finish-reminder-label"
+          options={FINISH_REMINDER_HOURS.map((h) => ({ value: h, label: formatReminderDelay(h) }))}
+          value={prefs.finishReminderHours}
+          onChange={(finishReminderHours) => setAlertPrefs({ finishReminderHours })}
+        />
       </div>
 
       {nativeAlerts ? (
-        <button type="button" onClick={() => void test()} className="mt-2 h-11 w-full rounded-lg bg-surface-2 text-sm font-medium text-accent">
+        <Button onClick={() => void test()} className="mt-2 w-full text-sm">
           {t('settings.alert.test')}
-        </button>
+        </Button>
       ) : (
         <p className="pt-2 text-xs text-muted">{t('settings.alert.webOnly')}</p>
       )}

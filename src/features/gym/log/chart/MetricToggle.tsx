@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useId } from 'react'
+import { Pressable } from '@/ui'
 import { PILL_SPRING } from './pillMotion'
 
 type Props<T extends string> = {
@@ -16,13 +17,12 @@ export const MetricToggle = <T extends string,>({ label, options, value, onChang
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
-        <button
+        <Pressable
           key={o.value}
-          type="button"
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`relative h-9 rounded-full bg-surface-2 px-4 transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`relative h-9 rounded-full bg-surface-2 px-4 transition-colors duration-200 ${
             value === o.value ? 'text-white' : 'text-fg'
           }`}
         >
@@ -30,7 +30,7 @@ export const MetricToggle = <T extends string,>({ label, options, value, onChang
             <motion.span layoutId={pillId} transition={PILL_SPRING} className="absolute inset-0 rounded-full bg-accent" />
           )}
           <span className="relative">{o.label}</span>
-        </button>
+        </Pressable>
       ))}
     </div>
   )

@@ -1,6 +1,7 @@
 import { Play, Square } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { useTick } from '@/core/useTick'
+import { Pressable } from '@/ui'
 import { formatDuration } from '../../log/trackLogic'
 import { setTimerSec } from '../../workout/setTimerLogic'
 
@@ -17,14 +18,13 @@ export const SetTimerButton = ({ timer, label }: { readonly timer: SetTimerProps
   const running = timer.startedAt !== null
   const Icon = running ? Square : Play
   return (
-    <button
-      type="button"
+    <Pressable
       onClick={running ? timer.onStop : timer.onStart}
       aria-label={running ? t('exerciseCard.fields.stopTimer', { label }) : t('exerciseCard.fields.startTimer', { label })}
-      className={`flex h-10 w-full items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-accent ${running ? 'bg-accent text-white' : 'bg-surface-2 text-accent'}`}
+      className={`flex h-10 w-full items-center justify-center rounded-lg ${running ? 'bg-accent text-white' : 'bg-surface-2 text-accent'}`}
     >
       <Icon className="size-4" fill="currentColor" aria-hidden />
-    </button>
+    </Pressable>
   )
 }
 

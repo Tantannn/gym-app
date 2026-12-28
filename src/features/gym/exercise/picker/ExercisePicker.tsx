@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
+import { Button, IconButton, Pressable } from '@/ui'
 import { EQUIPMENT, EXERCISE_LIBRARY, MUSCLES, type Equipment, type Muscle } from '../exerciseLibrary'
 import { filterExercises } from '../exerciseLogic'
 import type { ExercisePick } from '../../routines/routineLogic'
@@ -72,14 +73,13 @@ export const ExercisePicker = (props: Props) => {
     >
       <header className="flex items-center gap-2 border-b border-line p-2">
         <h2 className="flex-1 truncate px-2 font-semibold">{title}</h2>
-        <button
-          type="button"
+        <IconButton
+          tone="muted"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="flex size-11 items-center justify-center text-muted"
         >
           <X className="size-5" aria-hidden />
-        </button>
+        </IconButton>
       </header>
       <div className="space-y-2 p-2">
         <input
@@ -127,8 +127,7 @@ export const ExercisePicker = (props: Props) => {
           return (
             <li key={e.id} className="flex items-center gap-1">
               <ExerciseInfoButton exercise={{ exerciseId: e.id, name: e.name }} />
-              <button
-                type="button"
+              <Pressable
                 role={props.mode === 'add' ? 'checkbox' : undefined}
                 aria-checked={props.mode === 'add' ? on : undefined}
                 onClick={() => choose({ exerciseId: e.id, name: e.name })}
@@ -146,7 +145,7 @@ export const ExercisePicker = (props: Props) => {
                 >
                   <Check className="size-4" strokeWidth={3} aria-hidden />
                 </span>
-              </button>
+              </Pressable>
             </li>
           )
         })}
@@ -158,14 +157,15 @@ export const ExercisePicker = (props: Props) => {
           onCreated={(e) => choose({ exerciseId: e.id, name: e.name })}
         />
         {props.mode === 'add' && (
-          <button
-            type="button"
+          <Button
+            size="lg"
+            variant="primary"
             disabled={picked.length === 0}
             onClick={confirmAdd}
-            className="h-12 w-full rounded-lg bg-accent font-medium text-white disabled:opacity-50"
+            className="w-full"
           >
             {picked.length > 0 ? t('picker.addCount', { count: picked.length }) : t('picker.addExercises')}
-          </button>
+          </Button>
         )}
       </footer>
     </dialog>

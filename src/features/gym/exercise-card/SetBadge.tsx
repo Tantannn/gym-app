@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import type { SetKind } from '../types'
 import { SET_BADGE, SET_KIND_TEXT } from './styles'
 
@@ -28,9 +29,11 @@ const ROW =
 
 /** The set number opens a sheet to pick the set type or remove the set (like Hevy). */
 export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Props) => {
-  const [open, setOpen] = useState(false)
-  useBackHandler(() => setOpen(false), open)
   const { t } = useTranslation()
+
+  const [open, setOpen] = useState(false)
+
+  useBackHandler(() => setOpen(false), open)
 
   const pick = (action: () => void) => {
     setOpen(false)
@@ -57,8 +60,7 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
           <ul className="m-4 divide-y divide-line overflow-hidden rounded-2xl bg-bg">
             {OPTIONS.map((o) => (
               <li key={o.kind}>
-                <button
-                  type="button"
+                <Pressable
                   aria-current={o.kind === kind}
                   onClick={() => pick(() => o.kind !== kind && onKindChange(o.kind))}
                   className={ROW}
@@ -69,14 +71,14 @@ export const SetBadge = ({ label, kind, position, onKindChange, onRemove }: Prop
                     <span className="block truncate text-xs text-muted">{t(o.hint)}</span>
                   </span>
                   {o.kind === kind && <span className="size-2 rounded-full bg-accent" aria-hidden />}
-                </button>
+                </Pressable>
               </li>
             ))}
             <li>
-              <button type="button" onClick={() => pick(onRemove)} className={ROW}>
+              <Pressable onClick={() => pick(onRemove)} className={ROW}>
                 <X className="size-6 text-danger" aria-hidden />
                 <span className="font-medium">{t('exerciseCard.setKind.removeSet')}</span>
-              </button>
+              </Pressable>
             </li>
           </ul>
         </Drawer.Content>

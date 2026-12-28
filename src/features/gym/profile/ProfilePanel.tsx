@@ -1,11 +1,12 @@
 import { Settings } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { avatarUrl, useAuthState } from '@/features/auth'
+import { IconButton } from '@/ui'
 import { useWorkouts } from '../data/useGymData'
 import { BodyWeightSection } from '../log/body-weight/BodyWeightSection'
 import { WorkoutFeed } from '../log/history/WorkoutFeed'
 import { ProgressSection } from '../log/progress/ProgressSection'
-import { HEADER_ACTION, PageHeader } from '../shell/PageHeader'
+import { PageHeader } from '../shell/PageHeader'
 import { MonthReportLink } from './report/MonthReportLink'
 import { WeightSettings } from './WeightSettings'
 
@@ -26,9 +27,9 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
       <PageHeader
         title={name}
         actions={
-          <button type="button" onClick={onSettings} aria-label={t('settings.title')} className={HEADER_ACTION}>
+          <IconButton onClick={onSettings} aria-label={t('settings.title')}>
             <Settings className="size-6" aria-hidden />
-          </button>
+          </IconButton>
         }
       />
       <div className="flex items-center gap-5 py-3">

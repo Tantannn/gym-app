@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type ReactNode } from 'react'
 import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
-import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu, showUndo } from '@/ui'
+import { askConfirm, MENU_ICON, MenuItem, MenuSection, PopupMenu, Pressable, showUndo } from '@/ui'
 import { createRoutine, deleteRoutine, updateRoutine, writeDayMove } from '../data/gymRepo'
 import { gymKeys } from '../data/useGymData'
 import { copyDays, duplicateDay, moveDay, newDay, nextDayName, patchDay, reorderById } from './routineLogic'
@@ -138,13 +138,12 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
               />
             )}
           />
-          <button
-            type="button"
+          <Pressable
             onClick={openAddDay}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50 focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50"
           >
             <Plus className="size-5" aria-hidden /> {t('routines.group.addDayButton')}
-          </button>
+          </Pressable>
         </div>
       )}
 

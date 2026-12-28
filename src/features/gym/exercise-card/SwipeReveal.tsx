@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 
 const REVEAL_PX = 88
 /** Movement before we decide between "swipe" and "scroll". */
@@ -72,9 +73,8 @@ export const SwipeReveal = ({ onDelete, children }: Props) => {
 
   return (
     <div className="relative overflow-hidden rounded-lg">
-      <button
+      <Pressable
         ref={deleteRef}
-        type="button"
         onClick={() => {
           // Close first: rows keyed by position would hand the open state to the next row.
           setOpen(false)
@@ -86,7 +86,7 @@ export const SwipeReveal = ({ onDelete, children }: Props) => {
         className="invisible absolute inset-y-0 right-0 flex items-center justify-center bg-danger px-6 text-sm font-medium text-white"
       >
         {t('common.delete')}
-      </button>
+      </Pressable>
       <div
         ref={rowRef}
         onPointerDown={onPointerDown}

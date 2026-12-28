@@ -9,8 +9,6 @@ export const ROW_REMOVE =
   'mx-auto flex size-7 items-center justify-center rounded text-muted opacity-0 group-hover:opacity-100 hover:text-danger focus-visible:opacity-100 pointer-coarse:hidden'
 /** Set-type letter colour (W gold, F red, D blue); normal sets keep the default text colour. */
 export const SET_KIND_TEXT = { normal: '', warmup: 'text-gold', failure: 'text-danger', drop: 'text-accent' } as const
-export const ADD_SET_BTN =
-  'flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-surface-2 font-medium hover:brightness-110 disabled:opacity-50'
 /** Flat on the page background, like a feed: separation comes from spacing, not a card box. */
 export const CARD = 'space-y-3 py-2'
 /** Pill buttons under the exercise name (rest, per side). */

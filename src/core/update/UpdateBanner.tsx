@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import { dismissUpdate, useDismissedUpdate } from './dismissedUpdate'
 import { useUpdateAvailable } from './useUpdateAvailable'
 
@@ -17,9 +18,9 @@ export const UpdateBanner = () => {
       <a href={release.url} target="_blank" rel="noreferrer" className="shrink-0 font-semibold underline">
         {t('app.update.download')}
       </a>
-      <button type="button" aria-label={t('app.update.dismiss')} onClick={() => dismissUpdate(release.version)} className="shrink-0 p-1">
+      <Pressable aria-label={t('app.update.dismiss')} onClick={() => dismissUpdate(release.version)} className="shrink-0 p-1">
         <X className="size-4" aria-hidden />
-      </button>
+      </Pressable>
     </div>
   )
 }
