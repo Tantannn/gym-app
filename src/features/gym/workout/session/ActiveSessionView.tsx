@@ -7,7 +7,7 @@ import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useInView } from '@/core/useInView'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm, showUndo } from '@/ui'
+import { askConfirm, Button, IconButton, showUndo } from '@/ui'
 import { getActiveSession, setActiveSession } from '../activeSessionStore'
 import { saveWorkout, updateRoutine } from '../../data/gymRepo'
 import {
@@ -191,14 +191,13 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       <AnimatePresence>{pr && <PrToast key={pr.key} notice={pr} onDone={() => setPr(null)} />}</AnimatePresence>
       <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-bg px-4">
         <header className="flex items-center gap-2 py-2">
-          <button
-            type="button"
+          <IconButton
             onClick={onMinimize}
             aria-label={t('workout.minimize')}
-            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2"
+            className="-ml-2"
           >
             <ChevronDown className="size-6" aria-hidden />
-          </button>
+          </IconButton>
           {/* Once the stats row scrolls under the header, the time takes the name's place. */}
           {statsInView ? (
             <input
@@ -212,9 +211,9 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
               <WorkoutClock {...clock} className="h-10 rounded-lg pr-2 text-left text-lg font-semibold text-accent" />
             </div>
           )}
-          <button type="button" onClick={() => void finish()} className="h-10 rounded-lg bg-accent px-4 font-semibold text-white">
+          <Button size="sm" variant="primary" onClick={() => void finish()}>
             {t('workout.finishButton')}
-          </button>
+          </Button>
         </header>
       </div>
 
@@ -284,17 +283,18 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           )}
         />
 
-        <button
-          type="button"
+        <Button
+          size="lg"
+          variant="primary"
           onClick={() => setPicking({ kind: 'add' })}
-          className="flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-accent font-semibold text-white"
+          className="w-full"
         >
           <Plus className="size-5" aria-hidden /> {t('workout.addExercise')}
-        </button>
+        </Button>
 
-        <button type="button" onClick={() => void discard()} className="h-12 w-full rounded-xl bg-surface-2 font-semibold text-danger">
+        <Button size="lg" variant="danger" onClick={() => void discard()} className="w-full">
           {t('workout.discardWorkout')}
-        </button>
+        </Button>
       </div>
 
       <AnimatePresence>

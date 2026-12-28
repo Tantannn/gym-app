@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId, useState } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { IconButton, Pressable } from '@/ui'
 import { useWorkouts } from '../../data/useGymData'
 import type { ExerciseRef } from '../../types'
 import { useExerciseMedia } from '../media/useExerciseMedia'
@@ -47,16 +48,15 @@ export const ExerciseDetail = ({ exercise, onClose }: Props) => {
     <FullScreenLayer label={exercise.name} onEscape={onClose}>
       <header className="sticky top-0 z-10 bg-bg">
         <div className="flex items-center gap-1 px-2 py-2">
-          <button type="button" onClick={onClose} aria-label={t('progress.back')} className="flex size-11 items-center justify-center rounded-full hover:bg-surface-2">
+          <IconButton onClick={onClose} aria-label={t('progress.back')}>
             <ArrowLeft className="size-6" aria-hidden />
-          </button>
+          </IconButton>
           <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{exercise.name}</h2>
         </div>
         <div role="tablist" aria-label={t('progress.exerciseSections')} className="flex border-b border-line">
           {TABS.map((id) => (
-            <button
+            <Pressable
               key={id}
-              type="button"
               role="tab"
               id={`${ids}-${id}`}
               aria-selected={tab === id}
@@ -68,7 +68,7 @@ export const ExerciseDetail = ({ exercise, onClose }: Props) => {
               {tab === id && (
                 <motion.span layoutId={`${ids}-tab-underline`} className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-accent" />
               )}
-            </button>
+            </Pressable>
           ))}
         </div>
       </header>

@@ -1,5 +1,5 @@
 import { useTranslation } from '@/core/i18n'
-import { place } from '@/ui'
+import { place, ToggleChip } from '@/ui'
 import { MAX_RIR } from '../../types'
 
 type Props = {
@@ -36,18 +36,18 @@ export const RirPicker = ({ anchor, label, rir, onPick, onClose }: Props) => {
       <p className="mb-1.5 px-1 text-xs text-muted">{t('exerciseCard.setRow.rirQuestion')}</p>
       <div className="flex gap-1">
         {OPTIONS.map((v) => (
-          <button
+          <ToggleChip
             key={v}
-            type="button"
             aria-pressed={v === rir}
             onClick={() => {
               onPick(v)
               onClose()
             }}
-            className={`h-10 min-w-10 rounded-lg px-2 font-semibold tabular-nums ${v === rir ? 'bg-accent text-white' : 'bg-surface-2'}`}
+            active={v === rir}
+            className="h-10 min-w-10 px-2 font-semibold"
           >
             {v === MAX_RIR ? `${v}+` : v}
-          </button>
+          </ToggleChip>
         ))}
       </div>
     </div>

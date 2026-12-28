@@ -1,11 +1,11 @@
-// Generates src/features/gym/exercises/exerciseMedia.generated.ts from free-exercise-db
+// Generates src/features/gym/exercise/exerciseMedia.generated.ts from free-exercise-db
 // (https://github.com/yuhonas/free-exercise-db, Unlicense / public domain).
 // Run: node scripts/gen-exercise-media.mjs   (needs network; output is committed)
 import fs from 'node:fs'
 
 export const DATASET_SHA = '1932bd844ae839ec2d9bcdc95be43f49636ee0d4'
-const LIBRARY = new URL('../src/features/gym/exercises/exerciseLibrary.ts', import.meta.url)
-const OUT = new URL('../src/features/gym/exercises/exerciseMedia.generated.ts', import.meta.url)
+const LIBRARY = new URL('../src/features/gym/exercise/exerciseLibrary.ts', import.meta.url)
+const OUT = new URL('../src/features/gym/exercise/exerciseMedia.generated.ts', import.meta.url)
 
 /** Our library id -> dataset id. Hand-picked; a close variant is fine (same movement, muscles). */
 const PHOTO = {

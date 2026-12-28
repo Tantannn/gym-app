@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from '@/core/i18n'
-import { InlineTitle } from '@/ui'
+import { IconButton, InlineTitle, Pressable } from '@/ui'
 
 type Rename = {
   readonly onSave: (name: string) => void
@@ -23,6 +23,7 @@ type Props = {
 /** Folder-style row: caret + name in muted text, "⋯" always visible. */
 export const RoutineHeader = (props: Props) => {
   const { handle, name, collapsed, controlsId, onToggle, onMenu, menuOpen, rename } = props
+
   const { t } = useTranslation()
 
   if (rename) {
@@ -38,19 +39,17 @@ export const RoutineHeader = (props: Props) => {
     <div className="flex min-h-11 items-center gap-0.5">
       {handle}
       <h2 className="min-w-0 flex-1">
-        <button
-          type="button"
+        <Pressable
           aria-expanded={!collapsed}
           aria-controls={controlsId}
           onClick={onToggle}
-          className="flex h-11 max-w-full items-center gap-2 rounded-md pr-2 text-lg text-muted focus-visible:outline-2 focus-visible:outline-accent"
+          className="flex h-11 max-w-full items-center gap-2 rounded-md pr-2 text-lg text-muted"
         >
           <Caret className="size-5 shrink-0" aria-hidden />
           <span className="truncate">{name}</span>
-        </button>
+        </Pressable>
       </h2>
-      <button
-        type="button"
+      <IconButton
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         aria-label={t('exerciseCard.menu.options', { name })}
@@ -58,10 +57,9 @@ export const RoutineHeader = (props: Props) => {
           const r = e.currentTarget.getBoundingClientRect()
           onMenu(r.left, r.bottom + 4)
         }}
-        className="flex size-11 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
       >
         <MoreHorizontal className="size-5" aria-hidden />
-      </button>
+      </IconButton>
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { RangeToggle } from '../chart/RangeToggle'
 import { rangeStartMs, type TimeRange } from '../rangeLogic'
 import { BodyWeightChart } from './BodyWeightChart'
 import { BodyWeightForm } from './BodyWeightForm'
-import { bodyWeightPoints, bodyWeightTrend, MIN_DAYS_TO_COMPARE } from './bodyWeightLogic'
+import { bodyWeightPoints, bodyWeightTrend, formatWeightChange, MIN_DAYS_TO_COMPARE } from './bodyWeightLogic'
 
 /** Collapsed: just the 7-day average. Open: daily weigh-in, the 7-day average against the week before, and the chart. */
 export const BodyWeightSection = () => {
@@ -25,7 +25,7 @@ export const BodyWeightSection = () => {
   const from = rangeStartMs(now, range)
   const points = bodyWeightPoints(entries).filter((p) => p.time >= from)
   const format = (kg: number) => `${kgToUnit(kg, unit).toFixed(1)} ${unit}`
-  const change = changeKg !== null && `${changeKg > 0 ? '+' : ''}${format(changeKg)}`
+  const change = changeKg !== null && formatWeightChange(changeKg, unit)
 
   return (
     <section aria-labelledby="body-weight-heading" className="mb-6 rounded-xl bg-surface">

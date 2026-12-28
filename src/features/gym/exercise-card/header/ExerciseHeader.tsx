@@ -1,5 +1,6 @@
 import { useTranslation } from '@/core/i18n'
 import { useUid } from '@/features/auth'
+import { Pressable } from '@/ui'
 import { saveExerciseNote } from '../../data/gymRepo'
 import { useExerciseNote } from '../../data/useGymData'
 import { askNote } from '../../note/askNote'
@@ -60,28 +61,26 @@ export const ExerciseHeader = ({ name, exerciseId, restSec, onRestChange, handle
         <RestChip name={name} restSec={restSec} onChange={onRestChange} />
         {perSide && (
           <div className="flex">
-            <button
-              type="button"
+            <Pressable
               aria-pressed={perSide.on}
               onClick={perSide.onToggle}
               title={t('exerciseCard.perSideHint')}
               className={`${CHIP} transition-colors ${perSide.on ? 'bg-accent/15 text-accent' : ''} ${perSide.on && bar ? 'rounded-r-none' : ''}`}
             >
               {t('exerciseCard.perSide')}
-            </button>
+            </Pressable>
             {perSide.on && bar && <BarChip name={name} {...bar} />}
           </div>
         )}
         {rir && (
-          <button
-            type="button"
+          <Pressable
             aria-pressed={rir.on}
             onClick={rir.onToggle}
             title={t('exerciseCard.rirHint')}
             className={`${CHIP} transition-colors ${rir.on ? 'bg-accent/15 text-accent' : ''}`}
           >
             {t('exerciseCard.rir')}
-          </button>
+          </Pressable>
         )}
       </div>
       {suggestion && <WeightSuggestion {...suggestion} />}

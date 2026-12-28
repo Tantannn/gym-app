@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
-import { askConfirm, dismissUndo, showUndo } from '@/ui'
+import { askConfirm, Button, dismissUndo, showUndo } from '@/ui'
 import { deleteWorkout, saveWorkout } from '../../data/gymRepo'
 import { prSetFor } from '../prLogic'
 import { moveItem } from '../../routines/routineLogic'
@@ -81,13 +81,13 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
   return (
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg px-2 py-2">
-        <button type="button" onClick={() => void cancel()} className="h-10 rounded-lg px-3 text-muted hover:bg-surface-2">
+        <Button size="sm" variant="quiet" onClick={() => void cancel()}>
           {t('common.cancel')}
-        </button>
+        </Button>
         <h2 className="min-w-0 flex-1 truncate text-center text-lg font-semibold">{t('history.editor.title')}</h2>
-        <button type="button" onClick={() => void save()} className="h-10 rounded-lg bg-accent px-4 font-semibold text-white">
+        <Button size="sm" variant="primary" onClick={() => void save()}>
           {t('common.save')}
-        </button>
+        </Button>
       </header>
 
       <div className="flex-1 space-y-3 p-4">
@@ -130,13 +130,14 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
             />
           )}
         />
-        <button
-          type="button"
+        <Button
+          size="lg"
+          variant="primary"
           onClick={() => setPicking({ kind: 'add' })}
-          className="flex h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-accent font-semibold text-white"
+          className="w-full"
         >
           <Plus className="size-5" aria-hidden /> {t('workout.addExercise')}
-        </button>
+        </Button>
         <p className="text-center text-sm text-muted">{t('history.editor.emptyHint')}</p>
       </div>
 

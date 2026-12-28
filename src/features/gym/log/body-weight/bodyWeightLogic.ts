@@ -1,4 +1,5 @@
 import type { BodyWeight } from '../../types'
+import { kgToUnit, type WeightUnit } from '../../weight/weightLogic'
 
 /** Days with a weigh-in needed in a week before its average is worth comparing. */
 export const MIN_DAYS_TO_COMPARE = 3
@@ -46,4 +47,11 @@ export const bodyWeightTrend = (entries: readonly BodyWeight[], now: Date): Body
     avgKg: week.length > 0 ? averageKg(week) : null,
     changeKg: comparable ? averageKg(week) - averageKg(before) : null,
   }
+}
+
+/** "+0.4 kg", "-1.2 kg"; a change that rounds to zero is "0.0 kg", never "-0.0 kg". */
+export const formatWeightChange = (kg: number, unit: WeightUnit): string => {
+  const rounded = Math.round(kgToUnit(kg, unit) * 10) / 10
+  if (rounded === 0) return `0.0 ${unit}`
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)} ${unit}`
 }

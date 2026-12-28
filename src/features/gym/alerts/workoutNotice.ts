@@ -43,16 +43,17 @@ const positionLabel = (next: UpNext) => {
   return { label: label === 'Warm-up' ? t('common.warmup') : t('common.set'), n, of }
 }
 
+const weightLabel = (weightKg: number | null, entry: WeightEntry, prefs: WeightPrefs): string | null => {
+  if (weightKg === null) return null
+  const weight = displayWeight(weightKg, entry, prefs)
+  return entry === 'perSide' ? t('settings.notice.weightPerSide', { weight, unit: prefs.unit }) : `${weight} ${prefs.unit}`
+}
+
 /** "45 kg/side × 5 reps", as typed in the row; null when the set is still empty. */
 export const setTargetLabel = (set: WorkoutSet, track: Track, entry: WeightEntry, prefs: WeightPrefs): string | null => {
   switch (track) {
     case 'weightReps': {
-      const weight =
-        set.weightKg === null
-          ? null
-          : entry === 'perSide'
-            ? t('settings.notice.weightPerSide', { weight: displayWeight(set.weightKg, entry, prefs), unit: prefs.unit })
-            : `${displayWeight(set.weightKg, entry, prefs)} ${prefs.unit}`
+      const weight = weightLabel(set.weightKg, entry, prefs)
       const reps = set.reps === null ? null : t('settings.notice.reps', { count: set.reps })
       return [weight, reps].filter((p) => p !== null).join(' × ') || null
     }

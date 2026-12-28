@@ -1,6 +1,7 @@
 import { Dumbbell, House, User, type LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import type { GymTab } from '../types'
 
 // Label key: `app.nav.<id>`.
@@ -22,11 +23,10 @@ export const BottomNav = ({ tab, onSelect }: Props) => {
           const active = tab === id
           return (
             <li key={id} className="flex-1">
-              <button
-                type="button"
+              <Pressable
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelect(id)}
-                className={`flex w-full flex-col items-center gap-0.5 pt-2 pb-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-accent ${active ? 'text-accent' : 'text-fg'}`}
+                className={`flex w-full flex-col items-center gap-0.5 pt-2 pb-1.5 text-xs font-medium ${active ? 'text-accent' : 'text-fg'}`}
               >
                 <span className="relative flex h-8 w-14 items-center justify-center">
                   {active && (
@@ -39,7 +39,7 @@ export const BottomNav = ({ tab, onSelect }: Props) => {
                   <Icon className="relative size-6" aria-hidden />
                 </span>
                 {t(`app.nav.${id}`)}
-              </button>
+              </Pressable>
             </li>
           )
         })}

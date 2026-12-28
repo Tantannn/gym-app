@@ -1,4 +1,5 @@
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import { BARS } from '../../weight/plateLogic'
 import { formatTotal, unitToKg, type WeightUnit } from '../../weight/weightLogic'
 import { CHIP } from '../styles'
@@ -36,27 +37,25 @@ export const BarChip = ({ name, unit, barKg, defaultBarKg, custom, onChange }: P
             const kg = unitToKg(b.value, unit)
             const active = custom && Math.abs(barKg - kg) < 0.01
             return (
-              <button
+              <Pressable
                 key={b.value}
-                type="button"
                 {...close}
                 aria-pressed={active}
                 onClick={() => onChange(kg)}
                 className={`${OPTION} ${active ? 'bg-accent text-white' : 'hover:bg-surface-2'}`}
               >
                 {b.label} · {b.value} {unit}
-              </button>
+              </Pressable>
             )
           })}
-          <button
-            type="button"
+          <Pressable
             {...close}
             aria-pressed={!custom}
             onClick={() => onChange(null)}
             className={`${OPTION} ${!custom ? 'bg-accent text-white' : 'text-muted hover:bg-surface-2'}`}
           >
             {t('exerciseCard.bar.default', { weight: formatTotal(defaultBarKg, unit), unit })}
-          </button>
+          </Pressable>
         </div>
       )}
     </AnchoredPopover>

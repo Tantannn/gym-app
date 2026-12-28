@@ -4,6 +4,7 @@ import { useBackHandler } from '@/core/backButton'
 import { useUid } from '@/features/auth'
 import { createRoutine } from '../../data/gymRepo'
 import { useTranslation } from '@/core/i18n'
+import { Button } from '@/ui'
 import { ROUTINE_TEMPLATES, routineNameFor, templateDays, templateName, type RoutineTemplateId } from './routineTemplates'
 
 type Props = {
@@ -79,12 +80,14 @@ export const NewRoutineSheet = ({ open, onClose, onCreated }: Props) => {
                 </label>
               ))}
             </fieldset>
-            <button
-              type="submit"
-              className="h-12 w-full rounded-xl bg-accent font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            <Button
+              submit
+              size="lg"
+              variant="primary"
+              className="w-full"
             >
               {t('routines.newSheet.create')}
-            </button>
+            </Button>
           </form>
         </Drawer.Content>
       </Drawer.Portal>

@@ -2,7 +2,7 @@ import { ArrowLeft, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
-import { askConfirm } from '@/ui'
+import { askConfirm, Button, IconButton } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { workoutVolume } from '../progressLogic'
@@ -41,9 +41,9 @@ export const WorkoutDetail = ({ workoutId, onClose }: Props) => {
     <FullScreenLayer label={workout?.name ?? t('history.workoutFallback')} onEscape={editing ? undefined : onClose}>
       {!workout && (
         <div className="p-4">
-          <button type="button" onClick={onClose} className="h-11 rounded-lg bg-surface-2 px-4">
+          <Button variant="neutral" onClick={onClose}>
             {t('history.back')}
-          </button>
+          </Button>
           <p className="mt-4 text-muted">{workouts.isPending ? t('common.loading') : t('history.detail.gone')}</p>
         </div>
       )}
@@ -89,13 +89,13 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
   return (
     <>
       <header className="sticky top-0 z-10 flex items-center gap-1 bg-bg px-2 py-2">
-        <button type="button" onClick={onClose} aria-label={t('history.back')} className="flex size-11 items-center justify-center rounded-full hover:bg-surface-2">
+        <IconButton onClick={onClose} aria-label={t('history.back')}>
           <ArrowLeft className="size-6" aria-hidden />
-        </button>
+        </IconButton>
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{w.name}</h2>
-        <button type="button" onClick={onEdit} className="h-10 rounded-lg px-4 font-semibold text-accent hover:bg-surface-2">
+        <Button size="sm" variant="ghost" onClick={onEdit}>
           {t('common.edit')}
-        </button>
+        </Button>
       </header>
 
       <div className="space-y-5 p-4">
@@ -149,9 +149,9 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
           <MuscleSplit exercises={w.exercises} />
         </section>
 
-        <button type="button" onClick={() => void remove()} className="h-12 w-full rounded-xl bg-surface-2 font-semibold text-danger">
+        <Button size="lg" variant="danger" onClick={() => void remove()} className="w-full">
           {t('history.deleteWorkout')}
-        </button>
+        </Button>
       </div>
     </>
   )

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm } from '@/ui'
+import { askConfirm, Button, IconButton } from '@/ui'
 import { updateRoutine } from '../../data/gymRepo'
 import { moveItem, newRoutineExercise, patchDay, reorderById, replaceRoutineExercise, type ExercisePick } from '../routineLogic'
 import type { Routine, RoutineDay, RoutineExercise } from '../../types'
@@ -79,14 +79,13 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
       {/* Same bar as the active workout: icon left, editable name, accent action right. */}
       <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-bg px-4">
         <header className="flex items-center gap-2 py-2">
-          <button
-            type="button"
+          <IconButton
             onClick={() => void cancel()}
             aria-label={t('routines.editor.cancelEditing')}
-            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+            className="-ml-2"
           >
             <X className="size-6" aria-hidden />
-          </button>
+          </IconButton>
           <label className="group flex min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-lg px-2 py-1 focus-within:bg-surface-2 hover:bg-surface-2">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xs text-muted">
@@ -104,14 +103,15 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
             </span>
             <Pencil className="size-4 shrink-0 text-muted group-focus-within:text-accent" aria-hidden />
           </label>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="primary"
             onClick={save}
             disabled={!name || (!isNew && !dirty)}
-            className="h-10 shrink-0 rounded-lg bg-accent px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
+            className="shrink-0"
           >
             {t('common.save')}
-          </button>
+          </Button>
         </header>
       </div>
 
@@ -139,13 +139,13 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
         )}
       />
 
-      <button
-        type="button"
+      <Button
+        size="lg"
         onClick={() => setPicking({ kind: 'add' })}
-        className="flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-surface-2 text-accent"
+        className="w-full"
       >
         <Plus className="size-4" aria-hidden /> {t('picker.addExercises')}
-      </button>
+      </Button>
 
       {picking?.kind === 'add' && (
         <ExercisePicker

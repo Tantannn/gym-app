@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bodyWeightSchema, type BodyWeight } from '../types'
-import { bodyWeightPoints, bodyWeightTrend } from '../log/body-weight/bodyWeightLogic'
+import { bodyWeightPoints, bodyWeightTrend, formatWeightChange } from '../log/body-weight/bodyWeightLogic'
 
 const w = (id: string, kg: number): BodyWeight => ({ id, kg })
 const now = new Date('2026-12-28T21:00:00')
@@ -34,5 +34,13 @@ describe('bodyWeightSchema', () => {
     expect(bodyWeightSchema.safeParse(w('2026-02-31', 80)).success).toBe(false)
     expect(bodyWeightSchema.safeParse(w('today', 80)).success).toBe(false)
     expect(bodyWeightSchema.safeParse(w('2026-12-28', 8)).success).toBe(false)
+  })
+})
+
+describe('formatWeightChange', () => {
+  it('signs a change and never shows minus zero', () => {
+    expect(formatWeightChange(0.44, 'kg')).toBe('+0.4 kg')
+    expect(formatWeightChange(-1.2, 'kg')).toBe('-1.2 kg')
+    expect(formatWeightChange(-0.04, 'kg')).toBe('0.0 kg')
   })
 })

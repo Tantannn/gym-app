@@ -2,6 +2,7 @@ import { Check, Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { Button, Pressable } from '@/ui'
 import { STEP, suggestBumps, type WeightBump } from '../progression/progressionLogic'
 import { toggleRir, useRirExercises } from '../progression/rirPrefs'
 import { isImplausibleJump } from '../progression/plausibilityLogic'
@@ -16,7 +17,7 @@ import type { WeightSuggestionData } from '../../exercise-card/header/WeightSugg
 import type { SetTimerProps } from '../../exercise-card/set-inputs/SetTimer'
 import type { ExerciseMenuActions } from '../../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../../exercise-card/SortableList'
-import { ADD_SET_BTN, CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../../exercise-card/styles'
+import { CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../../exercise-card/styles'
 import { PlateCalculator } from '../plates/PlateCalculator'
 import { SetRow } from '../set-row/SetRow'
 
@@ -92,15 +93,14 @@ export const ExerciseCard = ({
       <span aria-hidden>{t('common.set')}</span>
       <span aria-hidden>{t('workout.card.previous')}</span>
       {barbell ? (
-        <button
-          type="button"
+        <Pressable
           onClick={() => setPlatesOpen(true)}
           aria-label={t('workout.card.plateCalculator', { name: exercise.name })}
           className="mx-auto flex h-7 items-center gap-1 rounded-md px-1.5 text-accent uppercase hover:bg-surface-2"
         >
           <Dumbbell className="size-3.5" aria-hidden />
           {colA}
-        </button>
+        </Pressable>
       ) : (
         <span aria-hidden>{colA}</span>
       )}
@@ -136,9 +136,9 @@ export const ExerciseCard = ({
         ))}
       </AnimatePresence>
     </ul>
-    <button type="button" onClick={onAddSet} className={ADD_SET_BTN}>
+    <Button variant="neutral" onClick={onAddSet} className="w-full">
       <Plus className="size-5" aria-hidden /> {t('workout.card.addSet')}
-    </button>
+    </Button>
     {barbell && id && (
       <PlateCalculator exerciseName={exercise.name} exerciseId={id} sets={exercise.sets} open={platesOpen} onOpenChange={setPlatesOpen} />
     )}

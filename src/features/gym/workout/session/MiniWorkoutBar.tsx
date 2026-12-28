@@ -1,7 +1,7 @@
 import { ChevronUp, Trash2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useUid } from '@/features/auth'
-import { askConfirm } from '@/ui'
+import { askConfirm, IconButton, Pressable } from '@/ui'
 import { useTranslation } from '@/core/i18n'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../activeSessionStore'
@@ -45,11 +45,10 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
       className="px-3 pb-2"
     >
       <div className="flex items-center gap-2 rounded-full border border-line bg-surface p-2 shadow-2xl shadow-black">
-        <button
-          type="button"
+        <Pressable
           onClick={onOpen}
           aria-label={t('workout.mini.open', { name: session.name })}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-full text-left focus-visible:outline-2 focus-visible:outline-accent"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-full text-left"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2">
             <ChevronUp className="size-5" aria-hidden />
@@ -65,15 +64,14 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
               {current ?? t('workout.mini.noExercises')}
             </span>
           </span>
-        </button>
-        <button
-          type="button"
+        </Pressable>
+        <IconButton
+          tone="danger"
           onClick={() => void discard()}
           aria-label={t('workout.discard.aria')}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-danger"
         >
           <Trash2 className="size-5" aria-hidden />
-        </button>
+        </IconButton>
       </div>
     </motion.div>
   )

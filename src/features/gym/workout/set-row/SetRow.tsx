@@ -2,6 +2,7 @@ import { Check, TriangleAlert, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import type { PreviousCell, Track } from '../../log/trackLogic'
 import { isWarmup, type WorkoutSet } from '../../types'
 import type { WeightEntry, WeightUnit } from '../../weight/weightLogic'
@@ -60,8 +61,7 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
           </span>
           <SetFields track={track} exerciseId={exerciseId} entry={entry} unit={unit} values={set} label={name} onChange={onChange} timer={set.isDone ? undefined : timer} />
           {mode === 'live' && (
-            <button
-              type="button"
+            <Pressable
               role="checkbox"
               aria-checked={set.isDone}
               aria-label={
@@ -90,24 +90,23 @@ export const SetRow = ({ mode, index, exerciseId, label, set, isPr, implausible,
                   {set.rir}
                 </span>
               )}
-            </button>
+            </Pressable>
           )}
           {isPr && <PrMedal label={t('exerciseCard.setRow.pr', { name })} />}
           {!isPr && implausible && (
-            <button
-              type="button"
+            <Pressable
               onClick={() => setWhyOpen((o) => !o)}
               aria-expanded={whyOpen}
               aria-label={t('exerciseCard.setRow.implausible', { name })}
               className="mx-auto flex size-7 items-center justify-center rounded text-gold"
             >
               <TriangleAlert className="size-5" aria-hidden />
-            </button>
+            </Pressable>
           )}
           {!isPr && !implausible && (
-            <button type="button" onClick={onRemove} aria-label={t('exerciseCard.setRow.remove', { n: index + 1 })} className={ROW_REMOVE}>
+            <Pressable onClick={onRemove} aria-label={t('exerciseCard.setRow.remove', { n: index + 1 })} className={ROW_REMOVE}>
               <X className="size-4" aria-hidden />
-            </button>
+            </Pressable>
           )}
         </div>
       </SwipeReveal>

@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
-import { Button, RowButton } from '@/ui'
+import { IconButton, RowButton } from '@/ui'
 import { formatDuration } from '../../log/trackLogic'
 import { allExercises, type DraftExercise, type DraftPlan } from './importDraft'
 
@@ -48,9 +48,9 @@ export const ImportReview = ({ plans, onRename, onPick, onRemove }: Props) => {
                       </span>
                       <span className="text-sm text-muted tabular-nums">{target(e)}</span>
                     </RowButton>
-                    <Button onClick={() => onRemove(e.id)} aria-label={t('routines.importNote.remove', { name: e.pick?.name ?? e.written })}>
+                    <IconButton tone="remove" onClick={() => onRemove(e.id)} aria-label={t('routines.importNote.remove', { name: e.pick?.name ?? e.written })}>
                       <X className="size-5" aria-hidden />
-                    </Button>
+                    </IconButton>
                   </li>
                 ))}
               </ul>

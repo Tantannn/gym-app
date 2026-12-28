@@ -1,5 +1,6 @@
 import { Minus, Plus, Timer } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
+import { Pressable, ToggleChip } from '@/ui'
 import { formatDuration } from '../../workout/sessionLogic'
 import { MAX_REST_SEC, REST_STEP_SEC } from '../../types'
 import { AnchoredPopover } from './AnchoredPopover'
@@ -35,48 +36,45 @@ export const RestChip = ({ name, restSec, onChange }: Props) => {
         <div className="w-56 space-y-2 p-2">
           <p className="text-xs font-semibold text-muted uppercase">{t('exerciseCard.rest.title')}</p>
           <div className="flex items-center justify-between">
-            <button
-              type="button"
+            <Pressable
               disabled={restSec <= 0}
               onClick={() => onChange(clamp(restSec - REST_STEP_SEC))}
               aria-label={t('exerciseCard.rest.less', { count: REST_STEP_SEC })}
               className={STEP}
             >
               <Minus className="size-4" aria-hidden />
-            </button>
+            </Pressable>
             <span className="font-mono text-lg tabular-nums" aria-live="polite">
               {value}
             </span>
-            <button
-              type="button"
+            <Pressable
               disabled={restSec >= MAX_REST_SEC}
               onClick={() => onChange(clamp(restSec + REST_STEP_SEC))}
               aria-label={t('exerciseCard.rest.more', { count: REST_STEP_SEC })}
               className={STEP}
             >
               <Plus className="size-4" aria-hidden />
-            </button>
+            </Pressable>
           </div>
           <div className="grid grid-cols-3 gap-1">
             {PRESETS.map((p) => (
-              <button
+              <ToggleChip
                 key={p}
-                type="button"
                 aria-pressed={p === restSec}
                 onClick={() => onChange(p)}
-                className={`h-8 rounded-lg text-sm tabular-nums ${p === restSec ? 'bg-accent text-white' : 'bg-surface-2'}`}
+                active={p === restSec}
+                className="h-8 text-sm"
               >
                 {formatDuration(p)}
-              </button>
+              </ToggleChip>
             ))}
           </div>
-          <button
-            type="button"
+          <Pressable
             onClick={() => onChange(0)}
             className="h-8 w-full rounded-lg text-sm text-muted hover:bg-surface-2"
           >
             {t('exerciseCard.rest.none')}
-          </button>
+          </Pressable>
         </div>
       )}
     </AnchoredPopover>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { DayPicker, type ClassNames, type WeekNumberProps } from 'react-day-picker'
 import { vi } from 'react-day-picker/locale'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
+import { Pressable } from '@/ui'
 import { dayKey, weekIndex, weekStreak, workoutsByDay } from '../calendarLogic'
 import { weekStart } from '../progressLogic'
 import type { Workout } from '../../types'
@@ -143,14 +144,13 @@ export const TrainingCalendar = ({ workouts }: { readonly workouts: readonly Wor
           <ul className="mt-3 space-y-2 border-t border-line pt-3" aria-label={t('history.calendar.workoutsThatDay')}>
             {picked.map((w) => (
               <li key={w.id}>
-                <button
-                  type="button"
+                <Pressable
                   onClick={() => setOpenId(w.id)}
-                  className="flex h-11 w-full items-center justify-between rounded-lg bg-surface-2 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="flex h-11 w-full items-center justify-between rounded-lg bg-surface-2 px-3 text-left"
                 >
                   <span className="truncate font-medium">{w.name}</span>
                   <span className="text-sm text-muted tabular-nums">{timeLabel(w.startedAt, lang)}</span>
-                </button>
+                </Pressable>
               </li>
             ))}
           </ul>

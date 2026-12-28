@@ -7,7 +7,7 @@ import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
 import { auth } from '@/core/firestore/firebase'
 import { useTheme } from '@/app/useTheme'
-import { RowButton } from '@/ui'
+import { Pressable, RowButton } from '@/ui'
 import { LanguageSelect } from './LanguageSelect'
 
 const ROW = 'flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent'
@@ -50,7 +50,7 @@ export const AccountSheet = ({ onClose, onImportNote }: Props) => {
 
   return (
     <div className="fixed inset-0 z-30">
-      <button type="button" aria-label={t('app.closeMenu')} onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <Pressable aria-label={t('app.closeMenu')} onClick={onClose} className="absolute inset-0 bg-black/40" />
       <div role="dialog" aria-modal="true" aria-label={t('app.menu')} onKeyDown={(e) => e.key === 'Escape' && onClose()} className="pb-safe absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-surface p-2 shadow-lg">
         <p className="truncate px-3 py-2 text-sm text-muted">{auth.currentUser?.email}</p>
         <RowButton variant="plain" ref={firstRef} onClick={toggle}>

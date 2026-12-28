@@ -1,6 +1,6 @@
 import { Pause, Play } from 'lucide-react'
 import { useState } from 'react'
-import { Popover } from '@/ui'
+import { Button, Popover, Pressable } from '@/ui'
 import { useTranslation } from '@/core/i18n'
 import { formatDuration } from '../sessionLogic'
 
@@ -24,8 +24,7 @@ export const WorkoutClock = ({ elapsedSec, startedAt, paused, onTogglePause, cla
   const time = formatDuration(elapsedSec)
   return (
     <>
-      <button
-        type="button"
+      <Pressable
         aria-haspopup="dialog"
         aria-expanded={anchor !== null}
         aria-label={paused ? t('workout.clock.ariaPaused', { time }) : t('workout.clock.aria', { time })}
@@ -37,7 +36,7 @@ export const WorkoutClock = ({ elapsedSec, startedAt, paused, onTogglePause, cla
       >
         {time}
         {paused && <Pause className="ml-1 inline size-4 align-[-2px]" aria-hidden />}
-      </button>
+      </Pressable>
       {anchor && (
         <Popover x={anchor.x} y={anchor.y} label={t('workout.clock.label')}onClose={() => setAnchor(null)}>
           <dl className="grid grid-cols-2 gap-3">
@@ -50,14 +49,14 @@ export const WorkoutClock = ({ elapsedSec, startedAt, paused, onTogglePause, cla
               <dd className="text-2xl font-semibold tabular-nums">{startLabel(startedAt)}</dd>
             </div>
           </dl>
-          <button
-            type="button"
+          <Button
+            variant="neutral"
             onClick={onTogglePause}
-            className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-surface-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+            className="mt-3 w-full"
           >
             {paused ? <Play className="size-5" aria-hidden /> : <Pause className="size-5" aria-hidden />}
             {paused ? t('workout.clock.resume') : t('workout.clock.pause')}
-          </button>
+          </Button>
         </Popover>
       )}
     </>

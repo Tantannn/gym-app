@@ -2,6 +2,7 @@ import { CloudCheck, CloudOff, LoaderCircle, type LucideIcon } from 'lucide-reac
 import { useEffect, useState } from 'react'
 import { forceSync, useSyncState, type ForceSyncResult, type SyncState } from '@/core/firestore/syncStatus'
 import { useTranslation } from '@/core/i18n'
+import { Pressable } from '@/ui'
 
 // text/label are translation keys.
 const STATE = {
@@ -42,11 +43,10 @@ export const SyncIndicator = () => {
   const shownKey = result ? RESULT[result] : text
   const shown = shownKey && t(shownKey)
   return (
-    <button
-      type="button"
+    <Pressable
       onClick={() => void syncNow()}
       aria-label={t('app.sync.syncNow', { label: t(label) })}
-      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent ${shown ? 'bg-surface' : ''} ${tone}`}
+      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium hover:bg-surface-2 ${shown ? 'bg-surface' : ''} ${tone}`}
     >
       <Icon className={`size-5 ${state === 'syncing' ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden />
       {shown && (
@@ -54,6 +54,6 @@ export const SyncIndicator = () => {
           {shown}
         </span>
       )}
-    </button>
+    </Pressable>
   )
 }

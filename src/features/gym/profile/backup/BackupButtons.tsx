@@ -88,7 +88,8 @@ export const BackupButtons = () => {
       </div>
       {/* No `accept`: Android greys out .json files that Drive or email saved with another type. The content is checked. */}
       <input ref={fileInput} type="file" hidden onChange={onPick} />
-      <p role="status" className={status.kind === 'failed' ? 'text-danger' : 'text-muted'}>
+      {/* Always there, two lines tall: a result must not push the rest of the sheet down. */}
+      <p role="status" className={`min-h-10 ${status.kind === 'failed' ? 'text-danger' : 'text-muted'}`}>
         {busy && t('common.loading')}
         {(status.kind === 'done' || status.kind === 'failed') && status.text}
       </p>

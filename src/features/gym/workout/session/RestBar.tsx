@@ -3,14 +3,13 @@ import { formatDuration, restFraction, restRemainingSec, type Rest } from '../se
 import { REST_STEP_SEC } from '../../types'
 import { useTick } from '@/core/useTick'
 import { useTranslation } from '@/core/i18n'
+import { Button } from '@/ui'
 
 type Props = {
   readonly rest: Rest
   readonly onAdjust: (deltaSec: number) => void
   readonly onSkip: () => void
 }
-
-const STEP = 'h-11 w-16 rounded-lg bg-surface-2 text-sm font-medium tabular-nums'
 
 /**
  * Docked at the bottom of the workout screen. Deadline-based, so it stays correct after backgrounding.
@@ -40,9 +39,9 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
         />
       </div>
       <div className="flex items-center gap-3 px-4 py-3">
-        <button type="button" onClick={() => onAdjust(-REST_STEP_SEC)} aria-label={t('workout.restBar.less', { n: REST_STEP_SEC })} className={STEP}>
+        <Button variant="neutral" onClick={() => onAdjust(-REST_STEP_SEC)} aria-label={t('workout.restBar.less', { n: REST_STEP_SEC })} className="w-16 text-sm tabular-nums">
           −{REST_STEP_SEC}
-        </button>
+        </Button>
         <div role="timer" aria-live="polite" className="min-w-0 flex-1 text-center">
           <motion.span
             key={String(done)}
@@ -55,12 +54,12 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
           </motion.span>
           <span className="block truncate text-xs text-muted">{rest.exerciseName}</span>
         </div>
-        <button type="button" onClick={() => onAdjust(REST_STEP_SEC)} aria-label={t('workout.restBar.more', { n: REST_STEP_SEC })} className={STEP}>
+        <Button variant="neutral" onClick={() => onAdjust(REST_STEP_SEC)} aria-label={t('workout.restBar.more', { n: REST_STEP_SEC })} className="w-16 text-sm tabular-nums">
           +{REST_STEP_SEC}
-        </button>
-        <button type="button" onClick={onSkip} className="h-11 rounded-lg bg-accent px-5 font-semibold text-white">
+        </Button>
+        <Button variant="primary" onClick={onSkip} className="min-w-20">
           {done ? t('common.close') : t('common.skip')}
-        </button>
+        </Button>
       </div>
     </motion.div>
   )

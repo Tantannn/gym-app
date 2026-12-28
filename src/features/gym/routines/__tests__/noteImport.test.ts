@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISE_LIBRARY } from '../../exercise/exerciseLibrary'
 import { routineDaySchema } from '../../types'
-import { allExercises, changeExercise, draftPlans, toRoutineDays } from '../note-import/importDraft'
+import { allExercises, changeExercise, draftPlans, hasPicks, toRoutineDays } from '../note-import/importDraft'
 import { parseRoutineNote } from '../note-import/parseRoutineNote'
 
 const PROSE_NOTE = `The 80kg Bench Plateau Buster (Specialization Block)
@@ -185,5 +185,27 @@ describe('note import', () => {
     expect(names(picked)).toEqual(['X', 'Squat (Barbell)'])
     expect(names(changeExercise(plans, unknown?.id ?? '', () => null))).toEqual(['Squat (Barbell)'])
     for (const day of picked.flatMap(toRoutineDays)) expect(routineDaySchema.parse(day)).toEqual(day)
+  })
+
+  it('does not read a load as the set count', () => {
+    expect(summary('Day 1\nBench Press: 80kg 3x5\n- Squat: 100 kg 5x5\nDeadlift 120kg 2x3')).toEqual([
+      [['bench-press-barbell 3x5', 'squat-barbell 5x5', 'deadlift-barbell 2x3']],
+    ])
+  })
+
+  it('caps long timed sets, so the saved routine can be read back', () => {
+    const [day] = draft('Day 1\nPlank: 3x9999 min').flatMap(toRoutineDays)
+    expect(routineDaySchema.safeParse(day).success).toBe(true)
+  })
+
+  it('drops emptied days, keeps days with only unmatched names, and flags plans with no picks', () => {
+    const plans = draft('Day 1\nSquat: 3x5\nDay 2\nMoon Lift: 3x8')
+    const [squat, moon] = allExercises(plans)
+    const [emptied] = changeExercise(plans, squat?.id ?? '', () => null)
+    expect(plans.map(hasPicks)).toEqual([true])
+    expect(plans.flatMap(toRoutineDays)).toHaveLength(2)
+    expect(emptied && hasPicks(emptied)).toBe(false)
+    expect(emptied && toRoutineDays(emptied).map((d) => d.note)).toEqual(['Moon Lift: 3x8'])
+    expect(changeExercise(plans, moon?.id ?? '', () => null).flatMap(toRoutineDays)).toHaveLength(1)
   })
 })

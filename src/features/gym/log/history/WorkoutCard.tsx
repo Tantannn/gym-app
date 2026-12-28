@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
+import { IconButton, Pressable } from '@/ui'
 import { workoutVolume } from '../progressLogic'
 import { formatFeedSet } from '../trackLogic'
 import { formatWorkoutTime } from '../../workout/sessionLogic'
@@ -27,10 +28,9 @@ const ExerciseLine = ({ exercise, view }: LineProps) => {
   const count = working.length
   return (
     <li>
-      <button
-        type="button"
+      <Pressable
         onClick={() => openExerciseDetail(exercise)}
-        className="flex w-full items-center gap-4 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex w-full items-center gap-4 rounded-xl text-left"
       >
         <span className="size-12 shrink-0 overflow-hidden rounded-full bg-white">
           <ExerciseThumb name={exercise.name} media={media} />
@@ -41,7 +41,7 @@ const ExerciseLine = ({ exercise, view }: LineProps) => {
             {working.map((s) => formatFeedSet(s, exercise.exerciseId, view, prefs)).join(', ')}
           </span>
         </span>
-      </button>
+      </Pressable>
     </li>
   )
 }
@@ -71,10 +71,9 @@ export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
   return (
     <article aria-label={w.name} className="py-4">
       <div className="flex items-start gap-2">
-        <button
-          type="button"
+        <Pressable
           onClick={() => setOpen(true)}
-          className="min-w-0 flex-1 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-accent"
+          className="min-w-0 flex-1 rounded-xl text-left"
         >
           <span className="block text-sm text-muted">{formatDate(w.startedAt, lang)}</span>
           <span className="block truncate text-xl font-semibold">{w.name}</span>
@@ -82,15 +81,15 @@ export const WorkoutCard = ({ workout: w, view, onDelete }: Props) => {
             <Stat label={t('history.time')} value={formatWorkoutTime(w.durationSec)} />
             <Stat label={t('workout.volume')} value={formatMetric('weight', Math.round(workoutVolume(w)), unit)} />
           </span>
-        </button>
-        <button
-          type="button"
+        </Pressable>
+        <IconButton
+          tone="remove"
           onClick={onDelete}
           aria-label={t('history.card.deleteAria', { name: w.name })}
-          className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted hover:text-danger"
+          className="-mr-2"
         >
           <Trash2 className="size-5" aria-hidden />
-        </button>
+        </IconButton>
       </div>
       {open && <WorkoutDetail workoutId={w.id} onClose={() => setOpen(false)} />}
       <ul className="mt-3 space-y-3 border-t border-line pt-3">
