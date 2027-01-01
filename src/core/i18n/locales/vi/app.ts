@@ -49,7 +49,7 @@ export const app: Translation['app'] = {
     inProgress: 'Buổi tập đang diễn ra',
   },
   workoutTab: {
-    startEmpty: 'Bắt đầu buổi tập trống',
+    startEmpty: 'Buổi trống',
     routines: 'Giáo án',
     newRoutine: 'Giáo án mới',
     loadError: 'Không tải được giáo án: {{message}}',

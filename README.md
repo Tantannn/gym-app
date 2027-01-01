@@ -40,8 +40,16 @@ Without `keystore.properties`, builds fall back to the machine's debug key.
 
 Download the latest APK: **[Releases](https://github.com/Tantannn/gym-app/releases/latest)**.
 
-Publish a new one: bump `version` in `package.json`, commit and push to master, then `npm run release`
-(needs the GitHub CLI: install it, then `gh auth login` once). It builds the APK and creates the release `v<version>`.
+Publish a new one (needs the GitHub CLI: install it, then `gh auth login` once):
+
+1. Try it on a phone: `npm run apk`, then install the APK.
+2. Bump the version without a commit: `npm version patch --no-git-tag-version`
+   (`patch` = fixes and small tweaks, 1.5.0 -> 1.5.1; `minor` = new features, 1.5.0 -> 1.6.0).
+3. Commit the bump together with the changes: one commit is enough. Push to master.
+4. `npm run release` builds the APK and creates the release and its tag `v<version>`.
+
+The script stops if anything is uncommitted or that version is already released. Changes made after a release need a
+new version, or phones won't see the update notice.
 
 The app never stores a release link. On Android it asks GitHub for the **latest** release
 (`src/core/update/updateLogic.ts`), and if that tag is newer than the installed version it shows a banner

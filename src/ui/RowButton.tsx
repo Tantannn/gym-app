@@ -14,7 +14,7 @@ type Props = Omit<ComponentProps<'button'>, 'type' | 'className'> & {
   readonly variant?: keyof typeof VARIANT
 }
 
-/** Full-width, left-aligned button: icon + text, or a tappable list row. */
+/** Left-aligned button: icon + text, or a tappable list row. */
 export const RowButton = ({ variant = 'card', ...rest }: Props) => (
   <button
     type="button"

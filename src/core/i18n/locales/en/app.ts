@@ -48,7 +48,7 @@ export const app = {
     inProgress: 'Workout in progress',
   },
   workoutTab: {
-    startEmpty: 'Start Empty Workout',
+    startEmpty: 'Start Empty',
     routines: 'Routines',
     newRoutine: 'New Routine',
     loadError: "Couldn't load routines: {{message}}",
