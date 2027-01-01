@@ -24,6 +24,12 @@ export const recapYearFor = (now: Date): number | null => {
 export const workoutsInYear = (workouts: readonly Workout[], year: number): Workout[] =>
   workouts.filter((w) => new Date(w.startedAt).getFullYear() === year)
 
+/** Finished years with workouts, newest first, without the one recapYearFor already features. */
+export const pastRecapYears = (workouts: readonly Workout[], now: Date): number[] => {
+  const years = new Set(workouts.map((w) => new Date(w.startedAt).getFullYear()))
+  return [...years].filter((y) => y < now.getFullYear() && y !== recapYearFor(now)).sort((a, b) => b - a)
+}
+
 export type DayPart = 'morning' | 'afternoon' | 'evening' | 'night'
 
 export const dayPart = (hour: number): DayPart => {

@@ -3,6 +3,7 @@ import type { Translation } from '../en'
 export const recap: Translation['recap'] = {
   title: 'Nhìn lại năm {{year}}',
   subtitle: 'Xem lại một năm tập luyện của bạn',
+  past: 'Nhìn lại năm cũ',
   previous: 'Trang trước',
   next: 'Trang sau',
   pause: 'Tạm dừng',

@@ -3,7 +3,6 @@ import type { Translation } from '../en'
 export const app: Translation['app'] = {
   menu: 'Menu',
   closeMenu: 'Đóng menu',
-  lightMode: 'Giao diện sáng',
   darkMode: 'Giao diện tối',
   language: 'Ngôn ngữ',
   connecting: 'Đang kết nối…',

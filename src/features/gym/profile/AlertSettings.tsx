@@ -9,25 +9,10 @@ import {
   type NotificationAccess,
 } from '../alerts/notifications'
 import { useTranslation } from '@/core/i18n'
-import { Button, Pressable, SegmentedToggle } from '@/ui'
+import { Button, IconTile, SegmentedToggle, Switch } from '@/ui'
+import { AlarmClock, Vibrate, Volume2 } from 'lucide-react'
 
 const TEST_DELAY_MS = 5_000
-
-type SwitchProps = { readonly label: string; readonly checked: boolean; readonly onChange: (next: boolean) => void }
-
-const Switch = ({ label, checked, onChange }: SwitchProps) => (
-  <Pressable
-    role="switch"
-    aria-checked={checked}
-    onClick={() => onChange(!checked)}
-    className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
-  >
-    <span>{label}</span>
-    <span aria-hidden className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${checked ? 'bg-success' : 'bg-surface-2'}`}>
-      <span className={`size-6 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
-    </span>
-  </Pressable>
-)
 
 /** Re-checked when the app comes back to the front: the user may have changed it in Android settings. */
 const useNotificationAccess = () => {
@@ -48,24 +33,26 @@ const AccessNotice = () => {
 
   if (access === 'ask')
     return (
-      <Button
-        variant="primary"
-        onClick={() => void ensureNotificationPermission().then(() => notificationAccess().then(setAccess))}
-        className="mb-2 w-full text-sm"
-      >
-        {t('settings.alert.allow')}
-      </Button>
+      <div className="p-4">
+        <Button
+          variant="primary"
+          onClick={() => void ensureNotificationPermission().then(() => notificationAccess().then(setAccess))}
+          className="w-full text-sm"
+        >
+          {t('settings.alert.allow')}
+        </Button>
+      </div>
     )
   if (access === 'denied')
     return (
-      <p role="alert" className="mb-2 rounded-lg bg-danger/15 p-3 text-sm text-danger">
+      <p role="alert" className="bg-danger/15 px-4 py-3 text-sm text-danger">
         {t('settings.alert.blocked')}
       </p>
     )
   return null
 }
 
-/** Rest-end sound/vibration and the "forgot to finish" reminder. Device-local. */
+/** Rows for a SettingsGroup: rest-end sound/vibration and the "forgot to finish" reminder. Device-local. */
 export const AlertSettings = () => {
   const { t } = useTranslation()
   const prefs = useAlertPrefs()
@@ -76,28 +63,41 @@ export const AlertSettings = () => {
   }
 
   return (
-    <div className="space-y-1">
+    <>
       <AccessNotice />
-      <Switch label={t('settings.alert.restSound')} checked={prefs.restSound} onChange={(v) => setAlertPrefs({ restSound: v })} />
-      <Switch label={t('settings.alert.restVibrate')} checked={prefs.restVibrate} onChange={(v) => setAlertPrefs({ restVibrate: v })} />
-
-      <div className="flex min-h-11 items-center justify-between gap-3 pt-2">
-        <span id="finish-reminder-label">{t('settings.alert.finishReminder')}</span>
-        <SegmentedToggle
-          aria-labelledby="finish-reminder-label"
-          options={FINISH_REMINDER_HOURS.map((h) => ({ value: h, label: formatReminderDelay(h) }))}
-          value={prefs.finishReminderHours}
-          onChange={(finishReminderHours) => setAlertPrefs({ finishReminderHours })}
-        />
+      <Switch
+        icon={<IconTile icon={Volume2} tone="success" />}
+        label={t('settings.alert.restSound')}
+        checked={prefs.restSound}
+        onChange={(v) => setAlertPrefs({ restSound: v })}
+      />
+      <Switch
+        icon={<IconTile icon={Vibrate} tone="accent" />}
+        label={t('settings.alert.restVibrate')}
+        checked={prefs.restVibrate}
+        onChange={(v) => setAlertPrefs({ restVibrate: v })}
+      />
+      <div className="flex items-start gap-3 px-4 py-3">
+        <IconTile icon={AlarmClock} tone="gold" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <p id="finish-reminder-label">{t('settings.alert.finishReminder')}</p>
+          <SegmentedToggle
+            aria-labelledby="finish-reminder-label"
+            options={FINISH_REMINDER_HOURS.map((h) => ({ value: h, label: formatReminderDelay(h) }))}
+            value={prefs.finishReminderHours}
+            onChange={(finishReminderHours) => setAlertPrefs({ finishReminderHours })}
+          />
+        </div>
       </div>
-
-      {nativeAlerts ? (
-        <Button onClick={() => void test()} className="mt-2 w-full text-sm">
-          {t('settings.alert.test')}
-        </Button>
-      ) : (
-        <p className="pt-2 text-xs text-muted">{t('settings.alert.webOnly')}</p>
-      )}
-    </div>
+      <div className="p-4">
+        {nativeAlerts ? (
+          <Button onClick={() => void test()} className="w-full text-sm">
+            {t('settings.alert.test')}
+          </Button>
+        ) : (
+          <p className="text-xs text-muted">{t('settings.alert.webOnly')}</p>
+        )}
+      </div>
+    </>
   )
 }

@@ -2,7 +2,6 @@
 export const app = {
   menu: 'Menu',
   closeMenu: 'Close menu',
-  lightMode: 'Light mode',
   darkMode: 'Dark mode',
   language: 'Language',
   connecting: 'Connecting…',

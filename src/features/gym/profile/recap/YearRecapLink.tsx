@@ -6,7 +6,7 @@ import type { Workout } from '../../types'
 import { YearRecap } from './YearRecap'
 import { recapYearFor, workoutsInYear } from './yearLogic'
 
-/** Profile card that plays the year's story; only in December and January, and only with something to show. */
+/** Profile card that plays the year's story, only in December and January. Older years: PastRecaps in settings. */
 export const YearRecapLink = ({ workouts }: { readonly workouts: readonly Workout[] }) => {
   const { t } = useTranslation()
 

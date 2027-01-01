@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareVolume, dayPart, moviesIn, recapYearFor, slidesFor, yearRecap } from '../yearLogic'
+import { compareVolume, dayPart, moviesIn, pastRecapYears, recapYearFor, slidesFor, yearRecap } from '../yearLogic'
 
 type Workout = Parameters<typeof yearRecap>[0][number]
 
@@ -40,6 +40,18 @@ describe('recapYearFor', () => {
     expect(recapYearFor(new Date(2027, 0, 31))).toBe(2026)
     expect(recapYearFor(new Date(2027, 1, 1))).toBeNull()
     expect(recapYearFor(new Date(2026, 10, 30))).toBeNull()
+  })
+})
+
+describe('pastRecapYears', () => {
+  it('lists finished years with workouts, newest first', () => {
+    expect(pastRecapYears(history, new Date(2027, 5, 1))).toEqual([2026, 2025])
+    expect(pastRecapYears([], new Date(2027, 5, 1))).toEqual([])
+  })
+
+  it('leaves out the year that has its own card', () => {
+    expect(pastRecapYears(history, new Date(2026, 11, 31))).toEqual([2025])
+    expect(pastRecapYears(history, new Date(2027, 0, 5))).toEqual([2025])
   })
 })
 

@@ -35,6 +35,83 @@
   --danger: #ff453a;
 }
 
+/* Holiday palettes (features/holiday sets data-holiday). Where the accent is red, --danger moves to orange
+   so a delete button never looks like the main one. White text must stay readable on --accent. */
+:root[data-holiday='christmas'] {
+  --bg: #f1f8fd;
+  --surface: #ffffff;
+  --surface-2: #dfedf7;
+  --border: #c5dcec;
+  --accent: #c01f2e;
+  --danger: #c2410c;
+}
+.dark[data-holiday='christmas'] {
+  --bg: #0a1826;
+  --surface: #14293c;
+  --surface-2: #1f3b53;
+  --border: #315370;
+  --accent: #e0434e;
+  --danger: #ff8a4c;
+}
+:root[data-holiday='newYear'] {
+  --bg: #f4f6fc;
+  --surface: #ffffff;
+  --surface-2: #e6eaf7;
+  --border: #d3daee;
+  --accent: #946200;
+}
+.dark[data-holiday='newYear'] {
+  --bg: #060a1e;
+  --surface: #121a38;
+  --surface-2: #1e294f;
+  --border: #303d6b;
+  --accent: #c27c0e;
+}
+:root[data-holiday='lunarNewYear'] {
+  --bg: #fff6e4;
+  --surface: #fffdf8;
+  --surface-2: #fdebc8;
+  --border: #f2d6a0;
+  --accent: #c0161c;
+  --danger: #c2410c;
+}
+.dark[data-holiday='lunarNewYear'] {
+  --bg: #1c0506;
+  --surface: #350d0e;
+  --surface-2: #4d1718;
+  --border: #6e2a29;
+  --accent: #cc8410;
+  --danger: #ff8a7a;
+}
+:root[data-holiday='midAutumn'] {
+  --bg: #fdf7e8;
+  --surface: #ffffff;
+  --surface-2: #f6e9cb;
+  --border: #e8d5a8;
+  --accent: #b04a08;
+}
+.dark[data-holiday='midAutumn'] {
+  --bg: #0a0d2c;
+  --surface: #171b47;
+  --surface-2: #242a63;
+  --border: #383f80;
+  --accent: #d8701a;
+}
+:root[data-holiday='halloween'] {
+  --bg: #faf5ff;
+  --surface: #ffffff;
+  --surface-2: #efe4fa;
+  --border: #dccbf0;
+  --accent: #c2410c;
+}
+.dark[data-holiday='halloween'] {
+  --bg: #0f0719;
+  --surface: #201130;
+  --surface-2: #301c47;
+  --border: #483063;
+  --accent: #e0620d;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -116,6 +193,35 @@ body::before {
 @keyframes loader-arms {
   0%, 100% { transform: scaleY(1); }
   50% { transform: scaleY(0.625); }
+}
+
+/* Labels and icons sit on a picture here, where the usual gray is hard to read. */
+.holiday-hero { --muted: #4f4048; }
+.dark .holiday-hero { --muted: #f1e9e4; }
+/* Holiday scenes. Everything stops by itself after about a minute, so an open Home doesn't drain the battery. */
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-drift { animation: holiday-drift 9s linear 6 both; }
+  .holiday-rise { animation: holiday-drift 14s linear 4 reverse both; }
+  .holiday-twinkle { animation: holiday-twinkle 1.8s ease-in-out 30; }
+  .holiday-burst { animation: holiday-burst 3.2s ease-out 18 both; }
+  .holiday-flap { animation: holiday-flap 0.9s ease-in-out 60; }
+}
+@keyframes holiday-drift {
+  from { transform: translate(-10px, -240px); }
+  50% { transform: translate(12px, 0); }
+  to { transform: translate(-6px, 240px); }
+}
+@keyframes holiday-twinkle {
+  50% { opacity: 0.35; }
+}
+@keyframes holiday-burst {
+  0% { transform: scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: scale(1); opacity: 1; }
+  80%, 100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes holiday-flap {
+  50% { transform: translateY(-3px) scaleX(0.72); }
 }
 
 /* StoryPlayer: the current slide's bar fills, and its animationend moves to the next slide. Kept under

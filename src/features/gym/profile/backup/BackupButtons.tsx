@@ -75,7 +75,16 @@ export const BackupButtons = () => {
 
   return (
     <div className="space-y-2">
-      <p className="text-muted">{t('settings.backup.hint')}</p>
+      {/* No `accept`: Android greys out .json files that Drive or email saved with another type. The content is checked. */}
+      <input ref={fileInput} type="file" hidden onChange={onPick} />
+      {/* The result takes the hint's place, in the same grid cell, so nothing below moves. */}
+      <div className="grid *:col-start-1 *:row-start-1">
+        <p className={`text-muted ${status.kind === 'idle' ? '' : 'invisible'}`}>{t('settings.backup.hint')}</p>
+        <p role="status" className={status.kind === 'failed' ? 'text-danger' : ''}>
+          {busy && t('common.loading')}
+          {(status.kind === 'done' || status.kind === 'failed') && status.text}
+        </p>
+      </div>
       <div className="grid grid-cols-2 gap-2">
         <Button disabled={busy} onClick={() => void run(exportAll, t('settings.backup.exportFailed'))}>
           <Upload className="size-4" aria-hidden />
@@ -86,13 +95,6 @@ export const BackupButtons = () => {
           {t('settings.backup.import')}
         </Button>
       </div>
-      {/* No `accept`: Android greys out .json files that Drive or email saved with another type. The content is checked. */}
-      <input ref={fileInput} type="file" hidden onChange={onPick} />
-      {/* Always there, two lines tall: a result must not push the rest of the sheet down. */}
-      <p role="status" className={`min-h-10 ${status.kind === 'failed' ? 'text-danger' : 'text-muted'}`}>
-        {busy && t('common.loading')}
-        {(status.kind === 'done' || status.kind === 'failed') && status.text}
-      </p>
     </div>
   )
 }

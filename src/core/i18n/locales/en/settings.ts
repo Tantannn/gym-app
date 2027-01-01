@@ -5,6 +5,7 @@ export const settings = {
   statsError: "Couldn't load stats: {{message}}",
   statsEmpty: 'Finish a workout to see your stats.',
   units: 'Units',
+  appearance: 'Appearance',
   alerts: 'Alerts',
   data: 'Data',
   alert: {

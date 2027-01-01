@@ -7,6 +7,7 @@ export const settings: Translation['settings'] = {
   statsError: 'Không tải được thống kê: {{message}}',
   statsEmpty: 'Hoàn thành một buổi tập để xem thống kê.',
   units: 'Đơn vị',
+  appearance: 'Giao diện',
   alerts: 'Thông báo',
   data: 'Dữ liệu',
   alert: {

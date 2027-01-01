@@ -5,6 +5,8 @@ const VARIANT = {
   card: 'min-h-14 rounded-xl bg-surface px-4 font-medium',
   /** One row of a list. */
   plain: 'min-h-12 rounded-lg px-3',
+  /** Row inside a SettingsGroup, which draws the card. */
+  setting: 'min-h-14 px-4 focus-visible:-outline-offset-2',
   danger: 'min-h-12 rounded-lg px-3 text-danger',
 } as const
 

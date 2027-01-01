@@ -2,7 +2,7 @@ import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { GymPage, ImportNoteDialog } from '@/features/gym'
 import { ConfirmHost, UndoHost } from '@/ui'
-import { AccountSheet } from './AccountSheet'
+import { AccountSheet } from './settings/AccountSheet'
 
 const route = getRouteApi('/')
 

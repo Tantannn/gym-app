@@ -1,6 +1,7 @@
 import { Settings } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { avatarUrl, useAuthState } from '@/features/auth'
+import { HolidayAvatar, HolidayHero } from '@/features/holiday'
 import { IconButton } from '@/ui'
 import { useWorkouts } from '../data/useGymData'
 import { BodyWeightSection } from '../log/body-weight/BodyWeightSection'
@@ -25,38 +26,42 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
 
   return (
     <>
-      <PageHeader
-        title={name}
-        actions={
-          <IconButton onClick={onSettings} aria-label={t('settings.title')}>
-            <Settings className="size-6" aria-hidden />
-          </IconButton>
-        }
-      />
-      <div className="flex items-center gap-5 py-3">
-        {photo ? (
-          // Google photo URLs can refuse requests that carry a referrer.
-          <img src={photo} alt="" referrerPolicy="no-referrer" className="size-20 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span
-            aria-hidden
-            className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent/15 text-3xl font-bold text-accent"
-          >
-            {name.charAt(0).toUpperCase()}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">{name}</p>
-          <dl>
-            <dt className="text-sm text-muted">{t('settings.workouts')}</dt>
-            <dd className="text-lg tabular-nums">{workouts.data?.length ?? '–'}</dd>
-          </dl>
+      <HolidayHero>
+        <PageHeader
+          title={name}
+          actions={
+            <IconButton onClick={onSettings} aria-label={t('settings.title')}>
+              <Settings className="size-6" aria-hidden />
+            </IconButton>
+          }
+        />
+        <div className="flex items-center gap-5 py-3">
+          <HolidayAvatar>
+            {photo ? (
+              // Google photo URLs can refuse requests that carry a referrer.
+              <img src={photo} alt="" referrerPolicy="no-referrer" className="size-20 shrink-0 rounded-full object-cover" />
+            ) : (
+              <span
+                aria-hidden
+                className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent/15 text-3xl font-bold text-accent"
+              >
+                {name.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </HolidayAvatar>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold">{name}</p>
+            <dl>
+              <dt className="text-sm text-muted">{t('settings.workouts')}</dt>
+              <dd className="text-lg tabular-nums">{workouts.data?.length ?? '–'}</dd>
+            </dl>
+          </div>
         </div>
-      </div>
+      </HolidayHero>
 
       <div className="mb-4 space-y-2">
-        <MonthReportLink onOpen={onOpenReport} />
         {workouts.data && <YearRecapLink workouts={workouts.data} />}
+        <MonthReportLink onOpen={onOpenReport} />
       </div>
 
       <BodyWeightSection />

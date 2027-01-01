@@ -1,0 +1,42 @@
+/*
+ * One set of ten overhead presses. Upper arm and forearm keep their length (12.8) and turn at the shoulder and elbow.
+ * The angles are solved so the hands stay on the bar at every step; change one table and the other two must follow.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .lifter-bar { animation: lifter-bar 2.4s linear 10; }
+  .lifter-upper-arm { animation: lifter-upper-arm 2.4s linear 10; }
+  .lifter-forearm { animation: lifter-forearm 2.4s linear 10; }
+}
+@keyframes lifter-bar {
+  0%, 8%, 92%, 100% { transform: translateY(0px); }
+  12.8%, 87.2% { transform: translateY(0.8px); }
+  17.5%, 82.5% { transform: translateY(3.1px); }
+  22.3%, 77.7% { transform: translateY(6.6px); }
+  27%, 73% { transform: translateY(10.7px); }
+  31.8%, 68.2% { transform: translateY(14.9px); }
+  36.5%, 63.5% { transform: translateY(18.4px); }
+  41.3%, 58.7% { transform: translateY(20.7px); }
+  46%, 54% { transform: translateY(21.5px); }
+}
+@keyframes lifter-upper-arm {
+  0%, 8%, 92%, 100% { transform: rotate(23.6deg); }
+  12.8%, 87.2% { transform: rotate(31.6deg); }
+  17.5%, 82.5% { transform: rotate(45.7deg); }
+  22.3%, 77.7% { transform: rotate(61.2deg); }
+  27%, 73% { transform: rotate(77.7deg); }
+  31.8%, 68.2% { transform: rotate(95.6deg); }
+  36.5%, 63.5% { transform: rotate(114.7deg); }
+  41.3%, 58.7% { transform: rotate(131.4deg); }
+  46%, 54% { transform: rotate(138.2deg); }
+}
+@keyframes lifter-forearm {
+  0%, 8%, 92%, 100% { transform: rotate(-19.7deg); }
+  12.8%, 87.2% { transform: rotate(-34.8deg); }
+  17.5%, 82.5% { transform: rotate(-59.9deg); }
+  22.3%, 77.7% { transform: rotate(-85.2deg); }
+  27%, 73% { transform: rotate(-108.2deg); }
+  31.8%, 68.2% { transform: rotate(-127.4deg); }
+  36.5%, 63.5% { transform: rotate(-140.8deg); }
+  41.3%, 58.7% { transform: rotate(-147.7deg); }
+  46%, 54% { transform: rotate(-149.6deg); }
+}

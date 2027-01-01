@@ -1,7 +1,8 @@
-/** The yearly story, opened from the profile in December and January. */
+/** The yearly story, opened from the profile. */
 export const recap = {
   title: 'Your {{year}} Recap',
   subtitle: 'Replay your year in the gym',
+  past: 'Past recaps',
   previous: 'Previous slide',
   next: 'Next slide',
   pause: 'Pause',
