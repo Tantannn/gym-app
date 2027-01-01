@@ -5,8 +5,9 @@ import { exerciseCard } from './vi/exerciseCard'
 import { history } from './vi/history'
 import { progress } from './vi/progress'
 import { picker } from './vi/picker'
+import { recap } from './vi/recap'
 import { routines } from './vi/routines'
 import { settings } from './vi/settings'
 import { workout } from './vi/workout'
 
-export const vi: Translation = { app, common, workout, exerciseCard, picker, routines, history, progress, settings }
+export const vi: Translation = { app, common, workout, exerciseCard, picker, routines, history, progress, recap, settings }

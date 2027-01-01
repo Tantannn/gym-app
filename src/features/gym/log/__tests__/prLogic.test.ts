@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestScore, findPrSet, prSetFor, prSetIdsIn, recordSetId } from '../prLogic'
+import { bestScore, findPrSet, prEvents, prSetFor, prSetIdsIn, recordSetId } from '../prLogic'
 import type { Workout, WorkoutSet } from '../../types'
 
 const set = (id: string, weightKg: number | null, reps: number | null, isDone = true): WorkoutSet => ({
@@ -92,5 +92,32 @@ describe('same score the next day is not a PR', () => {
 
   it('history tab: the record belongs to the first day that reached it', () => {
     expect(recordSetId([day2, day1], squat)).toBe('d1')
+  })
+})
+
+describe('prEvents', () => {
+  const day = (n: number, ...lifts: { readonly name: string; readonly exerciseId?: string; readonly kg: readonly number[] }[]) =>
+    ({
+      id: `day${n}`,
+      startedAt: `2026-01-0${n}T10:00:00Z`,
+      exercises: lifts.map((l, i) => ({ ...l, id: `${n}-${i}`, restSec: 90, sets: l.kg.map((kg, j) => set(`${n}-${i}-${j}`, kg, 1)) })),
+    }) as unknown as Workout
+
+  it('finds the same PRs as prSetIdsIn, also when old entries have no id', () => {
+    const all = [
+      day(6, { name: 'Renamed', exerciseId: 'a', kg: [62, 62] }, { name: 'Bench', kg: [63] }),
+      day(5, { name: 'Bench', kg: [59] }, { name: 'Bench', kg: [61] }),
+      day(4, { name: 'bench ', exerciseId: 'b', kg: [52] }, { name: 'Bench', exerciseId: 'a', kg: [58] }),
+      day(3, { name: 'Other name', exerciseId: 'a', kg: [70] }),
+      day(2, { name: 'Bench', exerciseId: 'a', kg: [55, 60] }),
+      day(1, { name: 'Bench', kg: [50] }),
+    ]
+    const expected = all.flatMap((w) => [...prSetIdsIn(all, w)]).sort()
+    expect(expected.length).toBeGreaterThan(3)
+    expect(prEvents(all).map((e) => e.setId).sort()).toEqual(expected)
+  })
+
+  it('keeps the record it beat', () => {
+    expect(prEvents([day(1, { name: 'Row', kg: [50] }), day(2, { name: 'Row', kg: [60] })])).toMatchObject([{ previous: 50, value: 60 }])
   })
 })

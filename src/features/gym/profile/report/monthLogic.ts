@@ -48,7 +48,7 @@ export type MonthReport = {
 
 export const TOP_EXERCISES = 3
 
-const doneSets = (w: Workout) => w.exercises.reduce((n, e) => n + workingSets(e.sets).filter((s) => s.isDone).length, 0)
+export const doneSets = (w: Workout) => w.exercises.reduce((n, e) => n + workingSets(e.sets).filter((s) => s.isDone).length, 0)
 
 /** `all` is the whole history: PRs are judged against every earlier workout, not just this month's. */
 const monthTotals = (all: readonly Workout[], month: readonly Workout[]): MonthTotals => ({
@@ -59,9 +59,10 @@ const monthTotals = (all: readonly Workout[], month: readonly Workout[]): MonthT
   prs: month.reduce((n, w) => n + prSetIdsIn(all, w).size, 0),
 })
 
-const topExercises = (month: readonly Workout[]): TopExercise[] => {
+/** Most done sets first. */
+export const topExercises = (workouts: readonly Workout[], limit = TOP_EXERCISES): TopExercise[] => {
   const byName = new Map<string, TopExercise>()
-  for (const w of month)
+  for (const w of workouts)
     for (const e of w.exercises) {
       const key = normalizeExerciseName(e.name)
       const sets = workingSets(e.sets).filter((s) => s.isDone).length
@@ -70,7 +71,7 @@ const topExercises = (month: readonly Workout[]): TopExercise[] => {
   return [...byName.values()]
     .filter((t) => t.sets > 0)
     .sort((a, b) => b.sets - a.sets || a.name.localeCompare(b.name))
-    .slice(0, TOP_EXERCISES)
+    .slice(0, limit)
 }
 
 export const monthReport = (workouts: readonly Workout[], key: MonthKey): MonthReport => {

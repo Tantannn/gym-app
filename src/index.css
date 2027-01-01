@@ -118,6 +118,20 @@ body::before {
   50% { transform: scaleY(0.625); }
 }
 
+/* StoryPlayer: the current slide's bar fills, and its animationend moves to the next slide. Kept under
+   reduced motion: it is the timer, and there is a pause button. */
+.story-fill {
+  transform-origin: left;
+  animation: story-fill 6s linear forwards;
+}
+.story-fill[data-paused='true'] {
+  animation-play-state: paused;
+}
+@keyframes story-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Thin, theme-aware scrollbars everywhere. */
 * {
   scrollbar-width: thin;

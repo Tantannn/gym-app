@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useBackHandler } from '@/core/backButton'
 
@@ -6,6 +6,8 @@ type Props = {
   readonly label: string
   /** Omit to ignore Escape (e.g. while editing, where popovers also use Escape). */
   readonly onEscape?: () => void
+  /** Every other key pressed anywhere in the layer. */
+  readonly onKeyDown?: (e: KeyboardEvent) => void
   readonly children: ReactNode
 }
 
@@ -13,7 +15,7 @@ type Props = {
  * Full-screen page over the app. Not a native modal <dialog> on purpose: that would make the
  * askConfirm bottom sheet (portaled to body) inert. Later layers stack on top by DOM order.
  */
-export const FullScreenLayer = ({ label, onEscape, children }: Props) => {
+export const FullScreenLayer = ({ label, onEscape, onKeyDown, children }: Props) => {
   // Android back does what Escape does; without onEscape the content handles back itself.
   useBackHandler(() => onEscape?.(), onEscape !== undefined)
 
@@ -35,7 +37,8 @@ export const FullScreenLayer = ({ label, onEscape, children }: Props) => {
       aria-label={label}
       tabIndex={-1}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape' || !onEscape) return
+        if (e.key !== 'Escape') return onKeyDown?.(e)
+        if (!onEscape) return
         // Portals bubble through the React tree: don't also close the layer underneath.
         e.stopPropagation()
         onEscape()

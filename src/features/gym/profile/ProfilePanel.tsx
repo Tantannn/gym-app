@@ -7,6 +7,7 @@ import { BodyWeightSection } from '../log/body-weight/BodyWeightSection'
 import { WorkoutFeed } from '../log/history/WorkoutFeed'
 import { ProgressSection } from '../log/progress/ProgressSection'
 import { PageHeader } from '../shell/PageHeader'
+import { YearRecapLink } from './recap/YearRecapLink'
 import { MonthReportLink } from './report/MonthReportLink'
 import { WeightSettings } from './WeightSettings'
 
@@ -53,8 +54,9 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
         </div>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 space-y-2">
         <MonthReportLink onOpen={onOpenReport} />
+        {workouts.data && <YearRecapLink workouts={workouts.data} />}
       </div>
 
       <BodyWeightSection />

@@ -1,4 +1,4 @@
-import { matchesExercise } from '../exercise/exerciseLogic'
+import { matchesExercise, normalizeExerciseName } from '../exercise/exerciseLogic'
 import { isWarmup, workingSets, type ExerciseRef, type Workout, type WorkoutSet } from '../types'
 import { estimate1rm, type MetricKind } from './progressLogic'
 import { trackFor, type Track } from './trackLogic'
@@ -66,6 +66,53 @@ export const prSetIdsIn = (workouts: readonly Workout[], workout: Workout): Read
     if (pr) ids.add(pr.setId)
   }
   return ids
+}
+
+export type PrEvent = {
+  readonly exercise: ExerciseRef
+  readonly track: Track
+  readonly setId: string
+  readonly previous: number
+  readonly value: number
+  readonly startedAt: string
+}
+
+type Bests = Readonly<Record<Track, number>>
+const NO_BESTS: Bests = { weightReps: 0, reps: 0, duration: 0, distanceDuration: 0 }
+
+const raised = (b: Bests, s: WorkoutSet): Bests => ({
+  weightReps: Math.max(b.weightReps, setScore(s, 'weightReps')),
+  reps: Math.max(b.reps, setScore(s, 'reps')),
+  duration: Math.max(b.duration, setScore(s, 'duration')),
+  distanceDuration: Math.max(b.distanceDuration, setScore(s, 'distanceDuration')),
+})
+
+/**
+ * Every PR in history, oldest first: same rules as prSetIdsIn, but one pass with running bests instead of
+ * rescanning all earlier workouts per workout. Keys mirror matchesExercise (id, else name).
+ */
+export const prEvents = (workouts: readonly Workout[]): PrEvent[] => {
+  const bests = new Map<string, Bests>()
+  const bestOf = (key: string, track: Track) => bests.get(key)?.[track] ?? 0
+  const events: PrEvent[] = []
+  for (const w of [...workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) {
+    for (const e of w.exercises) {
+      const track = trackFor(e.exerciseId)
+      const name = normalizeExerciseName(e.name)
+      const previous = e.exerciseId
+        ? Math.max(bestOf(`id:${e.exerciseId}`, track), bestOf(`noId:${name}`, track))
+        : bestOf(`name:${name}`, track)
+      const pr = findPrSet(e.sets, previous > 0 ? previous : null, track)
+      if (pr) events.push({ exercise: e, track, setId: pr.setId, previous, value: pr.value, startedAt: w.startedAt })
+    }
+    // After the whole workout: a PR only has to beat earlier workouts.
+    for (const e of w.exercises) {
+      const name = normalizeExerciseName(e.name)
+      for (const key of [`name:${name}`, e.exerciseId ? `id:${e.exerciseId}` : `noId:${name}`])
+        bests.set(key, workingSets(e.sets).reduce(raised, bests.get(key) ?? NO_BESTS))
+    }
+  }
+  return events
 }
 
 /** The set holding the all-time record: the earliest one to reach the best (a later tie didn't beat it). */
