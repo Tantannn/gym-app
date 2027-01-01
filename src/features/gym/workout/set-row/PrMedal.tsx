@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react'
+import { TrophyIcon } from '@/ui'
 import { motion } from 'motion/react'
 
 /**
@@ -14,7 +14,7 @@ export const PrMedal = ({ label }: { readonly label: string }) => (
     transition={{ duration: 0.7, ease: 'easeOut' }}
     className="relative mx-auto flex size-7 items-center justify-center text-gold drop-shadow-[0_0_6px_var(--gold)]"
   >
-    <Trophy className="size-6 fill-current" aria-hidden />
+    <TrophyIcon className="size-6" aria-hidden />
     <span aria-hidden className="pr-shine absolute inset-0 overflow-hidden">
       <motion.span
         className="absolute inset-y-0 -left-full w-full bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,0.95)_50%,transparent_70%)]"

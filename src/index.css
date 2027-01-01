@@ -182,17 +182,17 @@ body::before {
   }
   .loader-arms {
     transform-box: view-box;
-    transform-origin: 0 58px;
+    transform-origin: 0 937px;
     animation: loader-arms 1.4s ease-in-out infinite;
   }
 }
 @keyframes loader-press {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(6px); }
+  50% { transform: translateY(130px); }
 }
 @keyframes loader-arms {
   0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.625); }
+  50% { transform: scaleY(0.595); }
 }
 
 /* Labels and icons sit on a picture here, where the usual gray is hard to read. */

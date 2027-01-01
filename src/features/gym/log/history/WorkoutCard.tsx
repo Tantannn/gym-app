@@ -1,7 +1,7 @@
-import { Trash2, Trophy } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
-import { IconButton, Pressable } from '@/ui'
+import { IconButton, Pressable, TrophyIcon } from '@/ui'
 import { workoutVolume } from '../progressLogic'
 import { formatFeedSet } from '../trackLogic'
 import { formatWorkoutTime } from '../../workout/sessionLogic'
@@ -38,7 +38,7 @@ const ExerciseLine = ({ exercise, view, isPr }: LineProps) => {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="truncate">{t('history.card.exerciseSets', { count, name: exercise.name })}</span>
-            {isPr && <Trophy role="img" aria-label={t('history.detail.personalRecord')} className="size-3.5 shrink-0 fill-current text-gold" />}
+            {isPr && <TrophyIcon role="img" aria-label={t('history.detail.personalRecord')} className="size-3.5 shrink-0 text-gold" />}
           </span>
           <span className="block truncate text-sm text-muted">
             {working.map((s) => formatFeedSet(s, exercise.exerciseId, view, prefs)).join(', ')}
@@ -93,7 +93,7 @@ export const WorkoutCard = ({ workout: w, view, prSetIds, onDelete }: Props) => 
                 label={t('history.card.records')}
                 value={
                   <span className="flex items-center gap-1.5 text-gold">
-                    <Trophy className="size-4.5 fill-current" aria-hidden />
+                    <TrophyIcon className="size-4.5" aria-hidden />
                     {prCount}
                   </span>
                 }

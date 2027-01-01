@@ -1,5 +1,5 @@
-import { Trophy } from 'lucide-react'
 import { formatNumber, useLanguage, useTranslation } from '@/core/i18n'
+import { TrophyIcon } from '@/ui'
 import { flameTier } from '../../log/calendarLogic'
 import { StreakFlame } from '../../log/consistency/StreakFlame'
 import { PR_INFO } from '../../log/prLogic'
@@ -128,7 +128,7 @@ export const RecapSlide = ({ id, recap }: Props) => {
           {gain && (
             <div className="w-full space-y-1 rounded-2xl bg-fg/10 p-4">
               <p className="flex items-center justify-center gap-2 text-sm text-gold">
-                <Trophy className="size-4 shrink-0" aria-hidden />
+                <TrophyIcon className="size-4 shrink-0" aria-hidden />
                 {t('recap.records.gain')}
               </p>
               <p className="font-semibold">{gain.name}</p>

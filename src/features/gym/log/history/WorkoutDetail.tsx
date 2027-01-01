@@ -1,8 +1,8 @@
-import { ArrowLeft, Trophy } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
-import { askConfirm, Button, FullScreenLayer, IconButton, ScreenTitle } from '@/ui'
+import { askConfirm, Button, FullScreenLayer, IconButton, ScreenTitle, TrophyIcon } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { workoutVolume } from '../progressLogic'
@@ -127,7 +127,7 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
                   {e.sets.map((s, i) => (
                     <li key={s.id} className="flex items-center gap-3 rounded-lg px-1 py-1 tabular-nums odd:bg-surface">
                       <span className={`flex size-8 items-center justify-center font-semibold ${SET_KIND_TEXT[s.kind]}`}>
-                        {prIds.has(s.id) ? <Trophy className="size-5 fill-current text-gold" aria-label={t('history.detail.personalRecord')} /> : setLabels(e.sets)[i]}
+                        {prIds.has(s.id) ? <TrophyIcon className="size-5 text-gold" aria-label={t('history.detail.personalRecord')} /> : setLabels(e.sets)[i]}
                       </span>
                       <span>
                         {formatSetSummary(s, track, unit)}

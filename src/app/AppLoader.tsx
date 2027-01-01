@@ -1,30 +1,22 @@
 import { useTranslation } from '@/core/i18n'
 
 // Same art as the launcher icon (scripts/gen-app-icon.mjs), so the native splash hands over to it smoothly.
-const BLUE = '#1a8cff'
-const LOG = '#8cc8ff'
-const LOG_END = '#cfe7ff'
-const RING = '#0b4f99'
 
-const circle = (cx: number, cy: number, r: number) => `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0z`
-
-/** Startup screen while sign-in state loads: the lifter presses the log overhead, on a loop. */
+/** Startup screen while sign-in state loads: the lifter presses the bar overhead, on a loop. */
 export const AppLoader = () => {
   const { t } = useTranslation()
 
   return (
     <div role="status" className="flex h-full flex-col items-center justify-center gap-4 bg-bg">
       {/* Middle 72 units of the 108-unit adaptive-icon canvas: what launchers show. */}
-      <svg viewBox="18 18 72 72" className="size-28" aria-hidden>
-        <g className="loader-press">
-          <path fill={LOG} d="M33,28h40a6,6 0 0 1 0,12h-40a6,6 0 0 1 0,-12z" />
-          <path fill={LOG_END} d={circle(73, 34, 6)} />
-          <path fill="none" stroke={RING} strokeWidth={1.6} d={circle(73, 34, 3)} />
-        </g>
-        <path className="loader-arms" fill="none" stroke={BLUE} strokeWidth={5.5} strokeLinecap="round" d="M46,58L43,42M62,58L65,42" />
-        <path fill={BLUE} d={circle(54, 50, 5.2)} />
-        <path fill={BLUE} d="M48,57h12a3,3 0 0 1 3,3l-2,13h-14l-2,-13a3,3 0 0 1 3,-3z" />
-        <path fill="none" stroke={BLUE} strokeWidth={6} strokeLinecap="round" d="M50,72L45,86M58,72L63,86" />
+      <svg viewBox="129 129 1674 1674" className="size-28 text-fg" fill="currentColor" aria-hidden>
+        <path className="loader-arms" d="M888,889L752,777L678,616H604L668,825L801,986H940V889ZM1044,889L1180,777L1254,616H1328L1264,825L1131,986H992V889Z" />
+        <path d="M888,889H1044L1131,986L1085,1171L1187,1546H1088L966,1262L844,1546H745L847,1171L801,986Z" />
+        <circle cx={966} cy={760} r={97} />
+        <path
+          className="loader-press text-gold"
+          d="M470,386h83v184h826v-184h83v414h-83v-184h-826v184h-83zM396,439h55v308h-55zM1481,439h55v308h-55zM322,490h55v206h-55zM1555,490h55v206h-55z"
+        />
       </svg>
       <p className="text-sm font-medium tracking-wide text-muted">Lift Log</p>
       <span className="sr-only">{t('common.loading')}</span>

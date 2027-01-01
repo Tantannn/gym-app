@@ -1,6 +1,6 @@
-import { ChevronDown, Dumbbell, Sun, Timer, Trophy } from 'lucide-react'
+import { ChevronDown, Dumbbell, Sun, Timer } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
-import { IconTile, SettingsGroup, SettingsScreen, Switch } from '@/ui'
+import { IconTile, SettingsGroup, SettingsScreen, Switch, TrophyIcon } from '@/ui'
 import { AlarmRows } from '../../alerts/alarm/AlarmRows'
 import { AnchoredPopover } from '../../exercise-card/header/AnchoredPopover'
 import { MAX_REST_SEC } from '../../types'
@@ -70,7 +70,7 @@ export const WorkoutSettings = ({ onClose }: { readonly onClose: () => void }) =
           onChange={(v) => setWorkoutPrefs({ plateCalculator: v })}
         />
         <Switch
-          icon={<IconTile icon={Trophy} tone="fire" />}
+          icon={<IconTile icon={TrophyIcon} tone="fire" />}
           label={t('workout.settings.prAlert')}
           hint={t('workout.settings.prAlertHint')}
           checked={prefs.prAlert}

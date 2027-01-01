@@ -1,5 +1,5 @@
-import { Trophy } from 'lucide-react'
 import { useLanguage, useTranslation } from '@/core/i18n'
+import { TrophyIcon } from '@/ui'
 import { photoUrls, type ExerciseMedia } from '../exerciseMedia'
 import { useOfflinePhoto } from './useOfflinePhoto'
 import { personalRecords } from '../../log/recordsLogic'
@@ -47,7 +47,7 @@ export const SummaryTab = ({ exercise, media, workouts }: Props) => {
 
       <section aria-labelledby="records-heading" className="space-y-2">
         <h3 id="records-heading" className="flex items-center gap-2 text-lg font-semibold">
-          <Trophy className="size-5 fill-current text-gold" aria-hidden />
+          <TrophyIcon className="size-5 text-gold" aria-hidden />
           {t('progress.personalRecords')}
         </h3>
         {records.length === 0 ? (

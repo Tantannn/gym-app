@@ -1,8 +1,8 @@
 import confetti from 'canvas-confetti'
-import { Trophy } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from '@/core/i18n'
+import { TrophyIcon } from '@/ui'
 import { PR_INFO } from '../../log/prLogic'
 import { trackFor } from '../../log/trackLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
@@ -75,7 +75,7 @@ export const PrToast = ({ notice, onDone }: Props) => {
               animate={{ scale: [0, 1.6, 1], rotate: [-30, 15, 0] }}
               transition={{ duration: 0.6, delay: 0.25 }}
             >
-              <Trophy className="size-4 shrink-0 fill-current" aria-hidden />
+              <TrophyIcon className="size-4 shrink-0" aria-hidden />
             </motion.span>
             {t(`progress.pr.${track}`)} – {formatMetric(kind, notice.value, unit)}
           </span>

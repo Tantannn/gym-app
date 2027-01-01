@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
 
 const TONE = {
   accent: 'bg-accent',
@@ -9,7 +9,7 @@ const TONE = {
   danger: 'bg-danger',
 } as const
 
-type Props = { readonly icon: LucideIcon; readonly tone: keyof typeof TONE }
+type Props = { readonly icon: ComponentType<{ readonly className?: string }>; readonly tone: keyof typeof TONE }
 
 /** Small coloured square with a white icon, leading a settings row. */
 export const IconTile = ({ icon: Icon, tone }: Props) => (

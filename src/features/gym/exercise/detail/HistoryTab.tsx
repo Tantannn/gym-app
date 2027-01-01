@@ -1,7 +1,7 @@
-import { ChevronRight, Trophy } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage, useTranslation } from '@/core/i18n'
-import { Pressable } from '@/ui'
+import { Pressable, TrophyIcon } from '@/ui'
 import { recordSetId } from '../../log/prLogic'
 import { exerciseHistory } from '../../log/recordsLogic'
 import { formatSetSummary, sideNote, trackFor } from '../../log/trackLogic'
@@ -52,7 +52,7 @@ export const HistoryTab = ({ exercise, workouts }: Props) => {
                 <li key={set.id} className="flex items-center gap-3 tabular-nums">
                   <span className={`flex size-7 items-center justify-center rounded-md bg-surface-2 text-sm font-semibold ${SET_KIND_TEXT[set.kind]}`}>
                     {set.id === bestSetId ? (
-                      <Trophy className="size-4 fill-current text-gold" aria-label={t('progress.personalRecord')} />
+                      <TrophyIcon className="size-4 text-gold" aria-label={t('progress.personalRecord')} />
                     ) : (
                       setLabels(s.sets)[i]
                     )}
