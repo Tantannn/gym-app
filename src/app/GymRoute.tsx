@@ -2,7 +2,7 @@ import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { GymPage, ImportNoteDialog } from '@/features/gym'
 import { ConfirmHost, UndoHost } from '@/ui'
-import { AccountSheet } from './settings/AccountSheet'
+import { SettingsPage } from './settings/SettingsPage'
 
 const route = getRouteApi('/')
 
@@ -11,7 +11,7 @@ export const GymRoute = () => {
   const navigate = route.useNavigate()
   const { history } = useRouter()
 
-  const [accountOpen, setAccountOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [importingNote, setImportingNote] = useState(false)
 
   return (
@@ -27,13 +27,13 @@ export const GymRoute = () => {
         }
         // Like the system back: return to the page that opened this one; after a reload there is none, so go up.
         onBack={(fallback) => (history.canGoBack() ? history.back() : fallback())}
-        onMenu={() => setAccountOpen(true)}
+        onMenu={() => setSettingsOpen(true)}
       />
-      {accountOpen && (
-        <AccountSheet
-          onClose={() => setAccountOpen(false)}
+      {settingsOpen && (
+        <SettingsPage
+          onClose={() => setSettingsOpen(false)}
           onImportNote={() => {
-            setAccountOpen(false)
+            setSettingsOpen(false)
             setImportingNote(true)
           }}
         />

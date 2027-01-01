@@ -23,6 +23,7 @@ export const history = {
   card: {
     exerciseSets_one: '{{count}} set {{name}}',
     exerciseSets_other: '{{count}} sets {{name}}',
+    records: 'Records',
     deleteAria: 'Delete workout {{name}}',
   },
   detail: {

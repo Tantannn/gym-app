@@ -8,10 +8,10 @@ const CHUNG = { bar: '#6b3410', leaf: '#2f7d32', fold: '#1b5e20', string: '#f3e2
 const MOONCAKE = { bar: '#8a4b1c', crust: '#c9772b', top: '#e59a45', print: '#8a4b1c' } as const
 const SPOOKY = { bone: '#f5efe0', skin: '#f47a1f', rib: '#c2570c', face: '#1f0f33' } as const
 
-const SIDES = [-26, 26] as const
+const SIDES = [-29, 29] as const
 const SCALLOPS = [0, 45, 90, 135, 180, 225, 270, 315] as const
 
-const Bar = ({ color }: { readonly color: string }) => <rect x={-34} y={-1.6} width={68} height={3.2} rx={1.6} fill={color} />
+const Bar = ({ color }: { readonly color: string }) => <rect x={-37} y={-1.6} width={74} height={3.2} rx={1.6} fill={color} />
 const Plates = ({ children }: { readonly children: ReactNode }) =>
   SIDES.map((x) => (
     <g key={x} transform={`translate(${x} 0)`}>

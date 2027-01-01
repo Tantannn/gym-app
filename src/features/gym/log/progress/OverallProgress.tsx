@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useTranslation } from '@/core/i18n'
+import { formatNumber, useTranslation } from '@/core/i18n'
 import { weeklyTotals, type MetricKind } from '../progressLogic'
 import { rangeStats, rangeTotals, TIME_RANGES, type TimeRange } from '../rangeLogic'
 import type { Workout } from '../../types'
@@ -60,8 +60,8 @@ export const OverallProgress = ({ workouts }: { readonly workouts: readonly Work
         onChange={setMetric}
       />
       <dl aria-label={t('progress.totalsFor', { range: t(`progress.range.${range}`) })} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat label={t('progress.workouts')} value={String(stats.workouts)} />
-        <Stat label={t(`progress.avgPer.${bucket}`)} value={String(stats.avgPerBucket)} />
+        <Stat label={t('progress.workouts')} value={formatNumber(stats.workouts)} />
+        <Stat label={t(`progress.avgPer.${bucket}`)} value={formatNumber(stats.avgPerBucket)} />
         <Stat label={t('progress.volume')} value={formatMetric('weight', stats.volumeKg, unit)} />
         <Stat label={t('progress.thisWeekStat')} value={t('progress.workoutCount', { count: thisWeek.workouts })} />
       </dl>

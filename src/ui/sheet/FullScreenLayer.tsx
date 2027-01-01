@@ -38,7 +38,8 @@ export const FullScreenLayer = ({ label, onEscape, onKeyDown, children }: Props)
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return onKeyDown?.(e)
-        if (!onEscape) return
+        // An open native popover takes this Escape; the page stays.
+        if (!onEscape || document.querySelector(':popover-open')) return
         // Portals bubble through the React tree: don't also close the layer underneath.
         e.stopPropagation()
         onEscape()

@@ -18,6 +18,7 @@ import type { SetTimerProps } from '../../exercise-card/set-inputs/SetTimer'
 import type { ExerciseMenuActions } from '../../exercise-card/header/ExerciseMenu'
 import type { DragHandle } from '../../exercise-card/SortableList'
 import { CARD, SET_GRID, TABLE_HEAD, type SetRowMode } from '../../exercise-card/styles'
+import { useWorkoutPrefs } from '../settings/workoutPrefs'
 import { PlateCalculator } from '../plates/PlateCalculator'
 import { SetRow } from '../set-row/SetRow'
 
@@ -56,6 +57,7 @@ export const ExerciseCard = ({
   const { t } = useTranslation()
   const prefs = useWeightPrefs()
   const rirIds = useRirExercises()
+  const { plateCalculator } = useWorkoutPrefs()
   
   const [platesOpen, setPlatesOpen] = useState(false)
   
@@ -92,7 +94,7 @@ export const ExerciseCard = ({
     <div className={`${SET_GRID[mode]} ${TABLE_HEAD}`}>
       <span aria-hidden>{t('common.set')}</span>
       <span aria-hidden>{t('workout.card.previous')}</span>
-      {barbell ? (
+      {barbell && plateCalculator ? (
         <Pressable
           onClick={() => setPlatesOpen(true)}
           aria-label={t('workout.card.plateCalculator', { name: exercise.name })}
@@ -139,7 +141,7 @@ export const ExerciseCard = ({
     <Button variant="neutral" onClick={onAddSet} className="w-full">
       <Plus className="size-5" aria-hidden /> {t('workout.card.addSet')}
     </Button>
-    {barbell && id && (
+    {barbell && plateCalculator && id && (
       <PlateCalculator exerciseName={exercise.name} exerciseId={id} sets={exercise.sets} open={platesOpen} onOpenChange={setPlatesOpen} />
     )}
   </section>

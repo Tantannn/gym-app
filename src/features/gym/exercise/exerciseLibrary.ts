@@ -300,4 +300,5 @@ export const EXERCISE_ALIASES: Readonly<Partial<Record<LibraryExerciseId, string
   'chest-fly-dumbbell': 'flye flying pec',
   'incline-chest-fly-dumbbell': 'flye flying pec',
   'chest-fly-machine': 'flye flying pec deck butterfly',
+  'lat-pulldown-cable': 'wide grip',
 }

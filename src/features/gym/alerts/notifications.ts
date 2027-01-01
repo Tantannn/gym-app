@@ -1,15 +1,13 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
 import { t } from '@/core/i18n'
-import { REMINDER_CHANNEL, REST_CHANNEL, RETIRED_CHANNEL_IDS, type AlertPrefs } from './alertLogic'
+import { REMINDER_CHANNEL, RETIRED_CHANNEL_IDS, SOUND_CHANNELS, type AlarmSound, type AlertPrefs } from './alertLogic'
 
 // Android system notifications: they fire with the screen off or the app closed.
 // On the web (dev server) every call is a no-op; restTimer vibrates in-page instead.
 export const nativeAlerts = Capacitor.isNativePlatform()
 
-const IDS = { rest: 1001, finishReminder: 1002 } as const
-/** In res/raw, made by scripts/gen-rest-sound.mjs: a short two-note chime, like a message tone. */
-const REST_SOUND = 'rest_chime.wav'
+const IDS = { rest: 1001, finishReminder: 1002, timer: 1003 } as const
 const HIGH = 4 // heads-up banner
 
 // Calls run one after another, so a quick Skip after +15s can't be overtaken by the older schedule.
@@ -21,7 +19,6 @@ const enqueue = (job: () => Promise<void>): void => {
 let channels: Promise<void> | null = null
 const ensureChannels = (): Promise<void> => {
   channels ??= Promise.all([
-    LocalNotifications.createChannel({ id: REST_CHANNEL.id, name: REST_CHANNEL.name, importance: HIGH, visibility: 1, vibration: false, sound: REST_SOUND }),
     LocalNotifications.createChannel({
       id: REMINDER_CHANNEL.id,
       name: REMINDER_CHANNEL.name,
@@ -32,6 +29,17 @@ const ensureChannels = (): Promise<void> => {
     ...RETIRED_CHANNEL_IDS.map((id) => LocalNotifications.deleteChannel({ id })),
   ]).then(() => undefined)
   return channels
+}
+
+const soundChannels = new Map<AlarmSound, Promise<void>>()
+/** Created when first used, so Android's settings list only the sounds you picked. */
+const ensureSoundChannel = (sound: AlarmSound): Promise<void> => {
+  const existing = soundChannels.get(sound)
+  if (existing) return existing
+  const { id, name, file } = SOUND_CHANNELS[sound]
+  const created = LocalNotifications.createChannel({ id, name, importance: HIGH, visibility: 1, vibration: false, sound: file })
+  soundChannels.set(sound, created)
+  return created
 }
 
 const clear = async (id: number) => {
@@ -63,6 +71,8 @@ export const ensureNotificationPermission = async (): Promise<boolean> => {
   return (await LocalNotifications.requestPermissions()).display === 'granted'
 }
 
+type SoundPrefs = Pick<AlertPrefs, 'restSound' | 'alarmSound'>
+
 type RestAlert = {
   readonly exerciseName: string
   readonly endsAt: number
@@ -74,16 +84,17 @@ type RestAlert = {
  * Replaces any pending rest alert: the chime, so only with sound on (vibration is native, see alertLogic).
  * Exact alarm: on time even in Doze (USE_EXACT_ALARM in the manifest).
  */
-export const scheduleRestEnd = (rest: RestAlert, prefs: Pick<AlertPrefs, 'restSound'>): void => {
+export const scheduleRestEnd = (rest: RestAlert, prefs: SoundPrefs): void => {
   if (!nativeAlerts) return
   enqueue(async () => {
     await clear(IDS.rest)
     if (!prefs.restSound || rest.endsAt <= Date.now()) return
+    await ensureSoundChannel(prefs.alarmSound)
     await scheduleOne({
       id: IDS.rest,
       title: t('settings.alarm.restTitle'),
       body: rest.upNext ? t('settings.alarm.restNext', { next: rest.upNext }) : t('settings.alarm.restAfter', { name: rest.exerciseName }),
-      channelId: REST_CHANNEL.id,
+      channelId: SOUND_CHANNELS[prefs.alarmSound].id,
       schedule: { at: new Date(rest.endsAt), allowWhileIdle: true },
       autoCancel: true,
     })
@@ -93,6 +104,28 @@ export const scheduleRestEnd = (rest: RestAlert, prefs: Pick<AlertPrefs, 'restSo
 /** Rest skipped or closed: drop the pending alert and the banner if it already fired. */
 export const clearRestEnd = (): void => {
   if (nativeAlerts) enqueue(() => clear(IDS.rest))
+}
+
+/** The timer you start by hand. Unlike the rest alert it also rings with the app open. */
+export const scheduleTimerEnd = (endsAt: number, prefs: SoundPrefs): void => {
+  if (!nativeAlerts) return
+  enqueue(async () => {
+    await clear(IDS.timer)
+    if (!prefs.restSound || endsAt <= Date.now()) return
+    await ensureSoundChannel(prefs.alarmSound)
+    await scheduleOne({
+      id: IDS.timer,
+      title: t('settings.alarm.timerTitle'),
+      body: t('settings.alarm.timerBody'),
+      channelId: SOUND_CHANNELS[prefs.alarmSound].id,
+      schedule: { at: new Date(endsAt), allowWhileIdle: true },
+      autoCancel: true,
+    })
+  })
+}
+
+export const clearTimerEnd = (): void => {
+  if (nativeAlerts) enqueue(() => clear(IDS.timer))
 }
 
 /**

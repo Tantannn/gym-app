@@ -1,5 +1,5 @@
 import { Trophy } from 'lucide-react'
-import { useLanguage, useTranslation } from '@/core/i18n'
+import { formatNumber, useLanguage, useTranslation } from '@/core/i18n'
 import { flameTier } from '../../log/calendarLogic'
 import { StreakFlame } from '../../log/consistency/StreakFlame'
 import { PR_INFO } from '../../log/prLogic'
@@ -36,7 +36,6 @@ export const RecapSlide = ({ id, recap }: Props) => {
   const lang = useLanguage()
   const { unit } = useWeightPrefs()
 
-  const number = (n: number) => n.toLocaleString(lang)
   const volume = Math.round(kgToUnit(recap.volumeKg, unit))
   const hours = Math.max(1, Math.round(recap.durationSec / 3600))
   const monthName = (month: number, style: 'long' | 'narrow') => new Date(recap.year, month, 1).toLocaleDateString(lang, { month: style })
@@ -55,19 +54,19 @@ export const RecapSlide = ({ id, recap }: Props) => {
         <SlideFrame
           tone="accent"
           eyebrow={t('recap.workouts.eyebrow')}
-          hero={<CountUp value={recap.workouts} format={number} />}
+          hero={<CountUp value={recap.workouts} format={formatNumber} />}
           unit={t('recap.workouts.unit', { count: recap.workouts })}
         >
-          <p>{t('recap.workouts.note', { count: recap.activeDays, hours: number(hours) })}</p>
+          <p>{t('recap.workouts.note', { count: recap.activeDays, hours: formatNumber(hours) })}</p>
           {change !== null && change > 0 && (
-            <p className="font-semibold text-success">{t('recap.workouts.more', { n: number(change), year: recap.year - 1 })}</p>
+            <p className="font-semibold text-success">{t('recap.workouts.more', { n: formatNumber(change), year: recap.year - 1 })}</p>
           )}
           {movies !== null && (
             <>
               <p aria-hidden className="text-6xl">
                 🍿
               </p>
-              <p>{t('recap.workouts.movies', { n: number(movies) })}</p>
+              <p>{t('recap.workouts.movies', { n: formatNumber(movies) })}</p>
             </>
           )}
         </SlideFrame>
@@ -76,11 +75,11 @@ export const RecapSlide = ({ id, recap }: Props) => {
     case 'volume': {
       const comparison = compareVolume(recap.volumeKg)
       return (
-        <SlideFrame tone="fire" eyebrow={t('recap.volume.eyebrow')} hero={<CountUp value={volume} format={number} />} unit={unit}>
+        <SlideFrame tone="fire" eyebrow={t('recap.volume.eyebrow')} hero={<CountUp value={volume} format={formatNumber} />} unit={unit}>
           {comparison && (
             <>
               <IconCrowd icon={THING_EMOJI[comparison.thing]} count={comparison.count} />
-              <p>{t(`recap.volume.${comparison.thing}`, { n: number(comparison.count) })}</p>
+              <p>{t(`recap.volume.${comparison.thing}`, { n: formatNumber(comparison.count) })}</p>
             </>
           )}
         </SlideFrame>
@@ -123,7 +122,7 @@ export const RecapSlide = ({ id, recap }: Props) => {
         <SlideFrame
           tone="gold"
           eyebrow={t('recap.records.eyebrow')}
-          hero={<CountUp value={recap.prs} format={number} />}
+          hero={<CountUp value={recap.prs} format={formatNumber} />}
           unit={t('recap.records.unit', { count: recap.prs })}
         >
           {gain && (
@@ -148,7 +147,7 @@ export const RecapSlide = ({ id, recap }: Props) => {
         <SlideFrame
           tone="fire"
           eyebrow={t('recap.streak.eyebrow')}
-          hero={<CountUp value={recap.bestStreakWeeks} format={number} />}
+          hero={<CountUp value={recap.bestStreakWeeks} format={formatNumber} />}
           unit={t('recap.streak.unit', { count: recap.bestStreakWeeks })}
         >
           <StreakFlame status="lit" tier={tier} />
@@ -161,12 +160,12 @@ export const RecapSlide = ({ id, recap }: Props) => {
         <SlideFrame tone="accent" eyebrow={t('recap.summary.eyebrow', { year: recap.year })}>
           <SummaryGrid
             stats={[
-              { label: t('recap.summary.workouts'), value: number(recap.workouts) },
-              { label: t('recap.summary.hours'), value: number(hours) },
-              { label: t('recap.summary.volume', { unit }), value: number(volume) },
-              { label: t('recap.summary.sets'), value: number(recap.sets) },
-              { label: t('recap.summary.prs'), value: number(recap.prs) },
-              { label: t('recap.summary.streak'), value: number(recap.bestStreakWeeks) },
+              { label: t('recap.summary.workouts'), value: formatNumber(recap.workouts) },
+              { label: t('recap.summary.hours'), value: formatNumber(hours) },
+              { label: t('recap.summary.volume', { unit }), value: formatNumber(volume) },
+              { label: t('recap.summary.sets'), value: formatNumber(recap.sets) },
+              { label: t('recap.summary.prs'), value: formatNumber(recap.prs) },
+              { label: t('recap.summary.streak'), value: formatNumber(recap.bestStreakWeeks) },
             ]}
           />
           <p>{t('recap.summary.note', { year: recap.year + 1 })}</p>

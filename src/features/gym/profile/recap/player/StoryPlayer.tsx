@@ -2,9 +2,8 @@ import { Pause, Play, RotateCcw, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from '@/core/i18n'
-import { Button, IconButton } from '@/ui'
-import { FullScreenLayer } from '../../shell/FullScreenLayer'
-import { StoryProgress } from './slides/StoryProgress'
+import { Button, FullScreenLayer, IconButton } from '@/ui'
+import { StoryProgress } from './StoryProgress'
 import { TapZone } from './TapZone'
 
 type Props = {

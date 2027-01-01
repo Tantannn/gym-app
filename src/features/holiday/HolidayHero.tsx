@@ -31,13 +31,13 @@ const cheer = (holiday: Holiday, { currentTarget }: MouseEvent<HTMLElement>) => 
 }
 
 type Props = {
-  /** Page header and whatever else sits on the picture. */
-  readonly children: ReactNode
+  /** Content that sits on the picture. */
+  readonly children?: ReactNode
   /** Adds the greeting and the lifter; tapping them starts another set and brings a new wish. */
   readonly greeting?: boolean
 }
 
-/** Puts a page's header on today's holiday scene; on ordinary days just the header. */
+/** Puts its children on today's holiday scene; on ordinary days just the children. */
 export const HolidayHero = ({ children, greeting = false }: Props) => {
   const { t } = useTranslation()
   const holiday = useHoliday()
@@ -58,7 +58,7 @@ export const HolidayHero = ({ children, greeting = false }: Props) => {
             cheer(holiday, e)
             setSets(sets + 1)
           }}
-          className="relative flex h-36 w-full items-center rounded-2xl text-left"
+          className="relative flex h-52 w-full items-center rounded-2xl text-left"
         >
           <span className="w-1/2 space-y-1 dark:text-shadow-md">
             <span className="block text-2xl leading-tight font-bold text-balance">{t(`holiday.${holiday}.title`)}</span>

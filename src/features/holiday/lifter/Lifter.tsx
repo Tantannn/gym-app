@@ -17,53 +17,63 @@ const OUTFIT = {
 /** Right, then left as its mirror image. */
 const SIDES = [1, -1] as const
 
-/** Shoulder at 0,0; drawn with the bar overhead, the pose when animations are off. */
-const Arm = ({ sleeve }: { readonly sleeve: string }) => (
-  <g className="lifter-upper-arm" transform="rotate(23.6)">
-    <path d="M0 0V-12.8" />
-    <g transform="translate(0 -12.8)">
-      <g className="lifter-forearm" transform="rotate(-19.7)">
-        <path d="M0 0V-12.8" />
-      </g>
+/** Hat.tsx draws for a head of radius 5.8. */
+const HEAD_R = 4.9
+const HAT_SCALE = HEAD_R / 5.8
+
+/** Limbs hang from 0,0; lifter.css places, turns and shortens them (lengths shared with scripts/gen-lifter-css.mjs). */
+const Leg = ({ color }: { readonly color: string }) => (
+  <>
+    <g fill="none" stroke={color} strokeLinecap="round">
+      <path className="lifter-shin" d="M0 0V10.2" strokeWidth={4.8} />
+      <path className="lifter-thigh" d="M0 0V10.2" strokeWidth={6.2} />
     </g>
-    <path d="M0 0V-4.5" stroke={sleeve} strokeWidth={5.6} />
+    <path d="M3.4 87V85.6Q3.8 83 6.4 83Q11.2 83.6 11.6 87Z" fill={SHOE} />
+  </>
+)
+
+const Arm = ({ sleeve }: { readonly sleeve: string }) => (
+  <g fill="none" stroke={SKIN} strokeLinecap="round">
+    <g className="lifter-upper-arm">
+      <path d="M0 0V10.8" strokeWidth={4} />
+      <path d="M0 0V4.6" stroke={sleeve} strokeWidth={5.4} />
+    </g>
+    <path className="lifter-forearm" d="M0 0V10.8" strokeWidth={4} />
   </g>
 )
 
-/** The lifter from the app icon in holiday clothes, pressing a set of ten (lifter.css). Feet at y=87, bar overhead at y=25. */
+/** A lifter in holiday clothes, pressing a set of ten. Feet at y=87, bar overhead at y=29.3, the pose when animations are off. */
 export const Lifter = ({ holiday }: { readonly holiday: Holiday }) => {
   const { top, legs } = OUTFIT[holiday]
 
   return (
-    <>
+    <g transform="translate(54 0)">
       {SIDES.map((side) => (
-        <g key={side} transform={`translate(54 0) scale(${side} 1)`}>
-          <path d="M3.4 67L7 83" stroke={legs} strokeWidth={6.6} strokeLinecap="round" />
-          <path d="M3.8 87V85.5Q4 83 7 83Q12 83.4 12.4 87Z" fill={SHOE} />
+        <g key={side} transform={`scale(${side} 1)`}>
+          <Leg color={legs} />
         </g>
       ))}
-      <path d="M54 43V49" stroke={SKIN} strokeWidth={4.6} />
-      <path fill={top} d="M47.5 47H60.5Q64.6 47 64.3 51L61 68H47L43.7 51Q43.4 47 47.5 47Z" />
-      <path fill={BELT} d="M46.3 64.5H61.7L61 68H47Z" />
-      <circle cx={54} cy={39.5} r={5.8} fill={SKIN} />
-      <g transform="translate(54 39.5)">
-        <Hat holiday={holiday} />
-      </g>
-      <g fill="none" stroke={SKIN} strokeWidth={4} strokeLinecap="round">
+      <g className="lifter-body">
+        <path fill={legs} d="M-6.2 62H6.2L6.4 66.5Q3 68.5 0 67Q-3 68.5-6.4 66.5Z" />
+        <path d="M0 43V49" stroke={SKIN} strokeWidth={4.2} />
+        <path fill={top} d="M-2.6 46.6H2.6L7.4 47.4Q9.4 48.2 8.9 51.5L6.2 63H-6.2L-8.9 51.5Q-9.4 48.2-7.4 47.4Z" />
+        <path fill={BELT} d="M-6.6 61H6.6L6.2 64H-6.2Z" />
+        <circle cy={40.6} r={HEAD_R} fill={SKIN} />
+        <g transform={`translate(0 40.6) scale(${HAT_SCALE})`}>
+          <Hat holiday={holiday} />
+        </g>
         {SIDES.map((side) => (
-          <g key={side} transform={`translate(${54 + side * 7.5} 49.5) scale(${side} 1)`}>
+          <g key={side} transform={`scale(${side} 1)`}>
             <Arm sleeve={top} />
           </g>
         ))}
-      </g>
-      <g transform="translate(54 25)">
         <g className="lifter-bar">
           <Barbell holiday={holiday} />
           {SIDES.map((side) => (
-            <circle key={side} cx={side * 13.5} r={2.5} fill={SKIN} />
+            <circle key={side} cx={side * 16} r={2.4} fill={SKIN} />
           ))}
         </g>
       </g>
-    </>
+    </g>
   )
 }

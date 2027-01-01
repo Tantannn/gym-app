@@ -5,6 +5,7 @@ import { askConfirm, IconButton, Pressable } from '@/ui'
 import { useTranslation } from '@/core/i18n'
 import { useTick } from '@/core/useTick'
 import { setActiveSession } from '../activeSessionStore'
+import { resetClock } from '../clock/clockStore'
 import { resetRestTimer, useRestTimer } from '../restTimer'
 import { elapsedSec, formatDuration, restRemainingSec } from '../sessionLogic'
 import type { ActiveSession } from '../../types'
@@ -35,6 +36,7 @@ export const MiniWorkoutBar = ({ session, onOpen }: Props) => {
     })
     if (!ok) return
     resetRestTimer()
+    resetClock()
     setActiveSession(uid, null)
   }
 

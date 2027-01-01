@@ -219,7 +219,7 @@ describe('formatDuration', () => {
 
 describe('replaceSessionExercise', () => {
   it('swaps the exercise, keeps ticked sets, and PREVIOUS follows the new exercise', () => {
-    const base = addExercises(startSession(null, new Date(), counterId()), [{ exerciseId: 'a', name: 'A' }], () => 'e1')
+    const base = addExercises(startSession(null, new Date(), counterId()), [{ exerciseId: 'a', name: 'A' }], 90, () => 'e1')
     const s = updateSet(base, 'e1', 'e1', { durationSec: null, distanceM: null, kind: 'normal' as const, rir: null, isDone: true })
     const next = replaceSessionExercise(s, 'e1', { exerciseId: 'b', name: 'B' })
     expect(next.exercises[0]).toEqual({ ...s.exercises[0], exerciseId: 'b', name: 'B' })
@@ -236,7 +236,7 @@ describe('reorderSessionExercises', () => {
       { exerciseId: 'a', name: 'A' },
       { exerciseId: 'b', name: 'B' },
     ]
-    const s = addExercises(startSession(null), picks, counterId())
+    const s = addExercises(startSession(null), picks, 120, counterId())
     const ids = s.exercises.map((e) => e.id)
     expect(reorderSessionExercises(s, nth(ids, 1), nth(ids, 0)).exercises.map((e) => e.name)).toEqual(['B', 'A'])
   })
@@ -244,7 +244,7 @@ describe('reorderSessionExercises', () => {
 
 describe('sessionStats', () => {
   it('counts only ticked sets toward volume and set count', () => {
-    const s = addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], counterId())
+    const s = addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], 90, counterId())
     const ex = nth(s.exercises, 0)
     const withTwo = addSet(s, ex.id, () => 'extra')
     const [first, second] = [nth(nth(withTwo.exercises, 0).sets, 0), nth(nth(withTwo.exercises, 0).sets, 1)]
@@ -279,7 +279,7 @@ describe('cleanEditedWorkout', () => {
 })
 
 describe('insertSet (undo a set delete)', () => {
-  const base = () => addSet(addSet(addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], counterId()), 'id1', counterId()), 'id1')
+  const base = () => addSet(addSet(addExercises(startSession(null), [{ exerciseId: 'a', name: 'A' }], 90, counterId()), 'id1', counterId()), 'id1')
 
   it('puts the set back where it was', () => {
     const s = base()

@@ -8,9 +8,8 @@ export const HomePanel = () => {
 
   return (
     <>
-      <HolidayHero greeting>
-        <PageHeader title={t('app.nav.home')} />
-      </HolidayHero>
+      <PageHeader title={t('app.nav.home')} />
+      <HolidayHero greeting />
       <WorkoutFeed />
     </>
   )

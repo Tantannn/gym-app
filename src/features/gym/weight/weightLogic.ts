@@ -1,3 +1,4 @@
+import { formatNumber } from '@/core/i18n'
 import { EXERCISE_LIBRARY } from '../exercise/exerciseLibrary'
 
 // Storage is always the TOTAL load in kg. Unit and per-side entry exist only at input/display.
@@ -95,5 +96,8 @@ export const storedWeight = (typed: number, entry: WeightEntry, prefs: WeightPre
   return entry === 'perSide' ? kg * 2 + prefs.barKg : kg
 }
 
-/** Total kg as a label in the user's unit, e.g. "132.3". */
-export const formatTotal = (totalKg: number, unit: WeightUnit): string => String(round2(kgToUnit(totalKg, unit)))
+/** Total kg as a label in the user's unit, e.g. "132.3" or "1,480". */
+export const formatTotal = (totalKg: number, unit: WeightUnit): string => formatNumber(round2(kgToUnit(totalKg, unit)))
+
+/** The same for an input's value: no commas, so it parses back. */
+export const totalInputText = (totalKg: number, unit: WeightUnit): string => String(round2(kgToUnit(totalKg, unit)))

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         // App-local plugins must be registered before the bridge starts.
         registerPlugin(WorkoutNotificationPlugin.class);
         registerPlugin(GoogleSignInPlugin.class);
+        registerPlugin(KeepAwakePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

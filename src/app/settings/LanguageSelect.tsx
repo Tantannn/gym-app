@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react'
 import { LANGUAGES, setLanguage, useLanguage, useTranslation, type Language } from '@/core/i18n'
-import { IconTile } from '@/ui'
+import { IconTile, SettingRow } from '@/ui'
 
 const CODES = Object.keys(LANGUAGES) as Language[] // keys of a const object: safe
 const isCode = (v: string): v is Language => CODES.some((c) => c === v)
@@ -11,9 +11,7 @@ export const LanguageSelect = () => {
   const current = useLanguage()
 
   return (
-    <label className="flex min-h-14 items-center gap-3 px-4">
-      <IconTile icon={Languages} tone="accent" />
-      <span className="min-w-0 flex-1">{t('app.language')}</span>
+    <SettingRow icon={<IconTile icon={Languages} tone="accent" />} label={t('app.language')}>
       <select
         value={current}
         onChange={(e) => isCode(e.target.value) && setLanguage(e.target.value)}
@@ -25,6 +23,6 @@ export const LanguageSelect = () => {
           </option>
         ))}
       </select>
-    </label>
+    </SettingRow>
   )
 }

@@ -4,7 +4,7 @@ import { useUid } from '@/features/auth'
 import { askConfirm, Button } from '@/ui'
 import { deleteBodyWeight, saveBodyWeight } from '../../data/gymRepo'
 import { bodyWeightSchema, MAX_BODY_KG, MIN_BODY_KG, type BodyWeight } from '../../types'
-import { formatTotal, unitToKg } from '../../weight/weightLogic'
+import { formatTotal, totalInputText, unitToKg } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { dayKey } from '../calendarLogic'
 
@@ -26,7 +26,7 @@ export const BodyWeightForm = ({ entries }: { readonly entries: readonly BodyWei
   const today = dayKey(new Date())
   const day = pickedDay ?? today
   const saved = entries.find((e) => e.id === day)
-  const text = draft ?? (saved ? formatTotal(saved.kg, unit) : '')
+  const text = draft ?? (saved ? totalInputText(saved.kg, unit) : '')
   const parsed = bodyWeightSchema.safeParse({ id: day, kg: text.trim() === '' ? NaN : unitToKg(Number(text), unit) })
   const valid = parsed.success && day <= today
   const showError = draft !== null && draft !== '' && !typing && !valid

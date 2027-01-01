@@ -2,7 +2,7 @@ import { ArrowLeft, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useLanguage, useTranslation, type Language } from '@/core/i18n'
-import { askConfirm, Button, IconButton } from '@/ui'
+import { askConfirm, Button, FullScreenLayer, IconButton, ScreenTitle } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { workoutVolume } from '../progressLogic'
@@ -16,7 +16,6 @@ import { SupersetBadge } from '../../exercise-card/superset/SupersetBadge'
 import { supersetLetter } from '../../exercise-card/superset/supersetLogic'
 import { ExerciseInfoButton } from '../../exercise/media/ExerciseInfoButton'
 import { formatMetric } from '../chart/formatMetric'
-import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { MuscleSplit } from '../../exercise/media/MuscleSplit'
 import { WorkoutEditor } from './WorkoutEditor'
 import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
@@ -92,7 +91,7 @@ const WorkoutView = ({ workout: w, history, onClose, onEdit }: ViewProps) => {
         <IconButton onClick={onClose} aria-label={t('history.back')}>
           <ArrowLeft className="size-6" aria-hidden />
         </IconButton>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{w.name}</h2>
+        <ScreenTitle>{w.name}</ScreenTitle>
         <Button size="sm" variant="ghost" onClick={onEdit}>
           {t('common.edit')}
         </Button>

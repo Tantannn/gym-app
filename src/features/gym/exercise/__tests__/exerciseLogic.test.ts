@@ -25,6 +25,11 @@ describe('filterExercises', () => {
     expect(names).not.toContain('Chest Fly (Dumbbell)')
   })
 
+  it('finds the wide grip pulldown, not the close grip one', () => {
+    const names = filterExercises(EXERCISE_LIBRARY, { query: 'wide lat pulldown', muscle: null, equipment: null }).map((e) => e.name)
+    expect(names).toEqual(['Lat Pulldown (Cable)'])
+  })
+
   it('filters by muscle and equipment', () => {
     const res = filterExercises(EXERCISE_LIBRARY, { query: '', muscle: 'biceps', equipment: 'cable' })
     expect(res.length).toBeGreaterThan(0)

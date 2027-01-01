@@ -38,8 +38,8 @@ export const recap = {
   },
   months: {
     eyebrow: 'Your biggest month was',
-    unit_one: '{{count}} workout',
-    unit_other: '{{count}} workouts',
+    unit_one: '{{count, number}} workout',
+    unit_other: '{{count, number}} workouts',
   },
   rhythm: {
     eyebrow: 'Your favourite day to train',
@@ -51,8 +51,8 @@ export const recap = {
   },
   lifts: {
     eyebrow: 'The lifts you kept coming back to',
-    sets_one: '{{count}} set',
-    sets_other: '{{count}} sets',
+    sets_one: '{{count, number}} set',
+    sets_other: '{{count, number}} sets',
   },
   muscles: {
     eyebrow: 'Your hardest-working muscle',

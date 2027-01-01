@@ -5,6 +5,7 @@ import { useTranslation } from '@/core/i18n'
 import { askConfirm, Button, IconButton } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
+import { prEvents } from '../prLogic'
 import { MetricToggle } from '../chart/MetricToggle'
 import { WEIGHT_VIEWS, type WeightView } from './weightView'
 import { useDragUpToLoadMore } from './useDragUpToLoadMore'
@@ -46,6 +47,7 @@ export const WorkoutFeed = () => {
     )
   if (workouts.data.length === 0) return <p className="p-6 text-center text-muted">{t('history.feed.empty')}</p>
 
+  const prSetIds = new Set(prEvents(workouts.data).map((e) => e.setId))
   const remaining = workouts.data.length - shown
   const weightViews = WEIGHT_VIEWS.map((v) => ({ value: v, label: t(`history.weightView.${v}`) }))
 
@@ -60,6 +62,7 @@ export const WorkoutFeed = () => {
             <WorkoutCard
               workout={w}
               view={view}
+              prSetIds={prSetIds}
               onDelete={() => void confirmDelete(w.id, w.name)}
             />
           </li>

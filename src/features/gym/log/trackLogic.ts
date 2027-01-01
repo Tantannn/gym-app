@@ -1,3 +1,4 @@
+import { formatNumber } from '@/core/i18n'
 import { EXERCISE_LIBRARY } from '../exercise/exerciseLibrary'
 import { displayWeight, formatTotal, hasPerSide, prefsForExercise, type WeightEntry, type WeightPrefs, type WeightUnit } from '../weight/weightLogic'
 
@@ -74,7 +75,7 @@ export const formatSetSummary = (s: SetValues, track: Track, unit: WeightUnit): 
     case 'duration':
       return formatDuration(s.durationSec ?? 0)
     case 'distanceDuration':
-      return `${metresToDisplay(s.distanceM ?? 0, unit)} ${distanceUnit(unit)} · ${formatDuration(s.durationSec ?? 0)}`
+      return `${formatNumber(metresToDisplay(s.distanceM ?? 0, unit))} ${distanceUnit(unit)} · ${formatDuration(s.durationSec ?? 0)}`
   }
 }
 
@@ -92,7 +93,7 @@ export const formatFeedSet = (
   if (view !== 'perSide' || !hasPerSide(exerciseId) || track !== 'weightReps' || s.weightKg === null) {
     return formatSetSummary(s, track, prefs.unit)
   }
-  return `${displayWeight(s.weightKg, 'perSide', prefsForExercise(prefs, exerciseId))}/side × ${s.reps ?? 0}`
+  return `${formatNumber(displayWeight(s.weightKg, 'perSide', prefsForExercise(prefs, exerciseId)))}/side × ${s.reps ?? 0}`
 }
 
 /** PREVIOUS cell: mirrors the weight box, e.g. "45 × 5" over "110 total", or "110 × 5" over "45/side". */
@@ -104,7 +105,7 @@ export const formatPrevious = (s: SetValues, track: Track, sided: boolean, entry
     return { main: formatSetSummary(s, track, prefs.unit), sub: null }
   }
   const total = formatTotal(s.weightKg, prefs.unit)
-  const perSide = displayWeight(s.weightKg, 'perSide', prefs)
+  const perSide = formatNumber(displayWeight(s.weightKg, 'perSide', prefs))
   const reps = s.reps ?? 0
   return entry === 'perSide'
     ? { main: `${perSide} × ${reps}`, sub: `${total} total` }
@@ -116,7 +117,7 @@ export const formatPrevious = (s: SetValues, track: Track, sided: boolean, entry
  * the per-side toggle says, else "". Pass sided from hasPerSide, prefs from prefsForExercise.
  */
 export const sideNote = (weightKg: number | null, sided: boolean, prefs: WeightPrefs): string =>
-  sided && weightKg !== null ? ` (${displayWeight(weightKg, 'perSide', prefs)} ${prefs.unit}/side)` : ''
+  sided && weightKg !== null ? ` (${formatNumber(displayWeight(weightKg, 'perSide', prefs))} ${prefs.unit}/side)` : ''
 
 /** Column headers matching the two value cells of a set row. */
 export const trackHeaders = (track: Track, entry: WeightEntry, unit: WeightUnit): readonly [string, string] => {
@@ -137,12 +138,12 @@ export const setCells = (s: SetValues, track: Track, entry: WeightEntry, prefs: 
   const time = s.durationSec === null ? '—' : formatDuration(s.durationSec)
   switch (track) {
     case 'weightReps':
-      return [s.weightKg === null ? '—' : String(displayWeight(s.weightKg, entry, prefs)), s.reps === null ? '—' : String(s.reps)]
+      return [s.weightKg === null ? '—' : formatNumber(displayWeight(s.weightKg, entry, prefs)), s.reps === null ? '—' : String(s.reps)]
     case 'reps':
       return ['', s.reps === null ? '—' : String(s.reps)]
     case 'duration':
       return ['', time]
     case 'distanceDuration':
-      return [s.distanceM === null ? '—' : String(metresToDisplay(s.distanceM, prefs.unit)), time]
+      return [s.distanceM === null ? '—' : formatNumber(metresToDisplay(s.distanceM, prefs.unit)), time]
   }
 }

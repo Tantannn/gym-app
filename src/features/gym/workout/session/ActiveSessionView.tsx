@@ -1,13 +1,12 @@
 import { newId } from '@/core/newId'
 import { useTranslation } from '@/core/i18n'
-import { ChevronDown, Plus } from 'lucide-react'
+import { Dumbbell, Plus } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { prSetFor } from '../../log/prLogic'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useUid } from '@/features/auth'
-import { useInView } from '@/core/useInView'
 import { useBackHandler } from '@/core/backButton'
-import { askConfirm, Button, IconButton, showUndo } from '@/ui'
+import { askConfirm, Button, showUndo } from '@/ui'
 import { getActiveSession, setActiveSession } from '../activeSessionStore'
 import { saveWorkout, updateRoutine } from '../../data/gymRepo'
 import {
@@ -22,7 +21,6 @@ import {
   removeExercise,
   insertSet,
   removeSet,
-  sessionStats,
   reorderSessionExercises,
   replaceSessionExercise,
   setRestSec,
@@ -34,8 +32,6 @@ import type { ActiveSession, Workout, WorkoutExercise, WorkoutSet } from '../../
 import { daysWithRest, moveItem, type ExercisePick } from '../../routines/routineLogic'
 import { useRoutines } from '../../data/useGymData'
 import { useTick } from '@/core/useTick'
-import { useWeightPrefs } from '../../weight/weightPrefs'
-import { formatMetric } from '../../log/chart/formatMetric'
 import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
@@ -45,14 +41,12 @@ import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
 import { PrToast, type PrNotice } from './PrToast'
 import { RestBar } from './RestBar'
-import { WorkoutClock } from './WorkoutClock'
-import { BodyMap } from '../../exercise/media/BodyMap'
-import { useCombinedMedia } from '../../exercise/media/useWorkoutMuscles'
+import { SessionHeader } from './SessionHeader'
+import { resetClock } from '../clock/clockStore'
+import { getWorkoutPrefs } from '../settings/workoutPrefs'
+import { WorkoutSettings } from '../settings/WorkoutSettings'
 
-/** Sticky header height (py-2 + 44px buttons + border): the stats row counts as hidden once under it. */
-const HEADER_PX = 61
-
-type Picking ={ readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: WorkoutExercise }
+type Picking = { readonly kind: 'add' } | { readonly kind: 'replace'; readonly exercise: WorkoutExercise }
 
 type Props = {
   readonly session: ActiveSession
@@ -67,16 +61,12 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   const uid = useUid()
   const now = useTick()
   const routines = useRoutines()
-  const { unit } = useWeightPrefs()
   const { rest } = useRestTimer()
   useBackHandler(onMinimize)
-  const muscles = useCombinedMedia(session.exercises)
-  
-  const statsRef = useRef<HTMLDListElement>(null)
-  const statsInView = useInView(statsRef, HEADER_PX)
-  
+
   const [picking, setPicking] = useState<Picking | null>(null)
   const [pr, setPr] = useState<PrNotice | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const paused = session.pausedAt !== null
   const clock = {
@@ -85,7 +75,6 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     paused,
     onTogglePause: () => update(paused ? resumeSession(session) : pauseSession(session)),
   }
-  const stats = sessionStats(session)
   const dayNote = routines.data?.find((r) => r.id === session.routineId)?.days.find((d) => d.id === session.dayId)?.note?.trim()
   // Every workout change goes through here, so the running rest always matches the workout.
   const update = (next: ActiveSession) => {
@@ -106,7 +95,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     startRestAfterTick(next, after, set)
     // Celebrate only when this tick is what made the set the record.
     const record = prFor(after)
-    if (record?.setId === setId && prFor(ex)?.setId !== setId)
+    if (getWorkoutPrefs().prAlert && record?.setId === setId && prFor(ex)?.setId !== setId)
       setPr({ key: newId(), exerciseId: ex.exerciseId, name: ex.name, value: record.value })
   }
 
@@ -151,6 +140,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
       }
     }
     resetRestTimer()
+    resetClock()
     setActiveSession(uid, null)
     if (workout.exercises.length === 0) return
     saveWorkout(uid, workout)
@@ -166,6 +156,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     })
     if (ok) {
       resetRestTimer()
+      resetClock()
       setActiveSession(uid, null)
     }
   }
@@ -175,7 +166,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     const toAdd = await confirmDuplicatePicks(picks, session.exercises)
     // Into the latest workout: a set may have been ticked from the notification meanwhile.
     const latest = getActiveSession(uid)
-    if (latest && toAdd.length > 0) update(addExercises(latest, toAdd))
+    if (latest && toAdd.length > 0) update(addExercises(latest, toAdd, getWorkoutPrefs().defaultRestSec))
   }
 
   // A rest picked mid-workout sticks to the routine day, so next time starts with it.
@@ -189,61 +180,24 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
   return (
     <div className="flex min-h-full flex-col">
       <AnimatePresence>{pr && <PrToast key={pr.key} notice={pr} onDone={() => setPr(null)} />}</AnimatePresence>
-      <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-bg px-4">
-        <header className="flex items-center gap-2 py-2">
-          <IconButton
-            onClick={onMinimize}
-            aria-label={t('workout.minimize')}
-            className="-ml-2"
-          >
-            <ChevronDown className="size-6" aria-hidden />
-          </IconButton>
-          {/* Once the stats row scrolls under the header, the time takes the name's place. */}
-          {statsInView ? (
-            <input
-              value={session.name}
-              onChange={(e) => update({ ...session, name: e.target.value })}
-              aria-label={t('workout.name')}
-              className="min-w-0 flex-1 bg-transparent text-lg font-semibold outline-none"
-            />
-          ) : (
-            <div className="min-w-0 flex-1">
-              <WorkoutClock {...clock} className="h-10 rounded-lg pr-2 text-left text-lg font-semibold text-accent" />
-            </div>
-          )}
-          <Button size="sm" variant="primary" onClick={() => void finish()}>
-            {t('workout.finishButton')}
-          </Button>
-        </header>
-      </div>
-
-      <dl ref={statsRef} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2 border-b border-line py-3">
-        <div>
-          <dt className="text-sm text-muted">{t('workout.duration')}</dt>
-          <dd>
-            <WorkoutClock {...clock} className="text-lg text-accent" />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted">{t('workout.volume')}</dt>
-          <dd className="text-lg tabular-nums">{formatMetric('weight', stats.volumeKg, unit)}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted">{t('common.sets')}</dt>
-          <dd className="text-lg tabular-nums">{stats.doneSets}</dd>
-        </div>
-        <div>
-          <dt className="sr-only">{t('workout.muscles')}</dt>
-          <dd>
-            <BodyMap media={muscles} size="sm" />
-          </dd>
-        </div>
-      </dl>
+      <SessionHeader
+        session={session}
+        clock={clock}
+        onRename={(name) => update({ ...session, name })}
+        onMinimize={onMinimize}
+        onFinish={() => void finish()}
+      />
 
       {/* Extra bottom room while the rest bar covers the end of the list. */}
       <div className={`flex-1 space-y-3 py-3 ${rest ? 'pb-28' : ''}`}>
         {dayNote && <NoteCard note={dayNote} tone="routine" />}
-        {session.exercises.length === 0 && <p className="p-4 text-center text-muted">{t('workout.emptyHint')}</p>}
+        {session.exercises.length === 0 && (
+          <div className="flex flex-col items-center gap-1 px-4 py-10 text-center">
+            <Dumbbell className="mb-3 size-12 text-muted" aria-hidden />
+            <p className="text-lg font-semibold">{t('workout.emptyTitle')}</p>
+            <p className="text-muted">{t('workout.emptyHint')}</p>
+          </div>
+        )}
         <SortableList
           items={session.exercises}
           label={t('workout.exercisesList')}
@@ -292,9 +246,14 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           <Plus className="size-5" aria-hidden /> {t('workout.addExercise')}
         </Button>
 
-        <Button size="lg" variant="danger" onClick={() => void discard()} className="w-full">
-          {t('workout.discardWorkout')}
-        </Button>
+        <div className="grid grid-cols-2 gap-3">
+          <Button size="lg" variant="neutral" onClick={() => setSettingsOpen(true)}>
+            {t('settings.title')}
+          </Button>
+          <Button size="lg" variant="danger" onClick={() => void discard()}>
+            {t('workout.discardWorkout')}
+          </Button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -303,6 +262,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
         )}
       </AnimatePresence>
 
+      {settingsOpen && <WorkoutSettings onClose={() => setSettingsOpen(false)} />}
       {picking?.kind === 'add' && (
         <ExercisePicker
           mode="add"

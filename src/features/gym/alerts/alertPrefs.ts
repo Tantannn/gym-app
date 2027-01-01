@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { z } from 'zod'
-import { DEFAULT_ALERT_PREFS, FINISH_REMINDER_HOURS, type AlertPrefs } from './alertLogic'
+import { ALARM_SOUNDS, DEFAULT_ALERT_PREFS, FINISH_REMINDER_HOURS, type AlertPrefs } from './alertLogic'
 
 // Device-local, like the weight prefs: alerts belong to this phone, not the account.
 const KEY = 'gymAlertPrefs'
 
 const prefsSchema = z.object({
   restSound: z.boolean().catch(DEFAULT_ALERT_PREFS.restSound),
+  alarmSound: z.enum(ALARM_SOUNDS).catch(DEFAULT_ALERT_PREFS.alarmSound),
   restVibrate: z.boolean().catch(DEFAULT_ALERT_PREFS.restVibrate),
   finishReminderHours: z
     .number()

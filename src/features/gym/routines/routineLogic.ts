@@ -88,11 +88,11 @@ export const patchDay = (days: readonly RoutineDay[], dayId: string, patch: Part
 
 // --- Exercises in a day ---
 
-export const newRoutineExercise = (pick: ExercisePick, newId = defaultId): RoutineExercise => ({
+export const newRoutineExercise = (pick: ExercisePick, restSec = DEFAULT_REST_SEC, newId = defaultId): RoutineExercise => ({
   id: newId(),
   exerciseId: pick.exerciseId,
   name: pick.name,
-  restSec: DEFAULT_REST_SEC,
+  restSec,
   sets: [EMPTY_SET],
 })
 

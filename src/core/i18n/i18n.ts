@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 import { useSyncExternalStore } from 'react'
 import { initReactI18next } from 'react-i18next'
+import { formatNumber } from './formatNumber'
 import { en } from './locales/en'
 import { vi } from './locales/vi'
 
@@ -51,6 +52,9 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false }, // React escapes
   initAsync: false,
 })
+
+// {{count, number}} in a translation: for counts that can pass 999. Plain {{year}} stays ungrouped.
+i18next.services.formatter?.add('number', (value: unknown) => (typeof value === 'number' ? formatNumber(value) : String(value)))
 
 export const t = i18next.t.bind(i18next)
 

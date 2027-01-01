@@ -57,7 +57,7 @@ export const TrendChart = ({ points, kind, shape = 'bar', format, title }: Props
       <YAxis
         tick={AXIS_TICK}
         stroke="var(--border)"
-        width={60}
+        width={72}
         tickFormatter={format}
         domain={kind === 'line' ? ['auto', 'auto'] : [0, 'auto']}
         allowDecimals={false}

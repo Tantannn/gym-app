@@ -1,5 +1,5 @@
 // Pure: what the ongoing workout notification says. No Capacitor here.
-import { t } from '@/core/i18n'
+import { formatNumber, t } from '@/core/i18n'
 import { formatSetSummary, type Track } from '../log/trackLogic'
 import { setPositionParts, type Rest, type UpNext } from '../workout/sessionLogic'
 import { REST_STEP_SEC, type WorkoutSet } from '../types'
@@ -45,7 +45,7 @@ const positionLabel = (next: UpNext) => {
 
 const weightLabel = (weightKg: number | null, entry: WeightEntry, prefs: WeightPrefs): string | null => {
   if (weightKg === null) return null
-  const weight = displayWeight(weightKg, entry, prefs)
+  const weight = formatNumber(displayWeight(weightKg, entry, prefs))
   return entry === 'perSide' ? t('settings.notice.weightPerSide', { weight, unit: prefs.unit }) : `${weight} ${prefs.unit}`
 }
 

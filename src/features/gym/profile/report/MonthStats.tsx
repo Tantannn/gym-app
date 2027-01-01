@@ -1,4 +1,4 @@
-import { useTranslation } from '@/core/i18n'
+import { formatNumber, useTranslation } from '@/core/i18n'
 import { changeVs, type MonthTotals } from './monthLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 import { formatMetric } from '../../log/chart/formatMetric'
@@ -13,7 +13,7 @@ export const MonthStats = ({ totals, previous }: Props) => {
   const { t } = useTranslation()
   const { unit } = useWeightPrefs()
 
-  const show = (key: keyof MonthTotals, v: number) => (key === 'volumeKg' ? formatMetric('weight', v, unit) : String(v))
+  const show = (key: keyof MonthTotals, v: number) => (key === 'volumeKg' ? formatMetric('weight', v, unit) : formatNumber(v))
 
   return (
     <dl className="grid grid-cols-2 gap-2">

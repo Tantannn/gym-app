@@ -1,8 +1,14 @@
 // Pure rules for rest-end alerts and the "forgot to finish" reminder. No Capacitor here.
 import { t } from '@/core/i18n'
 
+/** Made by scripts/gen-rest-sound.mjs. */
+export const ALARM_SOUNDS = ['chime', 'bell', 'beep', 'digital'] as const
+export type AlarmSound = (typeof ALARM_SOUNDS)[number]
+
 export type AlertPrefs = {
+  /** Sound and vibration of both the rest timer and the workout's own timer. */
   readonly restSound: boolean
+  readonly alarmSound: AlarmSound
   readonly restVibrate: boolean
   /** Hours without any change before "still training?" fires. 0 = off. */
   readonly finishReminderHours: number
@@ -10,7 +16,7 @@ export type AlertPrefs = {
 
 export const FINISH_REMINDER_HOURS = [0, 0.5, 1, 2, 3] as const
 
-export const DEFAULT_ALERT_PREFS: AlertPrefs = { restSound: true, restVibrate: true, finishReminderHours: 1 }
+export const DEFAULT_ALERT_PREFS: AlertPrefs = { restSound: true, alarmSound: 'chime', restVibrate: true, finishReminderHours: 1 }
 
 /** "30m", "1h"; 0 = "Off". */
 export const formatReminderDelay = (hours: number): string => {
@@ -24,7 +30,13 @@ export const formatReminderDelay = (hours: number): string => {
  */
 // Sound only: the rest-over vibration is done natively by the workout notification
 // (WorkoutNotificationPlugin), which some phones (HyperOS) honour where channel vibration is ignored.
-export const REST_CHANNEL = { id: 'rest_sound_v3', name: 'Rest timer' } as const
+// `file` is in res/raw.
+export const SOUND_CHANNELS = {
+  chime: { id: 'rest_sound_v3', name: 'Timer: Chime', file: 'rest_chime.wav' },
+  bell: { id: 'alarm_bell_v1', name: 'Timer: Bell', file: 'alarm_bell.wav' },
+  beep: { id: 'alarm_beep_v1', name: 'Timer: Beep', file: 'alarm_beep.wav' },
+  digital: { id: 'alarm_digital_v1', name: 'Timer: Digital', file: 'alarm_digital.wav' },
+} as const satisfies Record<AlarmSound, { readonly id: string; readonly name: string; readonly file: string }>
 
 /** Replaced channels: deleted on start so Android settings don't list them twice. */
 export const RETIRED_CHANNEL_IDS = ['rest_sound_vibrate_v1', 'rest_sound_v1', 'rest_sound_vibrate_v2', 'rest_sound_v2', 'rest_vibrate_v1'] as const

@@ -2,11 +2,10 @@ import { ArrowLeft } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId, useState } from 'react'
 import { useTranslation } from '@/core/i18n'
-import { IconButton, Pressable } from '@/ui'
+import { FullScreenLayer, IconButton, Pressable, ScreenTitle } from '@/ui'
 import { useWorkouts } from '../../data/useGymData'
 import type { ExerciseRef } from '../../types'
 import { useExerciseMedia } from '../media/useExerciseMedia'
-import { FullScreenLayer } from '../../shell/FullScreenLayer'
 import { ExerciseNoteCard } from '../../note/ExerciseNoteCard'
 import { HistoryTab } from './HistoryTab'
 import { HowToTab } from './HowToTab'
@@ -51,7 +50,7 @@ export const ExerciseDetail = ({ exercise, onClose }: Props) => {
           <IconButton onClick={onClose} aria-label={t('progress.back')}>
             <ArrowLeft className="size-6" aria-hidden />
           </IconButton>
-          <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{exercise.name}</h2>
+          <ScreenTitle>{exercise.name}</ScreenTitle>
         </div>
         <div role="tablist" aria-label={t('progress.exerciseSections')} className="flex border-b border-line">
           {TABS.map((id) => (

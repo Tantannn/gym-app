@@ -18,6 +18,8 @@ import { ProfilePanel } from '../profile/ProfilePanel'
 import { MonthReport } from '../profile/report/MonthReport'
 import { MiniWorkoutBar } from '../workout/session/MiniWorkoutBar'
 import { BottomNav } from './BottomNav'
+import { useKeepAwake } from '../workout/settings/useKeepAwake'
+import { useWorkoutPrefs } from '../workout/settings/workoutPrefs'
 import { useStartWorkout } from '../workout/useStartWorkout'
 import { WorkoutPanel } from './tabs/WorkoutPanel'
 
@@ -28,7 +30,7 @@ type Props = {
   readonly onNavigate: (tab: GymTab, location?: GymLocation, opts?: { readonly replace?: boolean }) => void
   /** History back; `fallback` when there is nothing to go back to (e.g. after a reload). */
   readonly onBack: (fallback: () => void) => void
-  /** Opens the account sheet (theme, sign out). */
+  /** Opens the settings. */
   readonly onMenu: () => void
 }
 
@@ -38,6 +40,8 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
   useExerciseNotesSync()
   useFinishReminder(session)
   useWorkoutNotification(uid, session)
+  const { keepAwake } = useWorkoutPrefs()
+  useKeepAwake(keepAwake && session !== null)
   const startWorkout = useStartWorkout(uid)
 
   // Not in the URL on purpose: after a reload the running workout opens full screen again.

@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { useTranslation } from '@/core/i18n'
+import { formatNumber, useTranslation } from '@/core/i18n'
 import { avatarUrl, useAuthState } from '@/features/auth'
 import { HolidayAvatar, HolidayHero } from '@/features/holiday'
 import { IconButton } from '@/ui'
@@ -10,7 +10,6 @@ import { ProgressSection } from '../log/progress/ProgressSection'
 import { PageHeader } from '../shell/PageHeader'
 import { YearRecapLink } from './recap/YearRecapLink'
 import { MonthReportLink } from './report/MonthReportLink'
-import { WeightSettings } from './WeightSettings'
 
 type Props = { readonly onSettings: () => void; readonly onOpenReport: (month: string) => void }
 
@@ -26,16 +25,16 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
 
   return (
     <>
+      <PageHeader
+        title={name}
+        actions={
+          <IconButton onClick={onSettings} aria-label={t('settings.title')}>
+            <Settings className="size-6" aria-hidden />
+          </IconButton>
+        }
+      />
       <HolidayHero>
-        <PageHeader
-          title={name}
-          actions={
-            <IconButton onClick={onSettings} aria-label={t('settings.title')}>
-              <Settings className="size-6" aria-hidden />
-            </IconButton>
-          }
-        />
-        <div className="flex items-center gap-5 py-3">
+        <div className="flex items-center gap-5 pt-6 pb-3">
           <HolidayAvatar>
             {photo ? (
               // Google photo URLs can refuse requests that carry a referrer.
@@ -53,7 +52,7 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
             <p className="truncate text-lg font-semibold">{name}</p>
             <dl>
               <dt className="text-sm text-muted">{t('settings.workouts')}</dt>
-              <dd className="text-lg tabular-nums">{workouts.data?.length ?? '–'}</dd>
+              <dd className="text-lg tabular-nums">{workouts.data ? formatNumber(workouts.data.length) : '–'}</dd>
             </dl>
           </div>
         </div>
@@ -74,15 +73,6 @@ export const ProfilePanel = ({ onSettings, onOpenReport }: Props) => {
       )}
       {workouts.data?.length === 0 && <p className="py-6 text-center text-muted">{t('settings.statsEmpty')}</p>}
       {workouts.data && <ProgressSection workouts={workouts.data} />}
-
-      <section aria-labelledby="units-heading" className="mt-6 space-y-3">
-        <h2 id="units-heading" className="text-xl font-semibold">
-          {t('settings.units')}
-        </h2>
-        <div className="rounded-xl bg-surface p-4">
-          <WeightSettings />
-        </div>
-      </section>
 
       <section aria-labelledby="workouts-heading" className="mt-6">
         <h2 id="workouts-heading" className="text-xl font-semibold">

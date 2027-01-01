@@ -24,6 +24,7 @@ export const history: Translation['history'] = {
   card: {
     exerciseSets_one: '{{count}} hiệp {{name}}',
     exerciseSets_other: '{{count}} hiệp {{name}}',
+    records: 'Kỷ lục',
     deleteAria: 'Xóa buổi tập {{name}}',
   },
   detail: {

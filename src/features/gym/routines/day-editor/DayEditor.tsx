@@ -11,6 +11,7 @@ import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
 import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
+import { getWorkoutPrefs } from '../../workout/settings/workoutPrefs'
 import { DayExerciseCard } from './DayExerciseCard'
 
 type Props = {
@@ -55,7 +56,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
     setPicking(null)
     const toAdd = await confirmDuplicatePicks(picks, exercises)
     // Functional update: the draft may have changed while the confirm was open.
-    setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p))] }))
+    setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p, getWorkoutPrefs().defaultRestSec))] }))
   }
 
   const cancel = async () => {

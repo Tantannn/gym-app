@@ -1,4 +1,4 @@
-import { useTranslation } from '@/core/i18n'
+import { formatNumber, useTranslation } from '@/core/i18n'
 import { displayWeight, formatTotal, prefsForExercise, type WeightEntry } from '../../weight/weightLogic'
 import { useWeightPrefs } from '../../weight/weightPrefs'
 
@@ -22,7 +22,7 @@ export const PerSideTotal = ({ totalKg, entry, exerciseId }: Props) => {
   const text =
     entry === 'perSide'
       ? t('exerciseCard.fields.total', { weight: formatTotal(totalKg, prefs.unit) })
-      : t('exerciseCard.fields.perSide', { weight: displayWeight(totalKg, 'perSide', prefs) })
+      : t('exerciseCard.fields.perSide', { weight: formatNumber(displayWeight(totalKg, 'perSide', prefs)) })
   return (
     <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-normal whitespace-nowrap text-muted tabular-nums">
       {text}

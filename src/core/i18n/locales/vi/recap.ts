@@ -39,8 +39,8 @@ export const recap: Translation['recap'] = {
   },
   months: {
     eyebrow: 'Tháng chăm chỉ nhất của bạn',
-    unit_one: '{{count}} buổi tập',
-    unit_other: '{{count}} buổi tập',
+    unit_one: '{{count, number}} buổi tập',
+    unit_other: '{{count, number}} buổi tập',
   },
   rhythm: {
     eyebrow: 'Ngày tập yêu thích của bạn',
@@ -52,8 +52,8 @@ export const recap: Translation['recap'] = {
   },
   lifts: {
     eyebrow: 'Những bài bạn tập nhiều nhất',
-    sets_one: '{{count}} hiệp',
-    sets_other: '{{count}} hiệp',
+    sets_one: '{{count, number}} hiệp',
+    sets_other: '{{count, number}} hiệp',
   },
   muscles: {
     eyebrow: 'Nhóm cơ chăm chỉ nhất',

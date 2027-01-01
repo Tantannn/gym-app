@@ -60,7 +60,7 @@ const mapExercise = <S extends ActiveSession>(s: S, exId: string, fn: (e: Workou
   exercises: s.exercises.map((e) => (e.id === exId ? fn(e) : e)),
 })
 
-export const addExercises = <S extends ActiveSession>(s: S, picks: readonly ExercisePick[], newId = defaultId): S => ({
+export const addExercises = <S extends ActiveSession>(s: S, picks: readonly ExercisePick[], restSec = DEFAULT_REST_SEC, newId = defaultId): S => ({
   ...s,
   exercises: [
     ...s.exercises,
@@ -68,7 +68,7 @@ export const addExercises = <S extends ActiveSession>(s: S, picks: readonly Exer
       id: newId(),
       exerciseId: p.exerciseId,
       name: p.name,
-      restSec: DEFAULT_REST_SEC,
+      restSec,
       sets: [emptySet(newId)],
     })),
   ],

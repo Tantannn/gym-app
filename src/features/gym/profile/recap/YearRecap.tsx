@@ -1,7 +1,7 @@
 import { useTranslation } from '@/core/i18n'
 import type { Workout } from '../../types'
 import { RecapSlide } from './RecapSlide'
-import { StoryPlayer } from './StoryPlayer'
+import { StoryPlayer } from './player/StoryPlayer'
 import { slidesFor, yearRecap } from './yearLogic'
 
 type Props = { readonly workouts: readonly Workout[]; readonly year: number; readonly onClose: () => void }
