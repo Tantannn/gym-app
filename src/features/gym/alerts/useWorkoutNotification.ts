@@ -43,7 +43,7 @@ export const useWorkoutNotification = (uid: string, session: ActiveSession | nul
   const { rest, focusExerciseId } = useRestTimer()
   const prefs = useWeightPrefs()
   const customs = useCustomExercises()
-  const { restVibrate } = useAlertPrefs()
+  const { rest: restAlarm } = useAlertPrefs()
   // The notice text is built with t(): re-render (and so rebuild it) when the language changes.
   useLanguage()
 
@@ -52,7 +52,7 @@ export const useWorkoutNotification = (uid: string, session: ActiveSession | nul
   const target =
     next && setTargetLabel(next.set, trackFor(next.exercise.exerciseId), entryFor(next.exercise.exerciseId, prefs), prefsForExercise(prefs, next.exercise.exerciseId))
   const notice: WorkoutNotice | null =
-    session && workoutNotice(session.name, next, target, rest, photo ? thumbPath(photo) : null, restVibrate)
+    session && workoutNotice(session.name, next, target, rest, photo ? thumbPath(photo) : null, restAlarm.vibrate)
   // Every keystroke makes a new session object: compare by content so the plugin is called only on real changes.
   const noticeKey = notice && JSON.stringify(notice)
 

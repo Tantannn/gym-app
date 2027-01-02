@@ -2,11 +2,10 @@ import { ArrowUp, PartyPopper } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useUid } from '@/features/auth'
 import { useTranslation } from '@/core/i18n'
-import { askConfirm, Button, IconButton } from '@/ui'
+import { askConfirm, Button, IconButton, SegmentedToggle } from '@/ui'
 import { deleteWorkout } from '../../data/gymRepo'
 import { useWorkouts } from '../../data/useGymData'
 import { prEvents } from '../prLogic'
-import { MetricToggle } from '../chart/MetricToggle'
 import { WEIGHT_VIEWS, type WeightView } from './weightView'
 import { useDragUpToLoadMore } from './useDragUpToLoadMore'
 import { WorkoutCard } from './WorkoutCard'
@@ -54,7 +53,7 @@ export const WorkoutFeed = () => {
   return (
     <>
       <div className="pt-4 pb-1">
-        <MetricToggle label={t('history.feed.showWeightsAs')} options={weightViews} value={view} onChange={setView} />
+        <SegmentedToggle size="full" aria-label={t('history.feed.showWeightsAs')} options={weightViews} value={view} onChange={setView} />
       </div>
       <ul ref={topRef} className="-mx-4 divide-y-8 divide-surface">
         {workouts.data.slice(0, shown).map((w) => (

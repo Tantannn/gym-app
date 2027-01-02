@@ -58,10 +58,11 @@ export const workout: Translation['workout'] = {
     reset: 'Đặt lại',
     again: 'Chạy lại',
     over: 'Hết giờ',
+    alarm: 'Âm thanh và rung',
   },
   settings: {
     title: 'Cài đặt buổi tập',
-    timers: 'Hẹn giờ',
+    restTimer: 'Giờ nghỉ',
     during: 'Trong buổi tập',
     defaultRest: 'Thời gian nghỉ mặc định',
     keepAwake: 'Giữ màn hình sáng',
@@ -99,5 +100,7 @@ export const workout: Translation['workout'] = {
     message_other: '{{names}} đã có trong danh sách. Thêm lần nữa?',
     addAnyway: 'Vẫn thêm',
     skipDuplicates: 'Bỏ qua bài trùng',
+    replaceMessage: '{{name}} đã có trong danh sách. Vẫn dùng ở đây?',
+    replaceAnyway: 'Vẫn thay',
   },
 }

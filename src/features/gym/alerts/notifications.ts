@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications'
 import { t } from '@/core/i18n'
-import { REMINDER_CHANNEL, RETIRED_CHANNEL_IDS, SOUND_CHANNELS, type AlarmSound, type AlertPrefs } from './alertLogic'
+import { REMINDER_CHANNEL, RETIRED_CHANNEL_IDS, SOUND_CHANNELS, type AlarmPrefs, type AlarmSound } from './alertLogic'
 
 // Android system notifications: they fire with the screen off or the app closed.
 // On the web (dev server) every call is a no-op; restTimer vibrates in-page instead.
@@ -71,7 +71,7 @@ export const ensureNotificationPermission = async (): Promise<boolean> => {
   return (await LocalNotifications.requestPermissions()).display === 'granted'
 }
 
-type SoundPrefs = Pick<AlertPrefs, 'restSound' | 'alarmSound'>
+type SoundPrefs = Pick<AlarmPrefs, 'soundOn' | 'sound'>
 
 type RestAlert = {
   readonly exerciseName: string
@@ -88,13 +88,13 @@ export const scheduleRestEnd = (rest: RestAlert, prefs: SoundPrefs): void => {
   if (!nativeAlerts) return
   enqueue(async () => {
     await clear(IDS.rest)
-    if (!prefs.restSound || rest.endsAt <= Date.now()) return
-    await ensureSoundChannel(prefs.alarmSound)
+    if (!prefs.soundOn || rest.endsAt <= Date.now()) return
+    await ensureSoundChannel(prefs.sound)
     await scheduleOne({
       id: IDS.rest,
       title: t('settings.alarm.restTitle'),
       body: rest.upNext ? t('settings.alarm.restNext', { next: rest.upNext }) : t('settings.alarm.restAfter', { name: rest.exerciseName }),
-      channelId: SOUND_CHANNELS[prefs.alarmSound].id,
+      channelId: SOUND_CHANNELS[prefs.sound].id,
       schedule: { at: new Date(rest.endsAt), allowWhileIdle: true },
       autoCancel: true,
     })
@@ -111,13 +111,13 @@ export const scheduleTimerEnd = (endsAt: number, prefs: SoundPrefs): void => {
   if (!nativeAlerts) return
   enqueue(async () => {
     await clear(IDS.timer)
-    if (!prefs.restSound || endsAt <= Date.now()) return
-    await ensureSoundChannel(prefs.alarmSound)
+    if (!prefs.soundOn || endsAt <= Date.now()) return
+    await ensureSoundChannel(prefs.sound)
     await scheduleOne({
       id: IDS.timer,
       title: t('settings.alarm.timerTitle'),
       body: t('settings.alarm.timerBody'),
-      channelId: SOUND_CHANNELS[prefs.alarmSound].id,
+      channelId: SOUND_CHANNELS[prefs.sound].id,
       schedule: { at: new Date(endsAt), allowWhileIdle: true },
       autoCancel: true,
     })

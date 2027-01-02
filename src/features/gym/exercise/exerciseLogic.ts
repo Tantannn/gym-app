@@ -40,6 +40,10 @@ export const matchesExercise = (a: ExerciseRef, b: ExerciseRef): boolean =>
 export const alreadyAdded = <T extends ExerciseRef,>(picks: readonly T[], existing: readonly ExerciseRef[]): T[] =>
   picks.filter((p) => existing.some((e) => matchesExercise(e, p)))
 
+/** Replacing would put an exercise in the list twice. Picking the one being replaced changes nothing, so it is fine. */
+export const replaceMakesDuplicate = (pick: ExerciseRef, replacing: ExerciseRef, existing: readonly ExerciseRef[]): boolean =>
+  !matchesExercise(pick, replacing) && existing.some((e) => matchesExercise(e, pick))
+
 export type ExerciseFilter = {
   readonly query: string
   readonly muscle: Muscle | null

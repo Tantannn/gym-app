@@ -35,7 +35,7 @@ import { useTick } from '@/core/useTick'
 import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
-import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
+import { confirmDuplicatePicks, confirmDuplicateReplace } from '../../exercise/picker/confirmDuplicatePicks'
 import { NoteCard } from '../../note/NoteCard'
 import { ExerciseCard } from './ExerciseCard'
 import { routineSaveOffer } from './offerRoutineSave'
@@ -169,6 +169,13 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
     if (latest && toAdd.length > 0) update(addExercises(latest, toAdd, getWorkoutPrefs().defaultRestSec))
   }
 
+  const replacePicked = async (replacing: WorkoutExercise, pick: ExercisePick) => {
+    setPicking(null)
+    if (!(await confirmDuplicateReplace(pick, replacing, session.exercises))) return
+    const latest = getActiveSession(uid)
+    if (latest) update(replaceSessionExercise(latest, replacing.id, pick))
+  }
+
   // A rest picked mid-workout sticks to the routine day, so next time starts with it.
   const changeRestSec = (ex: WorkoutExercise, sec: number) => {
     update(setRestSec(session, ex.id, sec))
@@ -275,10 +282,7 @@ export const ActiveSessionView = ({ session, history, onMinimize, onFinished }: 
           mode="replace"
           replacing={picking.exercise.name}
           onClose={() => setPicking(null)}
-          onReplace={(pick) => {
-            update(replaceSessionExercise(session, picking.exercise.id, pick))
-            setPicking(null)
-          }}
+          onReplace={(pick) => void replacePicked(picking.exercise, pick)}
         />
       )}
     </div>

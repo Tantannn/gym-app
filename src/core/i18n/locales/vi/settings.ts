@@ -17,7 +17,7 @@ export const settings: Translation['settings'] = {
     allow: 'Cho phép thông báo hết giờ nghỉ',
     blocked:
       'Thông báo đang bị chặn nên không có báo hết giờ nghỉ, rung hay thông báo buổi tập. Bật lại trong Cài đặt Android → Ứng dụng → Lift Log → Thông báo.',
-    restSound: 'Âm thanh hẹn giờ',
+    soundOn: { rest: 'Âm thanh hết giờ nghỉ', timer: 'Âm thanh hẹn giờ' },
     alarmSound: 'Âm báo',
     sounds: {
       chime: 'Chuông nhẹ',
@@ -25,7 +25,7 @@ export const settings: Translation['settings'] = {
       beep: 'Bíp',
       digital: 'Điện tử',
     },
-    restVibrate: 'Rung hẹn giờ',
+    vibrate: { rest: 'Rung khi hết giờ nghỉ', timer: 'Rung hẹn giờ' },
     finishReminder: 'Quên bấm Hoàn thành? Nhắc nhở tôi khi không có thay đổi sau',
     off: 'Tắt',
     test: 'Thử báo hết giờ nghỉ (sau 5 giây, hãy khóa màn hình)',

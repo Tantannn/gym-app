@@ -1,14 +1,14 @@
 import { Music } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { IconTile, SettingBlock, ToggleChip } from '@/ui'
-import { ALARM_SOUNDS } from '../alertLogic'
-import { setAlertPrefs, useAlertPrefs } from '../alertPrefs'
+import { ALARM_SOUNDS, type AlarmKind } from '../alertLogic'
+import { setAlarmPrefs, useAlertPrefs } from '../alertPrefs'
 import { playAlarm } from './playAlarm'
 
 /** Settings row: choosing a sound also plays it. */
-export const AlarmSoundPicker = () => {
+export const AlarmSoundPicker = ({ kind }: { readonly kind: AlarmKind }) => {
   const { t } = useTranslation()
-  const { alarmSound, restSound } = useAlertPrefs()
+  const prefs = useAlertPrefs()[kind]
 
   return (
     <SettingBlock icon={<IconTile icon={Music} tone="purple" />} label={t('settings.alert.alarmSound')}>
@@ -18,11 +18,11 @@ export const AlarmSoundPicker = () => {
             <ToggleChip
               key={sound}
               role="radio"
-              aria-checked={sound === alarmSound}
-              active={sound === alarmSound}
-              disabled={!restSound}
+              aria-checked={sound === prefs.sound}
+              active={sound === prefs.sound}
+              disabled={!prefs.soundOn}
               onClick={() => {
-                setAlertPrefs({ alarmSound: sound })
+                setAlarmPrefs(kind, { sound })
                 playAlarm(sound)
               }}
               className="h-10 text-sm disabled:opacity-40"

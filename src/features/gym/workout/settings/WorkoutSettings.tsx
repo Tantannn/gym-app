@@ -1,6 +1,7 @@
 import { ChevronDown, Dumbbell, Sun, Timer } from 'lucide-react'
 import { useTranslation } from '@/core/i18n'
 import { IconTile, SettingsGroup, SettingsScreen, Switch, TrophyIcon } from '@/ui'
+import { AccessNotice } from '../../alerts/alarm/AccessNotice'
 import { AlarmRows } from '../../alerts/alarm/AlarmRows'
 import { AnchoredPopover } from '../../exercise-card/header/AnchoredPopover'
 import { MAX_REST_SEC } from '../../types'
@@ -50,9 +51,13 @@ export const WorkoutSettings = ({ onClose }: { readonly onClose: () => void }) =
 
   return (
     <SettingsScreen title={t('workout.settings.title')} onClose={onClose}>
-      <SettingsGroup title={t('workout.settings.timers')}>
+      <SettingsGroup title={t('workout.settings.restTimer')}>
         <DefaultRestRow />
-        <AlarmRows />
+        <AccessNotice />
+        <AlarmRows kind="rest" />
+      </SettingsGroup>
+      <SettingsGroup title={t('workout.timer.timer')}>
+        <AlarmRows kind="timer" />
       </SettingsGroup>
       <SettingsGroup title={t('workout.settings.during')}>
         <Switch

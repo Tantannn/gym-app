@@ -15,7 +15,7 @@ export const settings = {
     allow: 'Allow notifications for rest alerts',
     blocked:
       'Notifications are blocked, so there are no rest alerts, vibration or workout notification. Turn them on in Android Settings → Apps → Lift Log → Notifications.',
-    restSound: 'Timer sound',
+    soundOn: { rest: 'Rest timer sound', timer: 'Timer sound' },
     alarmSound: 'Alarm sound',
     sounds: {
       chime: 'Chime',
@@ -23,7 +23,7 @@ export const settings = {
       beep: 'Beep',
       digital: 'Digital',
     },
-    restVibrate: 'Timer vibration',
+    vibrate: { rest: 'Rest timer vibration', timer: 'Timer vibration' },
     finishReminder: 'Forgot to press Finish? Remind me after no changes for',
     off: 'Off',
     test: 'Test rest alert (in 5s, lock the screen)',

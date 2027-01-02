@@ -18,11 +18,11 @@ export const SettingsScreen = ({ title, onClose, children }: Props) => {
 
   return (
     <FullScreenLayer label={title} onEscape={onClose}>
-      <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg px-2 py-1">
+      <header className="sticky top-0 z-10 flex h-11 items-center gap-2 border-b border-line bg-bg px-2">
         <IconButton onClick={onClose} aria-label={t('history.back')}>
           <ArrowLeft className="size-6" aria-hidden />
         </IconButton>
-        <ScreenTitle>{title}</ScreenTitle>
+        <ScreenTitle size="lg">{title}</ScreenTitle>
       </header>
       <div className="mx-auto max-w-lg space-y-6 px-4 py-5">{children}</div>
     </FullScreenLayer>

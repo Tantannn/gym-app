@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISE_LIBRARY } from '../exerciseLibrary'
-import { alreadyAdded, filterExercises, findLibraryExercise, matchesExercise } from '../exerciseLogic'
+import { alreadyAdded, filterExercises, findLibraryExercise, matchesExercise, replaceMakesDuplicate } from '../exerciseLogic'
 
 describe('exercise library', () => {
   it('has unique ids', () => {
@@ -58,5 +58,19 @@ describe('alreadyAdded', () => {
       { exerciseId: 'curl', name: 'old curl' },
     ]
     expect(alreadyAdded(picks, existing).map((p) => p.exerciseId)).toEqual(['bench', 'curl'])
+  })
+})
+
+describe('replaceMakesDuplicate', () => {
+  const squat = { exerciseId: 'squat', name: 'Squat' }
+  const bench = { exerciseId: 'bench', name: 'Bench' }
+
+  it('warns only when another exercise in the list is the pick', () => {
+    expect(replaceMakesDuplicate(bench, squat, [squat, bench])).toBe(true)
+    expect(replaceMakesDuplicate({ exerciseId: 'row', name: 'Row' }, squat, [squat, bench])).toBe(false)
+  })
+
+  it('does not warn when the pick is the exercise being replaced', () => {
+    expect(replaceMakesDuplicate(squat, squat, [squat, bench])).toBe(false)
   })
 })

@@ -1,18 +1,31 @@
-import { Pause, Play, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, Pause, Play, RotateCcw } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Drawer } from 'vaul'
 import { useBackHandler } from '@/core/backButton'
 import { useTranslation } from '@/core/i18n'
 import { useTick } from '@/core/useTick'
 import { BottomSheet, Button, SegmentedToggle } from '@/ui'
+import { AlarmRows } from '../../alerts/alarm/AlarmRows'
+import { REST_STEP_SEC } from '../../types'
 import { formatDuration } from '../sessionLogic'
-import { MAX_TIMER_SEC, MIN_TIMER_SEC, stopwatchSec, timerRemainingSec, type Stopwatch, type Timer } from './clockLogic'
-import { beginTimer, resetStopwatch, resetTimer, setTimerLength, toggleStopwatch, toggleTimerPause, useClock } from './clockStore'
+import {
+  canAdjustTimer,
+  formatHundredths,
+  MAX_TIMER_SEC,
+  MIN_TIMER_SEC,
+  stopwatchMs,
+  timerFraction,
+  timerRemainingSec,
+  type Stopwatch,
+  type Timer,
+} from './clockLogic'
+import { adjustTimerBy, beginTimer, resetStopwatch, resetTimer, setTimerLength, toggleStopwatch, toggleTimerPause, useClock } from './clockStore'
+import { CountdownBar } from './CountdownBar'
 import { DurationPicker } from './DurationPicker'
 
 const TIMER_PRESETS = [60, 120, 180, 300, 600, 1200] as const
 /** Same height for the picker and the running time, so Start doesn't move the buttons. */
-const BODY = 'flex h-32 flex-col justify-center'
+const BODY = 'flex h-44 flex-col justify-center gap-2'
 const BIG_TIME = 'text-center text-6xl font-semibold tabular-nums'
 
 const TimerTab = ({ timer }: { readonly timer: Timer }) => {
@@ -35,8 +48,29 @@ const TimerTab = ({ timer }: { readonly timer: Timer }) => {
   const paused = timer.kind === 'paused'
   return (
     <>
-      <div role="timer" className={BODY}>
-        <span className={`${BIG_TIME} ${done ? 'text-accent motion-safe:animate-pulse' : ''}`}>{formatDuration(timerRemainingSec(timer, now))}</span>
+      <div className={BODY}>
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            variant="neutral"
+            disabled={!canAdjustTimer(timer, -REST_STEP_SEC, now)}
+            onClick={() => adjustTimerBy(-REST_STEP_SEC)}
+            aria-label={t('exerciseCard.rest.less', { count: REST_STEP_SEC })}
+            className="tabular-nums"
+          >
+            −{REST_STEP_SEC}
+          </Button>
+          <Button
+            variant="neutral"
+            disabled={!canAdjustTimer(timer, REST_STEP_SEC, now)}
+            onClick={() => adjustTimerBy(REST_STEP_SEC)}
+            aria-label={t('exerciseCard.rest.more', { count: REST_STEP_SEC })}
+            className="tabular-nums"
+          >
+            +{REST_STEP_SEC}
+          </Button>
+        </div>
+        <span role="timer" className={`${BIG_TIME} ${done ? 'text-accent motion-safe:animate-pulse' : ''}`}>{formatDuration(timerRemainingSec(timer, now))}</span>
+        <CountdownBar fraction={timerFraction(timer, now)} className="h-2 rounded-full" />
         <span role="status" className="h-6 text-center text-muted">
           {done && t('workout.timer.over')}
         </span>
@@ -60,17 +94,41 @@ const TimerTab = ({ timer }: { readonly timer: Timer }) => {
   )
 }
 
+/** Hundredths change every frame, so they are written straight to the DOM instead of rendering React 60 times a second. */
+const StopwatchTime = ({ stopwatch }: { readonly stopwatch: Stopwatch }) => {
+  const secondsRef = useRef<HTMLSpanElement>(null)
+  const hundredthsRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    let frame = 0
+    const draw = () => {
+      const ms = stopwatchMs(stopwatch, Date.now())
+      if (secondsRef.current) secondsRef.current.textContent = formatDuration(Math.floor(ms / 1000))
+      if (hundredthsRef.current) hundredthsRef.current.textContent = formatHundredths(ms)
+      if (stopwatch.kind === 'running') frame = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(frame)
+  }, [stopwatch])
+
+  return (
+    <div role="timer" className={BIG_TIME}>
+      <span ref={secondsRef} />
+      <span ref={hundredthsRef} className="text-3xl text-muted" />
+    </div>
+  )
+}
+
 const StopwatchTab = ({ stopwatch }: { readonly stopwatch: Stopwatch }) => {
   const { t } = useTranslation()
 
   const running = stopwatch.kind === 'running'
-  const now = useTick(running, stopwatch)
 
   const label = { idle: 'workout.timer.start', running: 'workout.clock.pause', paused: 'workout.clock.resume' } as const
   return (
     <>
-      <div role="timer" className={BODY}>
-        <span className={BIG_TIME}>{formatDuration(stopwatchSec(stopwatch, now))}</span>
+      <div className={BODY}>
+        <StopwatchTime stopwatch={stopwatch} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Button size="lg" variant="neutral" disabled={stopwatch.kind === 'idle'} onClick={resetStopwatch}>
@@ -93,19 +151,32 @@ const ClockPanel = () => {
   const [tab, setTab] = useState<'timer' | 'stopwatch'>(timer.kind === 'idle' && stopwatch.kind !== 'idle' ? 'stopwatch' : 'timer')
 
   return (
-    <div className="space-y-4 pb-4">
-      <div className="flex justify-center">
-        <SegmentedToggle
-          aria-label={t('workout.timer.title')}
-          options={[
-            { value: 'timer', label: t('workout.timer.timer') },
-            { value: 'stopwatch', label: t('workout.timer.stopwatch') },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-      </div>
+    <div className="-mx-4 max-h-[80dvh] space-y-4 overflow-y-auto overscroll-contain px-4 pb-4">
+      <SegmentedToggle
+        size="full"
+        aria-label={t('workout.timer.title')}
+        options={[
+          { value: 'timer', label: t('workout.timer.timer') },
+          { value: 'stopwatch', label: t('workout.timer.stopwatch') },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
       {tab === 'timer' ? <TimerTab timer={timer} /> : <StopwatchTab stopwatch={stopwatch} />}
+      {tab === 'timer' ? (
+        <details className="group">
+          <summary className="flex h-11 cursor-pointer list-none items-center justify-between rounded-lg px-1 text-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+            {t('workout.timer.alarm')}
+            <ChevronDown className="size-5 group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="divide-y divide-line overflow-hidden rounded-2xl bg-bg/40">
+            <AlarmRows kind="timer" />
+          </div>
+        </details>
+      ) : (
+        // As tall as the closed row above, so switching tabs doesn't move the sheet.
+        <div className="h-11" aria-hidden />
+      )}
     </div>
   )
 }

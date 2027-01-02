@@ -5,18 +5,26 @@ import { t } from '@/core/i18n'
 export const ALARM_SOUNDS = ['chime', 'bell', 'beep', 'digital'] as const
 export type AlarmSound = (typeof ALARM_SOUNDS)[number]
 
-export type AlertPrefs = {
-  /** Sound and vibration of both the rest timer and the workout's own timer. */
-  readonly restSound: boolean
-  readonly alarmSound: AlarmSound
-  readonly restVibrate: boolean
+/** How one timer alerts you. */
+export type AlarmPrefs = {
+  readonly soundOn: boolean
+  readonly sound: AlarmSound
+  readonly vibrate: boolean
+}
+
+/** rest: starts after a ticked set. timer: the one started by hand. */
+export type AlarmKind = 'rest' | 'timer'
+
+export type AlertPrefs = Readonly<Record<AlarmKind, AlarmPrefs>> & {
   /** Hours without any change before "still training?" fires. 0 = off. */
   readonly finishReminderHours: number
 }
 
 export const FINISH_REMINDER_HOURS = [0, 0.5, 1, 2, 3] as const
 
-export const DEFAULT_ALERT_PREFS: AlertPrefs = { restSound: true, alarmSound: 'chime', restVibrate: true, finishReminderHours: 1 }
+const DEFAULT_ALARM: AlarmPrefs = { soundOn: true, sound: 'chime', vibrate: true }
+
+export const DEFAULT_ALERT_PREFS: AlertPrefs = { rest: DEFAULT_ALARM, timer: DEFAULT_ALARM, finishReminderHours: 1 }
 
 /** "30m", "1h"; 0 = "Off". */
 export const formatReminderDelay = (hours: number): string => {

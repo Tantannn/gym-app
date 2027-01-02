@@ -56,10 +56,11 @@ export const workout = {
     reset: 'Reset',
     again: 'Start Again',
     over: 'Time is up',
+    alarm: 'Sound and vibration',
   },
   settings: {
     title: 'Workout Settings',
-    timers: 'Timers',
+    restTimer: 'Rest timer',
     during: 'During the workout',
     defaultRest: 'Default rest time',
     keepAwake: 'Keep screen on',
@@ -97,5 +98,7 @@ export const workout = {
     message_other: '{{names}} are already in this list. Add again?',
     addAnyway: 'Add Anyway',
     skipDuplicates: 'Skip Duplicates',
+    replaceMessage: '{{name}} is already in this list. Use it here too?',
+    replaceAnyway: 'Replace Anyway',
   },
 } as const

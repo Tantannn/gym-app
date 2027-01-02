@@ -1,4 +1,5 @@
 import { FINISH_REMINDER_HOURS, formatReminderDelay } from '../alerts/alertLogic'
+import { AccessNotice } from '../alerts/alarm/AccessNotice'
 import { AlarmRows } from '../alerts/alarm/AlarmRows'
 import { setAlertPrefs, useAlertPrefs } from '../alerts/alertPrefs'
 import {
@@ -12,19 +13,20 @@ import { AlarmClock } from 'lucide-react'
 
 const TEST_DELAY_MS = 5_000
 
-/** Rows for a SettingsGroup: timer sound/vibration and the "forgot to finish" reminder. Device-local. */
+/** Rows for a SettingsGroup: rest timer sound/vibration and the "forgot to finish" reminder. Device-local. */
 export const AlertSettings = () => {
   const { t } = useTranslation()
   const prefs = useAlertPrefs()
 
   const test = async () => {
     await ensureNotificationPermission()
-    scheduleRestEnd({ exerciseName: t('settings.alert.testName'), endsAt: Date.now() + TEST_DELAY_MS }, prefs)
+    scheduleRestEnd({ exerciseName: t('settings.alert.testName'), endsAt: Date.now() + TEST_DELAY_MS }, prefs.rest)
   }
 
   return (
     <>
-      <AlarmRows />
+      <AccessNotice />
+      <AlarmRows kind="rest" />
       <SettingBlock icon={<IconTile icon={AlarmClock} tone="gold" />} label={t('settings.alert.finishReminder')}>
         {(labelId) => (
           <SegmentedToggle

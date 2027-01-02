@@ -6,7 +6,7 @@ import { useTranslation } from '@/core/i18n'
 import { askConfirm, Button, dismissUndo, showUndo } from '@/ui'
 import { deleteWorkout, saveWorkout } from '../../data/gymRepo'
 import { prSetFor } from '../prLogic'
-import { moveItem } from '../../routines/routineLogic'
+import { moveItem, type ExercisePick } from '../../routines/routineLogic'
 import {
   addExercises,
   addSet,
@@ -25,6 +25,7 @@ import type { Workout, WorkoutExercise } from '../../types'
 import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
+import { confirmDuplicatePicks, confirmDuplicateReplace } from '../../exercise/picker/confirmDuplicatePicks'
 import { ExerciseCard } from '../../workout/session/ExerciseCard'
 import { DurationField } from './DurationField'
 import { NoteField } from '../../note/NoteField'
@@ -65,6 +66,17 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
     if (!ok) return
     deleteWorkout(uid, workout.id)
     onDone()
+  }
+
+  const addPicked = async (picks: readonly ExercisePick[]) => {
+    setPicking(null)
+    const toAdd = await confirmDuplicatePicks(picks, draft.exercises)
+    if (toAdd.length > 0) setDraft((d) => addExercises(d, toAdd))
+  }
+
+  const replacePicked = async (replacing: WorkoutExercise, pick: ExercisePick) => {
+    setPicking(null)
+    if (await confirmDuplicateReplace(pick, replacing, draft.exercises)) setDraft((d) => replaceSessionExercise(d, replacing.id, pick))
   }
 
   const cancel = async () => {
@@ -145,10 +157,7 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
         <ExercisePicker
           mode="add"
           onClose={() => setPicking(null)}
-          onAdd={(picks) => {
-            setDraft(addExercises(draft, picks))
-            setPicking(null)
-          }}
+          onAdd={(picks) => void addPicked(picks)}
         />
       )}
       {picking?.kind === 'replace' && (
@@ -156,10 +165,7 @@ export const WorkoutEditor = ({ workout, history, onDone }: Props) => {
           mode="replace"
           replacing={picking.exercise.name}
           onClose={() => setPicking(null)}
-          onReplace={(pick) => {
-            setDraft(replaceSessionExercise(draft, picking.exercise.id, pick))
-            setPicking(null)
-          }}
+          onReplace={(pick) => void replacePicked(picking.exercise, pick)}
         />
       )}
     </div>

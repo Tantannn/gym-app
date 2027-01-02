@@ -10,7 +10,7 @@ import type { Routine, RoutineDay, RoutineExercise } from '../../types'
 import { supersetActions } from '../../exercise-card/superset/supersetLogic'
 import { SortableList } from '../../exercise-card/SortableList'
 import { ExercisePicker } from '../../exercise/picker/ExercisePicker'
-import { confirmDuplicatePicks } from '../../exercise/picker/confirmDuplicatePicks'
+import { confirmDuplicatePicks, confirmDuplicateReplace } from '../../exercise/picker/confirmDuplicatePicks'
 import { getWorkoutPrefs } from '../../workout/settings/workoutPrefs'
 import { DayExerciseCard } from './DayExerciseCard'
 
@@ -57,6 +57,12 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
     const toAdd = await confirmDuplicatePicks(picks, exercises)
     // Functional update: the draft may have changed while the confirm was open.
     setDraft((d) => ({ ...d, exercises: [...d.exercises, ...toAdd.map((p) => newRoutineExercise(p, getWorkoutPrefs().defaultRestSec))] }))
+  }
+
+  const replacePicked = async (replacing: RoutineExercise, pick: ExercisePick) => {
+    setPicking(null)
+    if (!(await confirmDuplicateReplace(pick, replacing, exercises))) return
+    setDraft((d) => ({ ...d, exercises: d.exercises.map((e) => (e.id === replacing.id ? replaceRoutineExercise(e, pick) : e)) }))
   }
 
   const cancel = async () => {
@@ -160,11 +166,7 @@ export const DayEditor = ({ routine, day, isNew, onClose }: Props) => {
           mode="replace"
           replacing={picking.exercise.name}
           onClose={() => setPicking(null)}
-          onReplace={(pick) => {
-            const id = picking.exercise.id
-            setExercises(exercises.map((e) => (e.id === id ? replaceRoutineExercise(e, pick) : e)))
-            setPicking(null)
-          }}
+          onReplace={(pick) => void replacePicked(picking.exercise, pick)}
         />
       )}
     </div>

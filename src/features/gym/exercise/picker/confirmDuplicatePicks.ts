@@ -1,6 +1,6 @@
 import { askConfirm } from '@/ui'
 import { t } from '@/core/i18n'
-import { alreadyAdded } from '../exerciseLogic'
+import { alreadyAdded, replaceMakesDuplicate } from '../exerciseLogic'
 import type { ExerciseRef } from '../../types'
 
 /**
@@ -19,4 +19,14 @@ export const confirmDuplicatePicks = async <T extends ExerciseRef,>(picks: reado
     cancelLabel: dupes.length === picks.length ? t('common.cancel') : t('workout.duplicates.skipDuplicates'),
   })
   return again ? picks : picks.filter((p) => !dupes.includes(p))
+}
+
+/** Same warning for swapping one exercise for another the list already has. Resolves to whether to replace. */
+export const confirmDuplicateReplace = async (pick: ExerciseRef, replacing: ExerciseRef, existing: readonly ExerciseRef[]): Promise<boolean> => {
+  if (!replaceMakesDuplicate(pick, replacing, existing)) return true
+  return askConfirm({
+    title: t('workout.duplicates.title'),
+    message: t('workout.duplicates.replaceMessage', { name: pick.name }),
+    confirmLabel: t('workout.duplicates.replaceAnyway'),
+  })
 }

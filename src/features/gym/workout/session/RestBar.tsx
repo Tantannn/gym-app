@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { formatDuration, restFraction, restRemainingSec, type Rest } from '../sessionLogic'
 import { REST_STEP_SEC } from '../../types'
+import { CountdownBar } from '../clock/CountdownBar'
 import { useTick } from '@/core/useTick'
 import { useTranslation } from '@/core/i18n'
 import { Button, Caption } from '@/ui'
@@ -31,13 +32,7 @@ export const RestBar = ({ rest, onAdjust, onSkip }: Props) => {
       // Tint mixed into the surface so it stays opaque: bg-accent/20 let the workout list show through.
       className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t transition-colors duration-300 ${done ? 'border-accent bg-[color-mix(in_oklab,var(--color-accent)_20%,var(--color-surface))]' : 'border-line bg-surface'}`}
     >
-      {/* Ticks once a second; the 1s linear transition makes it glide between ticks. */}
-      <div className="h-1 bg-surface-2" aria-hidden>
-        <div
-          className="h-full origin-left bg-accent transition-transform duration-1000 ease-linear"
-          style={{ transform: `scaleX(${restFraction(rest, now)})` }}
-        />
-      </div>
+      <CountdownBar fraction={restFraction(rest, now)} className="h-1" />
       <div className="flex items-center gap-3 px-4 py-3">
         <Button variant="neutral" onClick={() => onAdjust(-REST_STEP_SEC)} aria-label={t('workout.restBar.less', { n: REST_STEP_SEC })} className="w-16 text-sm tabular-nums">
           −{REST_STEP_SEC}

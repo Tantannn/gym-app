@@ -33,7 +33,7 @@ let alarmDropped = false
 
 const scheduleAlarm = (rest: Rest, upNextLabel: string | null) => {
   alarmDropped = false
-  scheduleRestEnd({ exerciseName: rest.exerciseName, endsAt: rest.endsAt, upNext: upNextLabel ?? undefined }, getAlertPrefs())
+  scheduleRestEnd({ exerciseName: rest.exerciseName, endsAt: rest.endsAt, upNext: upNextLabel ?? undefined }, getAlertPrefs().rest)
 }
 
 const REST_END_VIBRATION_MS = [200, 100, 200, 100, 200]
@@ -54,7 +54,7 @@ const armQuietTimer = (endsAt: number) => {
     clearRestEnd()
     // On the phone the workout notification vibrates natively; only the web build vibrates in-page.
     // iOS Safari has no vibrate, though the DOM types say it always exists.
-    if (!nativeAlerts && getAlertPrefs().restVibrate) {
+    if (!nativeAlerts && getAlertPrefs().rest.vibrate) {
       vibrateTimer = setTimeout(() => 'vibrate' in navigator && navigator.vibrate(REST_END_VIBRATION_MS), Math.max(0, endsAt - Date.now()))
     }
   }, Math.max(0, endsAt - QUIET_LEAD_MS - Date.now()))
