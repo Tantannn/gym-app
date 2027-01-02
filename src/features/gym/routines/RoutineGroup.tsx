@@ -139,7 +139,7 @@ export const RoutineGroup = ({ routine, otherRoutines, handle, selectedDayId, co
           />
           <Pressable
             onClick={openAddDay}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50"
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-accent hover:bg-surface/50"
           >
             <Plus className="size-5" aria-hidden /> {t('routines.group.addDayButton')}
           </Pressable>

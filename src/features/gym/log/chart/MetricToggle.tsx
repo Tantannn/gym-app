@@ -22,7 +22,7 @@ export const MetricToggle = <T extends string,>({ label, options, value, onChang
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`relative h-9 rounded-full bg-surface-2 px-4 transition-colors duration-200 ${
+          className={`relative h-8 rounded-full bg-surface-2 px-4 transition-colors duration-200 ${
             value === o.value ? 'text-white' : 'text-fg'
           }`}
         >

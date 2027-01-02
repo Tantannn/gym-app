@@ -3,7 +3,7 @@ import type { Translation } from '../en'
 export const routines: Translation['routines'] = {
   list: {
     label: 'Giáo án',
-    empty: 'Chưa có giáo án nào. Nhấn Giáo án mới để tạo.',
+    empty: 'Chưa có giáo án nào. Nhấn Giáo án mới để tạo, hoặc Khám phá giáo án để thêm giáo án có sẵn.',
   },
   group: {
     deleteRoutineTitle: 'Xóa giáo án "{{name}}"?',
@@ -54,6 +54,21 @@ export const routines: Translation['routines'] = {
     days_one: '{{count}} ngày',
     days_other: '{{count}} ngày',
     create: 'Tạo giáo án',
+  },
+  explore: {
+    title: 'Khám phá giáo án',
+    add: 'Thêm vào giáo án của tôi',
+    names: {
+      homeBodyweight: 'Tại nhà: Không dụng cụ',
+      homeDumbbell: 'Tại nhà: Tạ đơn',
+    },
+    about: {
+      ppl: 'Nhóm cơ đẩy, kéo và chân mỗi nhóm một ngày. Tập một hoặc hai vòng mỗi tuần.',
+      upperLower: 'Luân phiên thân trên và thân dưới. Tập hai vòng mỗi tuần, tổng 4 buổi.',
+      fullBody: 'Tập toàn thân mỗi buổi, 3 ngày mỗi tuần. Phù hợp để bắt đầu.',
+      homeBodyweight: 'Không cần dụng cụ, 3 ngày mỗi tuần. Ít tập lưng: thêm Pull Up nếu bạn có xà.',
+      homeDumbbell: 'Chỉ cần một cặp tạ đơn, không cần ghế. Tập toàn thân 3 ngày mỗi tuần.',
+    },
   },
   importNote: {
     open: 'Nhập giáo án từ ghi chú',

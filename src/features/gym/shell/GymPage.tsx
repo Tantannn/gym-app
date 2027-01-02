@@ -18,6 +18,8 @@ import { ProfilePanel } from '../profile/ProfilePanel'
 import { MonthReport } from '../profile/report/MonthReport'
 import { MiniWorkoutBar } from '../workout/session/MiniWorkoutBar'
 import { BottomNav } from './BottomNav'
+import { KeepScroll } from './scroll-memory/KeepScroll'
+import { createScrollMemory } from './scroll-memory/scrollMemory'
 import { useKeepAwake } from '../workout/settings/useKeepAwake'
 import { useWorkoutPrefs } from '../workout/settings/workoutPrefs'
 import { useStartWorkout } from '../workout/useStartWorkout'
@@ -49,6 +51,9 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
   // The workout just finished: shown as that day's page over Home.
   const [finishedId, setFinishedId] = useState<string | null>(null)
 
+  const [scrollMemory] = useState(createScrollMemory)
+
+  const page = tab === 'profile' && location.reportMonth ? 'report' : tab
   const minimized = session !== null && !sessionOpen
 
   // Full-size exercise photos for offline use: once, on Wi-Fi, in the background.
@@ -58,6 +63,16 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
     const result = await startWorkout(source)
     setSessionOpen(true)
     if (result === 'started') onNavigate('workout')
+  }
+
+  const openReport = (month: string) => {
+    scrollMemory.toTop('report')
+    onNavigate('profile', { reportMonth: month })
+  }
+
+  const selectTab = (next: GymTab) => {
+    if (next === tab) scrollMemory.toTop(next)
+    onNavigate(next)
   }
 
   const panel = (() => {
@@ -74,7 +89,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
             onBack={() => onBack(() => onNavigate('profile'))}
           />
         ) : (
-          <ProfilePanel onSettings={onMenu} onOpenReport={(m) => onNavigate('profile', { reportMonth: m })} />
+          <ProfilePanel onSettings={onMenu} onOpenReport={openReport} />
         )
       default:
         return assertNever(tab)
@@ -85,7 +100,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
     <MotionConfig reducedMotion="user">
       <section className="pt-safe flex min-w-0 flex-1 flex-col">
         <UpdateBanner />
-        <div className="relative flex-1 overflow-y-auto px-4">
+        <div ref={(el) => scrollMemory.attach(el)} className="relative flex-1 overflow-y-auto px-4">
           <div className={minimized ? 'pb-28' : 'pb-8'}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -95,6 +110,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
               >
+                <KeepScroll key={page} memory={scrollMemory} page={page} />
                 {panel}
               </motion.div>
             </AnimatePresence>
@@ -106,7 +122,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
               <MiniWorkoutBar session={session} onOpen={() => setSessionOpen(true)} />
             </div>
           )}
-          <BottomNav tab={tab} onSelect={(t) => onNavigate(t)} />
+          <BottomNav tab={tab} onSelect={selectTab} />
         </div>
       </section>
       <GymPanel
@@ -118,6 +134,7 @@ export const GymPage = ({ tab, location, onNavigate, onBack, onMenu }: Props) =>
         onCloseEditor={(loc) => onBack(() => onNavigate(tab, { ...loc, editing: false }))}
         onStartDay={(source) => void start(source)}
         onFinished={(id) => {
+          scrollMemory.toTop('home')
           onNavigate('home')
           setFinishedId(id)
         }}

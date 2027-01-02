@@ -53,7 +53,7 @@ export const WorkoutFeed = () => {
 
   return (
     <>
-      <div className="pt-4 pb-3">
+      <div className="pt-4 pb-1">
         <MetricToggle label={t('history.feed.showWeightsAs')} options={weightViews} value={view} onChange={setView} />
       </div>
       <ul ref={topRef} className="-mx-4 divide-y-8 divide-surface">

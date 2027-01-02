@@ -2,7 +2,7 @@
 export const routines = {
   list: {
     label: 'Routines',
-    empty: 'No routines yet. Tap New Routine to create one.',
+    empty: 'No routines yet. Tap New Routine to create one, or Explore Programs to add a ready-made one.',
   },
   group: {
     deleteRoutineTitle: 'Delete routine "{{name}}"?',
@@ -53,6 +53,21 @@ export const routines = {
     days_one: '{{count}} day',
     days_other: '{{count}} days',
     create: 'Create routine',
+  },
+  explore: {
+    title: 'Explore Programs',
+    add: 'Add to My Routines',
+    names: {
+      homeBodyweight: 'Home: Bodyweight',
+      homeDumbbell: 'Home: Dumbbells',
+    },
+    about: {
+      ppl: 'Pushing, pulling and leg muscles each get their own day. Run it once or twice a week.',
+      upperLower: 'Upper and lower body take turns. Run it twice a week for 4 workouts.',
+      fullBody: 'The whole body every workout, 3 days a week. A good place to start.',
+      homeBodyweight: 'No equipment, 3 days a week. Trains the back very little: add Pull Up if you have a bar.',
+      homeDumbbell: 'A pair of dumbbells and no bench, 3 full body days a week.',
+    },
   },
   importNote: {
     open: 'Import routine from note',

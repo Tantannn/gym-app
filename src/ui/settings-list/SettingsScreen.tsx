@@ -8,11 +8,11 @@ import { FullScreenLayer } from '../sheet/FullScreenLayer'
 type Props = {
   readonly title: string
   readonly onClose: () => void
-  /** SettingsGroups. */
+  /** SettingsGroups, or any stacked sections. */
   readonly children: ReactNode
 }
 
-/** Full-screen settings page: pinned title with a back arrow, groups below. Changes apply at once, so there is no Save. */
+/** Full-screen page (settings, Explore): pinned title with a back arrow, sections below. Changes apply at once, so there is no Save. */
 export const SettingsScreen = ({ title, onClose, children }: Props) => {
   const { t } = useTranslation()
 

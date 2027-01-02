@@ -12,12 +12,12 @@ const VARIANT = {
 } as const
 
 const SIZE = {
-  /** Page headers. */
-  sm: 'h-10 gap-1.5 rounded-lg px-4 font-semibold',
-  md: 'h-11 gap-2 rounded-lg px-3 font-medium',
-  lg: 'h-12 gap-1.5 rounded-xl px-4 font-semibold',
+  /** Page headers and cards. */
+  sm: 'h-9 gap-1.5 rounded-lg px-4 font-semibold',
+  md: 'h-10 gap-2 rounded-lg px-3 font-medium',
+  lg: 'h-11 gap-1.5 rounded-xl px-4 font-semibold',
   /** The one main action of a page. */
-  xl: 'h-14 gap-2 rounded-2xl px-4 text-lg font-semibold',
+  xl: 'h-13 gap-2 rounded-2xl px-4 text-lg font-semibold',
 } as const
 
 type Props = Omit<ComponentProps<'button'>, 'type'> & {

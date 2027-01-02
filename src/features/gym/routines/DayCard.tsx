@@ -65,7 +65,7 @@ export const DayCard = ({ day, handle, selected, onOpen, onStart, onMenu }: Prop
         </div>
       )}
       <Button
-        size="lg"
+        size="sm"
         variant="primary"
         onClick={onStart}
         aria-label={t('routines.card.startAria', { name: day.name })}

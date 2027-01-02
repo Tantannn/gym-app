@@ -2,12 +2,12 @@ import type { ComponentProps } from 'react'
 
 const VARIANT = {
   /** Stands alone on the page. */
-  card: 'min-h-14 rounded-xl bg-surface px-4 font-medium',
+  card: 'min-h-12 rounded-xl bg-surface px-4 font-medium',
   /** One row of a list. */
-  plain: 'min-h-12 rounded-lg px-3',
+  plain: 'min-h-11 rounded-lg px-3',
   /** Row inside a SettingsGroup, which draws the card. */
-  setting: 'min-h-14 px-4 focus-visible:-outline-offset-2',
-  danger: 'min-h-12 rounded-lg px-3 text-danger',
+  setting: 'min-h-13 px-4 focus-visible:-outline-offset-2',
+  danger: 'min-h-11 rounded-lg px-3 text-danger',
 } as const
 
 type Props = Omit<ComponentProps<'button'>, 'type' | 'className'> & {
